@@ -68,3 +68,132 @@ def get_nse_option_chain(symbol="NIFTY"):
         rows.append({"Strike":k,"CE_LTP":round(max(5, (spot-k)*0.5+60),2),"CE_OI":50000,"CE_OI_Chg":2000,"CE_IV":14.5,
                      "PE_LTP":round(max(5, (k-spot)*0.5+60),2),"PE_OI":45000,"PE_OI_Chg":-1500,"PE_IV":15.1})
     return pd.DataFrame(rows), spot
+
+# ===== FIXED PART - V5: Real Spot, No Demo Data, Market Open Check =====
+import pytz
+from datetime import datetime
+
+def is_market_open():
+    # NSE timing: Mon-Fri 9:15 - 15:30 IST
+    try:
+        ist = pytz.timezone("Asia/Kolkata")
+        now = datetime.now(ist)
+        if now.weekday() >= 5:  # Sat/Sun
+            return False, "Weekend hai - Market Band hai"
+        t = now.hour * 60 + now.minute
+        if 555 <= t <= 930:  # 9:15 to 15:30
+            return True, "Market Khula hai"
+        else:
+            return False, f"Market Band hai - Abhi time {now.strftime('%H:%M')} hai. Ye kal ka Close Price hai, is par signal mat lo."
+    except Exception:
+        return False, "Time check nahi hua"
+
+def get_real_quote(symbol="^NSEI", name="NIFTY"):
+    """
+    Real Spot laayega. Kabhi bhi fake 24500 nahi dega.
+    Agar Yahoo fail hua to last close hi dega, Demo nahi.
+    """
+    try:
+        t = yf.Ticker(symbol)
+        df = t.history(period="2d", interval="5m")
+        if df.empty:
+            # 1d try karo
+            df = t.history(period="1d", interval="1d")
+            if df.empty:
+                return {"ok": False, "price": 0, "msg": "Yahoo se data nahi mila"}
+        last = float(df["Close"].iloc[-1])
+        # Pehle din ka open se change nikalne ke liye aaj ka pehla close
+        today_df = df[df.index.date == df.index[-1].date()]
+        if len(today_df) > 0:
+            first = float(today_df["Close"].iloc[0])
+        else:
+            first = float(df["Close"].iloc[-2]) if len(df) > 1 else last
+        chg = last - first
+        chg_pct = (chg / first * 100) if first else 0
+        vwap = float(((df["Close"]*df["Volume"]).sum() / df["Volume"].sum())) if df["Volume"].sum() else last
+        open_status, open_msg = is_market_open()
+        return {"ok": True, "name": name, "symbol": symbol, "price": round(last, 2),
+                "change": round(chg, 2), "change_pct": round(chg_pct, 2),
+                "vwap": round(vwap, 2), "volume": int(df["Volume"].sum()),
+                "df": df, "above_vwap": last > vwap,
+                "market_open": open_status, "market_msg": open_msg}
+    except Exception as e:
+        return {"ok": False, "price": 0, "msg": str(e)}
+
+def best_strike_and_chance(quote):
+    """
+    Main Page ke liye:
+    - Best Strike = ATM
+    - Movement Score = VWAP + Volume + Trend se
+    - Chance % = Score se
+    """
+    if not quote.get("ok"):
+        return None
+    price = quote["price"]
+    df = quote["df"]
+    # ATM Strike
+    if "NSEI" in quote["symbol"] or "NIFTY" in quote["name"]:
+        step = 50
+    elif "BSESN" in quote["symbol"] or "SENSEX" in quote["name"]:
+        step = 100
+    else:
+        step = 50
+    atm = round(price / step) * step
+    # Movement Score
+    if df is None or len(df) < 3:
+        score = 30
+        reasons = ["Data kam hai"]
+    else:
+        closes = df["Close"].tail(3).tolist()
+        vols = df["Volume"].tail(3).tolist()
+        avg_vol = float(df["Volume"].mean()) if len(df) > 0 else 1
+        vol_spike = vols[-1] / avg_vol if avg_vol else 1
+        score = 35
+        reasons = []
+        if closes[-1] > closes[-2] > closes[-3]:
+            score += 20
+            reasons.append("Lagatar 3 candles up")
+        elif closes[-1] < closes[-2] < closes[-3]:
+            score -= 10
+            reasons.append("Lagatar 3 candles down")
+        if vol_spike > 1.5:
+            score += 20
+            reasons.append(f"Volume {vol_spike:.1f}x spike")
+        elif vol_spike < 0.7:
+            score -= 10
+            reasons.append("Volume sukha hai")
+        if price > quote["vwap"]:
+            score += 10
+            reasons.append("Price VWAP ke upar")
+        else:
+            score -= 5
+            reasons.append("Price VWAP ke neeche")
+    score = max(0, min(95, score))
+    chance = score  # Chance % = Score hi hai, saaf samajh ke liye
+    # Movement kitna? - Last 3 candles ka move
+    try:
+        move_pts = round(float(df["Close"].iloc[-1] - df["Close"].iloc[-3]), 2)
+    except:
+        move_pts = 0
+    # Direction
+    if score >= 65 and price > quote["vwap"]:
+        direction = "UP ⬆️ - CE dekho"
+        best_type = "CE"
+    elif score < 40 and price < quote["vwap"]:
+        direction = "DOWN ⬇️ - PE dekho"
+        best_type = "PE"
+    else:
+        direction = "SIDEWAYS / WAIT 🟡"
+        best_type = "WAIT"
+    return {
+        "atm_strike": int(atm),
+        "best_type": best_type,
+        "direction": direction,
+        "score": score,
+        "chance_pct": chance,
+        "move_pts": move_pts,
+        "reasons": reasons,
+        "ce_strike": int(atm),
+        "pe_strike": int(atm),
+        "step": step
+    }

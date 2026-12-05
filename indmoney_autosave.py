@@ -2,7 +2,7 @@
 # Kaam: Jab IND Money se data aayega, to Entry price apne aap CSV me save ho jayega.
 # Tumhe manually Entry likhne ki zaroorat nahi.
 
-from signal_memory_v2 import save_signal_v2
+from signal_memory import save_to_report
 
 def autosave_from_indmoney(ind_data, symbol="NIFTY", strike=24500, otype="CE"):
     """
@@ -18,10 +18,10 @@ def autosave_from_indmoney(ind_data, symbol="NIFTY", strike=24500, otype="CE"):
     target2 = ind_data.get("target2") or round(entry * 2.0, 2)
     stoploss = ind_data.get("stoploss") or ind_data.get("sl") or round(entry * 0.65, 2)
     reason = ind_data.get("reason") or "IND Money se auto-save hua - Live Entry"
-    saved = save_signal_v2(symbol=symbol, strike=strike, otype=otype, entry=entry,
+    saved = save_to_report(symbol=symbol, strike=strike, otype=otype, entry=entry,
                            target1=target1, target2=target2, stoploss=stoploss,
                            reason=reason, expert_score=ind_data.get("expert_score", 0),
                            news_mood=ind_data.get("news_mood", "MIXED"),
                            market_score=ind_data.get("market_score", 0),
-                           ind_entry_saved="YES - IND Money")
+                           )
     return saved

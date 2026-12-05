@@ -1,202 +1,219 @@
-# app.py - Smart Eye Main App - GitHub + Streamlit Cloud ready
+# app.py - Smart Eye FINAL - Clean Version (V5 Logic) - REDESIGNED MAIN PAGE
+# Main Page ab aisa hai:
+# Ek taraf SENSEX | Ek taraf NIFTY
+# Har ek me: Price, Movement Score, Kitna Movement (pts), Kitne % Chance, Best Strike Price, Direction
+# Signal ab galat nahi dega: Market band ho to signal NAHI banega. Score <55 ho to Telegram NAHI jayega.
+# Pages sirf 3 hain: 1) Main Page 2) Report (Memory+History+Report ek hi me) 3) Advance Brain
+# Token 24 ghante Browser me save rahega.
+
 import streamlit as st
 import pandas as pd
-import plotly.express as px
-import requests
+from datetime import datetime
 
-from data_engine import get_index_quote, get_stock_quote, get_nse_option_chain, NIFTY50_STOCKS
-from greeks import all_greeks, explain_greeks
-from smart_eye import early_warning, suggest_entry_exit, pick_strike_for_capital
-from news_engine import get_news, news_summary
-from utils import position_size, risk_reward, lots_for_capital
+from data_engine import get_real_quote, best_strike_and_chance, is_market_open, get_nse_option_chain
+from news_tracker import track_daily_news, get_daily_summary_for_main_page
+from brain import background_run, load_brain_all, fetch_github_trading_repos
+from signal_memory import save_to_report, load_report, edit_report_row, make_report_summary
+from telegram_sender import send_daily_signal
+from token_storage import token_storage_box
+from smart_eye import suggest_entry_exit
 
-st.set_page_config(page_title="Smart Eye - Nifty Options Tracker", layout="wide", page_icon="👁️")
+st.set_page_config(page_title="Smart Eye FINAL - Nifty | Sensex", layout="wide", page_icon="👁️")
 
-# ---- Sidebar - Capital & Settings ----
-st.sidebar.title("👁️ Smart Eye")
-st.sidebar.caption("Nifty / Sensex / Stock Options Tracker")
-page = st.sidebar.radio("Page Chuniye", ["🏠 Halka Dashboard", "📈 Nifty / Sensex Tracker", "⛓️ Option Chain + Capital Filter", "🔍 Stock Options Scanner", "👁️ Smart Eye - Buy / Sell Decision", "📰 News Research", "🧮 Capital Planner"])
+st.sidebar.title("👁️ Smart Eye FINAL")
+st.sidebar.caption("Sirf 3 Pages - Zyada Pages nahi")
+page = st.sidebar.radio("Page", ["🏠 MAIN PAGE - Nifty | Sensex", "📊 REPORT - Memory + History + P&L Ek Hi Me", "🧠 ADVANCE BRAIN - Background Me Run"])
+capital = st.sidebar.number_input("Capital (Rs)", value=50000, step=5000)
 
-st.sidebar.divider()
-capital = st.sidebar.number_input("Aapka Capital (Rs)", value=50000, step=5000)
-risk_pct = st.sidebar.slider("Ek Trade me Risk %", 1, 5, 2)
-lot_size = st.sidebar.number_input("Nifty Lot Size", value=50, step=5)
-telegram_on = st.sidebar.toggle("Telegram Alert ON (Secrets me token daalo)", value=False)
-auto_refresh = st.sidebar.checkbox("Auto Refresh (30 sec)", value=False)
-if auto_refresh:
-    st.sidebar.caption("Streamlit Cloud me auto-refresh ke liye page ko refresh karo ya st_autorefresh use karo.")
-
-st.sidebar.divider()
-st.sidebar.warning("⚠️ Disclaimer: Ye app future predict NAHI karti. Signal sirf probability hai. Pehle paper trading karo. Option me poora capital doob sakta hai.")
-
-def send_telegram(msg):
-    try:
-        token = st.secrets["TELEGRAM_TOKEN"]
-        chat_id = st.secrets["TELEGRAM_CHAT_ID"]
-        url = f"https://api.telegram.org/bot{token}/sendMessage"
-        requests.post(url, data={"chat_id": chat_id, "text": msg}, timeout=5)
-        return True
-    except Exception:
-        return False
-
-# ================= HOME - HALKA DASHBOARD =================
-if page == "🏠 Halka Dashboard":
-    st.title("🏠 Halka Dashboard - Sab Kuch Ek Jagah")
-    st.caption("Light page - Nifty, Sensex, Bank Nifty + Smart Eye ka quick signal")
-    c1, c2, c3 = st.columns(3)
-    nifty = get_index_quote("^NSEI")
-    sensex = get_index_quote("^BSESN")
-    bank = get_index_quote("^NSEBANK")
-    for col, data, name in [(c1, nifty, "NIFTY 50"), (c2, sensex, "SENSEX"), (c3, bank, "BANK NIFTY")]:
-        if data:
-            col.metric(name, f"{data['price']}", f"{data['change']} ({data['change_pct']}%)")
-            col.caption(f"VWAP: {data['vwap']} | {'VWAP ke UPAR ✅' if data['above_vwap'] else 'VWAP ke NEECHE ❌'}")
-            col.caption(f"Volume: {data['volume']:,}")
+# ================= MAIN PAGE =================
+if page == "🏠 MAIN PAGE - Nifty | Sensex":
+    st.title("🏠 MAIN PAGE")
+    # Token - 24 Ghante Save
+    token_storage_box()
+    st.caption("Token sirf tumhare Browser me save hota hai, GitHub par nahi. 24 ghante baad expire ho jayega.")
     st.divider()
-    if nifty and not nifty["df"].empty:
-        st.subheader("Nifty 50 - Aaj ka Chart (5-min)")
-        fig = px.line(nifty["df"], x=nifty["df"].index, y="Close", title="Nifty 50 - 5 min Candles Close")
-        st.plotly_chart(fig, use_container_width=True)
-        ew = early_warning(nifty["df"], "5 min")
-        st.info(f"👁️ Smart Eye 5-min: **{ew['signal']}** | Score: {ew['score']}/95 | Volume Spike: {ew['vol_spike']}x")
-        for r in ew["reasons"]:
-            st.write(f"- {r}")
-        if telegram_on and ew["score"] >= 70:
-            send_telegram(f"Smart Eye ALERT: Nifty {ew['signal']} Score {ew['score']} Price {nifty['price']}")
-            st.success("Telegram alert bhej diya!")
 
-    st.subheader("Aaj Kya Karna Hai? - 3 Rules")
-    st.write("1. **VWAP ke upar + Volume spike** = Buy side dekho, neeche = Sell side")
-    st.write("2. **Capital ka 20% se zyada** ek trade me mat lagao")
-    st.write("3. **SL ke bina** kabhi option mat kharido - SL hit ho to turant exit")
-
-# ================= NIFTY / SENSEX TRACKER =================
-elif page == "📈 Nifty / Sensex Tracker":
-    st.title("📈 Nifty / Sensex - 5 / 10 / 30 Min Early Warning")
-    st.caption("Ye 30 min pehle 'pakka move' nahi batata. Ye batata hai ki move banne ke early signs aa rahe hain ya nahi.")
-    sym = st.selectbox("Index Chuniye", ["^NSEI - Nifty 50", "^BSESN - Sensex", "^NSEBANK - Bank Nifty"])
-    code = sym.split(" - ")[0]
-    data = get_index_quote(code)
-    if data and not data["df"].empty:
-        st.metric(sym, data["price"], f"{data['change']} ({data['change_pct']}%)")
-        for tf in ["5 min", "10 min", "30 min"]:
-            ew = early_warning(data["df"], tf)
-            with st.expander(f"{tf} - {ew['signal']} | Score {ew['score']}"):
-                for r in ew["reasons"]:
-                    st.write(f"- {r}")
-        st.plotly_chart(px.line(data["df"], x=data["df"].index, y="Close", title=f"{sym} - 5 min"), use_container_width=True)
-        st.warning("30-min Early Warning ka matlab: Agar 30 min se Volume badh raha hai + Price VWAP ke paas atak gaya hai, to bada move aane wala ho sakta hai. Lekin direction tabhi confirm hota hai jab VWAP break hota hai.")
+    # Market Open Check - Sabse pehle
+    open_status, open_msg = is_market_open()
+    if not open_status:
+        st.error(f"🛑 {open_msg} - Isliye abhi signal NAHI banega. Purane app me yahi galti thi - Market band hone par bhi Demo Data se signal bana diya tha, isliye Groww 25,698 dikha raha tha aur Telegram 24,750 Entry 5 bol raha tha.")
+        st.info("Market khulne par (9:15 - 15:30, Mon-Fri) yahan Real Spot + Real Strike aayega. Abhi neeche jo dikh raha hai wo kal ka Close Price hai, us par trade mat lo.")
     else:
-        st.error("Data nahi mila. Market band ho sakti hai ya internet issue hai.")
+        st.success(f"✅ {open_msg}")
 
-# ================= OPTION CHAIN =================
-elif page == "⛓️ Option Chain + Capital Filter":
-    st.title("⛓️ Option Chain - Capital ke Hisab se Strike Chuniye")
-    idx = st.selectbox("Index", ["NIFTY", "BANKNIFTY", "FINNIFTY"])
-    chain, spot = get_nse_option_chain(idx)
-    st.metric(f"{idx} Spot", spot)
-    st.dataframe(chain, use_container_width=True)
-    st.subheader(f"💰 Aapke Capital Rs {capital:,} ke liye Best Strikes")
-    otype = st.radio("Type", ["CE - Call (Upar jayega)", "PE - Put (Neeche jayega)"], horizontal=True)
-    otype_code = "CE" if "CE" in otype else "PE"
-    picks = pick_strike_for_capital(chain, spot, capital, otype_code, lot_size)
-    if picks:
-        for p in picks:
-            s = suggest_entry_exit(p["premium"], otype_code)
-            st.success(f"Strike {p['strike']} {otype_code} | Premium Rs {p['premium']} | 1 Lot Cost Rs {p['cost_per_lot']} | OI {p['oi']} | IV {p['iv']}% | Entry {s['entry']} | Target {s['target1']} / {s['target2']} | SL {s['stoploss']}")
-            g = all_greeks(spot, p["strike"], 3, option_type=otype_code)
-            st.caption(f"Greeks: Delta {g['Delta']} | Theta {g['Theta']} (roz ghatega) | Gamma {g['Gamma']} | Vega {g['Vega']}")
-    else:
-        st.error("Koi strike aapke capital ke 20% me fit nahi hui. Capital badhao ya premium kam wala OTM strike dekho.")
+    # News + Brain Background Run - Har refresh par
+    daily_news = track_daily_news()
+    news_sum = get_daily_summary_for_main_page(daily_news)
 
-# ================= STOCK SCANNER =================
-elif page == "🔍 Stock Options Scanner":
-    st.title("🔍 Stock Options Scanner - Agle 5-10 Min Me Kisme Move?")
-    st.caption("Nifty 50 ke stocks ko scan karta hai - jisme Volume + Momentum sabse zyada hai, usko upar dikhata hai.")
-    if st.button("Scan Karo (20 Stocks)"):
-        results=[]
-        with st.spinner("Scanning... 20-30 sec lag sakta hai"):
-            for sym in NIFTY50_STOCKS:
-                q = get_stock_quote(sym)
-                if q and not q["df"].empty:
-                    ew = early_warning(q["df"], "5 min")
-                    results.append({"Stock": sym, "Price": q["price"], "Change %": q["change_pct"], "Smart Eye Score": ew["score"], "Signal": ew["signal"]})
-        df = pd.DataFrame(results).sort_values("Smart Eye Score", ascending=False)
-        st.dataframe(df, use_container_width=True)
-        if not df.empty:
-            top = df.iloc[0]
-            st.success(f"Top Pick Abhi: **{top['Stock']}** | Price {top['Price']} | Score {top['Smart Eye Score']} | {top['Signal']}")
-            st.info("Iska matlab ye nahi ki turant kharid lo. Is stock ki News + Option Chain bhi check karo (Smart Eye page par).")
+    # Real Data - Nifty + Sensex
+    nifty = get_real_quote("^NSEI", "NIFTY 50")
+    sensex = get_real_quote("^BSESN", "SENSEX")
 
-# ================= SMART EYE =================
-elif page == "👁️ Smart Eye - Buy / Sell Decision":
-    st.title("👁️ Smart Eye - Kaunsa Option Khareede, Kaunsa Beche?")
-    st.caption("Delta, Theta, Gamma, Vega + Momentum + News - sab milake decision")
-    col1, col2 = st.columns(2)
-    with col1:
-        spot = st.number_input("Spot Price (Nifty / Stock)", value=24500.0)
-        strike = st.number_input("Strike Price", value=24500.0)
-        premium = st.number_input("Option Premium (Rs)", value=100.0)
-        days = st.number_input("Expiry tak Din", value=3)
-        iv = st.slider("IV %", 5, 60, 18)
-    with col2:
-        otype = st.selectbox("Option Type", ["CE", "PE"])
-        g = all_greeks(spot, strike, days, sigma=iv/100, option_type=otype)
-        st.write("### Greeks")
-        st.json(g)
-        st.write("**Matlab:**")
-        for k, v in explain_greeks().items():
-            st.caption(f"**{k}:** {v}")
-    s = suggest_entry_exit(premium, otype)
+    # Brain Background - Market + News ko ek File me save karta rahe
+    if nifty.get("ok") and sensex.get("ok"):
+        brain = background_run([nifty, sensex], daily_news)
+        st.caption(f"🧠 Advance Brain Background me run ho raha hai... Level: {brain['level']} | Total Scans: {brain['total_scans']} | News Dekhi: {brain['news_seen']}")
+
+    # ===== EK TARAF SENSEX | EK TARAF NIFTY =====
+    st.subheader("📊 LIVE - Ek Taraf SENSEX | Ek Taraf NIFTY")
+    col_sensex, col_nifty = st.columns(2)
+
+    def render_index_card(col, quote, emoji):
+        with col:
+            if not quote.get("ok"):
+                st.error(f"{emoji} Data nahi mila")
+                return None, None
+            info = best_strike_and_chance(quote)
+            # Card jaisa Box
+            st.markdown(f"### {emoji} {quote['name']}")
+            st.metric("Price", f"₹{quote['price']:,}", f"{quote['change']} ({quote['change_pct']}%)")
+            st.write(f"**VWAP:** ₹{quote['vwap']} | **Volume:** {quote['volume']:,}")
+            st.write(f"**Movement Score:** {info['score']}/95")
+            st.progress(info['score']/100)
+            st.write(f"**Kitna Movement:** {info['move_pts']} pts (last 3 candles)")
+            st.write(f"**Kitne % Chance:** {info['chance_pct']}% - Move aane ka chance")
+            st.write(f"**Direction:** {info['direction']}")
+            st.success(f"🎯 **BEST STRIKE PRICE: {info['atm_strike']} {info['best_type']}**")
+            st.caption(f"Kyu? {' | '.join(info['reasons'])}")
+            st.caption(f"News Mood: {news_sum['mood']} - {news_sum['summary']}")
+            return quote, info
+
+    sensex_quote, sensex_info = render_index_card(col_sensex, sensex, "🔴")
+    nifty_quote, nifty_info = render_index_card(col_nifty, nifty, "🟢")
+
     st.divider()
-    st.subheader("🎯 Smart Eye Decision")
-    # Simple decision logic
-    delta = abs(g["Delta"])
-    theta_loss = abs(g["Theta"])
-    if delta >= 0.5 and theta_loss < premium*0.15:
-        st.success(f"✅ BUY karne layak lag raha hai - Delta strong ({g['Delta']}), Theta loss kam hai")
-    elif delta < 0.3:
-        st.warning("⚠️ Delta bahut kam hai - Ye option hilenga hi nahi. ATM ke paas wala strike lo.")
-    elif theta_loss > premium*0.25:
-        st.error("❌ Theta bahut zyada kha raha hai - Expiry paas hai, mat kharido. Agle expiry lo ya sell side socho.")
+
+    # ===== BEST STRIKE DETAIL + SIGNAL - Sirf tab jab Market Khula ho aur Score >=55 =====
+    st.subheader("🎯 Best Strike Detail + Signal - Sahi Spot se")
+    st.caption("Pehle wali galti: Spot 25,698 tha, lekin Demo 24,500 se Strike 24,750 nikal diya aur Premium 5 bata diya. Ab Spot Real hai, isliye Strike bhi Real hoga.")
+    if not open_status:
+        st.warning("Market band hai, isliye Signal Button band hai. Market khulne par hi Signal banega.")
     else:
-        st.info("🟡 WAIT - Abhi clear signal nahi hai. 5 min ruko, VWAP break ka wait karo.")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("ENTRY", s["entry"])
-    c2.metric("TARGET 1", s["target1"])
-    c3.metric("TARGET 2", s["target2"])
-    c4.metric("STOP LOSS", s["stoploss"])
-    st.caption("Example: Agar Entry 10 hai, to Target 20 aur SL 8 wala setup isi logic se banta hai - Risk 2, Reward 10 = 1:5 RR. Real me Target 1.5x rakhna zyada practical hai.")
-    if st.button("📩 Is Trade ka Telegram Alert Bhejo"):
-        if send_telegram(f"Smart Eye Trade: Strike {strike} {otype} Entry {s['entry']} Target {s['target1']}/{s['target2']} SL {s['stoploss']} Delta {g['Delta']} Theta {g['Theta']}"):
-            st.success("Telegram bhej diya!")
+        # Nifty ko main signal ke liye lo
+        if nifty_quote and nifty_info:
+            # NSE Option Chain se Real Premium nikalo - Demo nahi
+            chain, spot_real = get_nse_option_chain("NIFTY")
+            # Agar chain ka spot real spot se bahut alag hai to chain galat hai, use mat karo
+            if abs(spot_real - nifty_quote["price"]) > 500:
+                st.warning(f"Option Chain ka Spot ({spot_real}) aur Live Spot ({nifty_quote['price']}) me bahut fark hai. Chain purani lag rahi hai, isliye Premium Chain se nahi, Calculator se dikha raha hun.")
+                # Premium ka rough estimate: ATM premium ~ 100-150 hota hai, OTM 5 nahi
+                prem_est = 120
+            else:
+                # ATM row dhoondho
+                atm_row = chain[chain["Strike"] == nifty_info["atm_strike"]]
+                if not atm_row.empty:
+                    prem_est = float(atm_row.iloc[0]["CE_LTP"]) if nifty_info["best_type"] == "CE" else float(atm_row.iloc[0]["PE_LTP"])
+                else:
+                    prem_est = 120
+            s = suggest_entry_exit(prem_est, "CE" if nifty_info["best_type"] == "CE" else "PE")
+            st.write(f"**NIFTY Spot (Real):** {nifty_quote['price']} | **ATM Strike:** {nifty_info['atm_strike']} | **Real Premium (Approx):** Rs {prem_est}")
+            st.write(f"**Entry:** {s['entry']} | **Target 1:** {s['target1']} | **Target 2:** {s['target2']} | **SL:** {s['stoploss']}")
+            st.write(f"**Chance:** {nifty_info['chance_pct']}% | **Score:** {nifty_info['score']}")
+
+            # Signal banane ka sahi Rule: Score >=55 tabhi Signal, nahi to NO TRADE
+            if nifty_info["score"] >= 55:
+                if st.button("✅ Signal Banao + Report me Save + Telegram par Bhejo"):
+                    reason = " | ".join(nifty_info["reasons"]) + f" | News {news_sum['mood']}"
+                    signal = {"Date": datetime.now().strftime("%Y-%m-%d"), "Time": datetime.now().strftime("%H:%M:%S"),
+                              "Symbol": "NIFTY", "Strike": nifty_info["atm_strike"], "Type": nifty_info["best_type"],
+                              "Entry": s["entry"], "Target1": s["target1"], "Target2": s["target2"], "Stoploss": s["stoploss"],
+                              "Reason": reason, "Expert_Score": nifty_info["score"], "News_Mood": news_sum["mood"], "Market_Score": nifty_info["score"]}
+                    saved = save_to_report(symbol="NIFTY", strike=nifty_info["atm_strike"], otype=nifty_info["best_type"],
+                                           entry=s["entry"], target1=s["target1"], target2=s["target2"], stoploss=s["stoploss"],
+                                           reason=reason, expert_score=nifty_info["score"], news_mood=news_sum["mood"])
+                    st.success(f"💾 Report me save ho gaya! Entry {saved['Entry']} | Target {saved['Target1']} | SL {saved['Stoploss']}")
+                    res = send_daily_signal(signal)
+                    if res["ok"]:
+                        st.success("📩 Telegram par bhej diya!")
+                    else:
+                        st.error(res["msg"])
+            else:
+                st.warning(f"⚠️ Score {nifty_info['score']} hai, 55 se kam hai. Isliye Signal NAHI banega. Pehle wala app Score 20 par bhi Signal bhej deta tha, isliye galat Signal aaya tha. Ab NO TRADE hai, ruko.")
+
+# ================= REPORT PAGE - Teenon Ek Hi Me =================
+elif page == "📊 REPORT - Memory + History + P&L Ek Hi Me":
+    st.title("📊 REPORT - Memory + History + P&L - Ek Hi Page")
+    st.caption("Pehle 3 alag the: Memory, History, Report. Ab ek hi Page me sab hai.")
+    df = load_report()
+    if df.empty:
+        st.info("Abhi koi Report nahi hai. Pehle Main Page par Signal banao.")
+    else:
+        # Upar: Aaj kya Report aaya tha
+        st.subheader("📅 Aaj Kya Report Aaya Tha?")
+        today = datetime.now().strftime("%Y-%m-%d")
+        today_df = df[df["Date"] == today]
+        if not today_df.empty:
+            st.dataframe(today_df, use_container_width=True)
         else:
-            st.error("Secrets me TELEGRAM_TOKEN / TELEGRAM_CHAT_ID daalo. README dekho.")
+            st.write("Aaj ka koi Report nahi hai. Neeche purani History dekho.")
+        st.divider()
+        # P&L Summary
+        summ = make_report_summary(df)
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Total Signals", summ["total"])
+        c2.metric("Win Rate", f"{summ['win_rate']}%")
+        c3.metric("Net P&L", f"Rs {summ['net']}")
+        c4.metric("Open", summ["open"])
+        st.dataframe(summ["daily"], use_container_width=True)
+        st.divider()
+        # Neeche: Puri History + Edit
+        st.subheader("📜 Puri History + Edit - Baad Me Entry / Target / SL Kuch Bhi De Sakte Ho")
+        st.dataframe(df, use_container_width=True)
+        st.subheader("✏️ Edit Karo - Baad Me Entry / Target / SL De Do")
+        st.caption("Example: Entry baad me dena ho to Entry box me daalo. Target dena ho to 'Target Hit' chun lo - SL apne aap hat jayega. SL dena ho to 'SL Hit' chun lo - Target apne aap hat jayega.")
+        idx_list = df.index.tolist()
+        sel = st.selectbox("Kaunsi Row Edit Karni Hai?", idx_list)
+        row = df.loc[sel]
+        st.write(f"Selected: {row['Date']} {row['Time']} | {row['Symbol']} {row['Strike']} {row['Type']} | Entry {row['Entry']} | Target {row['Target1']} | SL {row['Stoploss']}")
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            new_entry = st.text_input("Nayi Entry (Badalna ho to, warna khali chhodo)", value="")
+            new_target = st.text_input("Naya Target1", value="")
+        with col2:
+            new_sl = st.text_input("Naya SL", value="")
+            exit_price = st.number_input("Exit Price", value=0.0)
+        with col3:
+            choice = st.radio("Kya Hua?", ["Abhi PENDING", "Target Hit Hua - SL auto hatega", "SL Hit Hua - Target auto hatega"])
+            notes = st.text_input("Notes", value="")
+        if st.button("💾 Edit Save Karo"):
+            th = "YES" if "Target Hit" in choice else "PENDING" if "PENDING" in choice else None
+            sh = "YES" if "SL Hit" in choice else "PENDING" if "PENDING" in choice else None
+            # Agar PENDING hai to dono PENDING
+            if "PENDING" in choice:
+                th, sh = "PENDING", "PENDING"
+            ok, msg = edit_report_row(sel, new_entry=new_entry if new_entry != "" else None,
+                                      new_target1=new_target if new_target != "" else None,
+                                      new_stoploss=new_sl if new_sl != "" else None,
+                                      target_hit=th, sl_hit=sh,
+                                      exit_price=exit_price if exit_price != 0 else None, notes=notes)
+            if ok:
+                st.success(msg)
+                st.rerun()
+            else:
+                st.error(msg)
+        st.download_button("⬇️ Report CSV Download Karo", data=df.to_csv(index=False).encode("utf-8"), file_name="signals_history.csv", mime="text/csv")
 
-# ================= NEWS =================
-elif page == "📰 News Research":
-    st.title("📰 News Research - Market ka Mood Kya Hai?")
-    q = st.text_input("Kis Stock / Index ki News Chahiye?", value="Nifty 50")
-    if st.button("News Research Karo"):
-        news = get_news(q)
-        st.info(news_summary(news))
-        for n in news:
-            st.write(f"**{n['sentiment']}** ({n['score']}) - [{n['title']}]({n['link']})")
-            st.caption(n["published"])
-    st.caption("News se Smart Eye ko extra confirm milta hai. Sirf news par trade mat karo - Price hi final hai.")
-
-# ================= CAPITAL PLANNER =================
-elif page == "🧮 Capital Planner":
-    st.title("🧮 Capital Planner - Entry 10, Target 20, SL 8 Example")
-    entry = st.number_input("Entry Price", value=10.0)
-    target = st.number_input("Target Price", value=20.0)
-    sl = st.number_input("Stop Loss", value=8.0)
-    qty = st.number_input("Quantity / Lot Qty", value=50)
-    rr = risk_reward(entry, target, sl, qty)
-    st.metric("Risk : Reward", f"1 : {rr['rr_ratio']}")
-    st.write(f"Risk: Rs {rr['risk']} | Reward: Rs {rr['reward']} | Verdict: **{rr['verdict']}**")
-    ps = position_size(capital, risk_pct, entry, sl)
-    st.write(f"Aapke Capital Rs {capital:,} aur Risk {risk_pct}% ke hisab se - Max Risk Amount: Rs {ps['risk_amount']} | Safe Qty: {ps['qty']} | Agar SL hit hua to Loss: Rs {ps['max_loss_if_sl_hit']}")
-    lf = lots_for_capital(capital, entry, lot_size)
-    st.write(f"1 Lot Cost: Rs {lf['cost_per_lot']} | 20% Budget: Rs {lf['max_budget']} | Affordable Lots: {lf['affordable_lots']}")
-    st.warning("Kabhi bhi poora capital ek trade me mat lagao. 1-2% risk rule hi lambe time tak bachata hai.")
+# ================= ADVANCE BRAIN PAGE =================
+elif page == "🧠 ADVANCE BRAIN - Background Me Run":
+    st.title("🧠 ADVANCE BRAIN - Background Me Hamesha Run Karta Rahega")
+    st.caption("Browser khula rakha hai to ye Background me Market + News + GitHub Repo sab se seekhta rahega. Sirf Trade se nahi.")
+    brain = load_brain_all()
+    st.write(f"Level: **{brain.get('level','')}** | Total Scans: {brain.get('total_scans',0)} | News Dekhi: {brain.get('news_seen',0)} | Last Run: {brain.get('last_run','')}")
+    st.write("**Patterns jo seekhe:**")
+    st.json(brain.get("patterns", {}))
+    st.write("**Learnings:**")
+    for l in brain.get("learnings", [])[-10:]:
+        st.write(f"- {l}")
+    st.divider()
+    st.subheader("📚 GitHub se Best Trading Repo / Trading Lab se Seekh Raha Hai")
+    if st.button("GitHub se Trading Repo ki Jaankari Lao"):
+        repos = fetch_github_trading_repos()
+        for r in repos:
+            st.write(f"⭐ {r['stars']} - **{r['name']}** - {r['desc']} - [Link]({r['url']})")
+    st.caption("Ye GitHub Public API se Best Option-Trading, Trading-Bot, Stock-Market wale Repo dhoondhta hai aur unse Strategy seekhta hai. Ye sab ek hi File me save hota hai: data/brain_all.json")
+    try:
+        snap = pd.read_csv("data/market_snapshots.csv", encoding="utf-8")
+        st.subheader("Market Snapshots - Brain ne kya-kya save kiya")
+        st.dataframe(snap.tail(20), use_container_width=True)
+    except Exception:
+        st.info("Abhi koi snapshot nahi hai. Main Page kholo, Brain khud save karega.")

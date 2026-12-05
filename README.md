@@ -1,38 +1,28 @@
-# Smart Eye - Nifty / Sensex / Stock Options Tracker
-Streamlit + GitHub ready project. `app.py` hi main file hai.
+# 👁️ Smart Eye - FINAL Clean Version
 
-## GitHub + Streamlit Cloud par kaise chalaye
-1. Is folder ke saare files ko apne GitHub repo me upload karo.
-2. https://share.streamlit.io par jao -> New app -> Repo select karo -> Main file: `app.py` -> Deploy
-3. App live ho jayegi. Koi server khareedne ki zaroorat nahi.
+Sirf zaroori files hain. Purana V1/V2/V3/V4 sab hata diya gaya hai.
+Yahi files GitHub par daalo, purani files apne aap Replace ho jayengi.
 
-## Features
-- Dashboard (Halka Page): Nifty 50, Sensex, Bank Nifty live price, change, VWAP, Volume spike
-- Nifty / Sensex Tracker: 5 min / 10 min / 30 min Early Warning - VWAP breakout + Volume + OI logic se
-- Option Chain: NSE se live chain, Strike, Premium, OI, IV - Capital ke hisab se filter
-- Stock Options Scanner: Nifty 50 stocks me se agle 5-10 min me momentum wale options dhoondhta hai
-- Smart Eye: Delta, Theta, Gamma, Vega, Rho + Momentum + News score milake BUY / SELL / WAIT decision
-- News Research: Google News RSS se Nifty / Stock ki news, sentiment score
-- Capital Planner: Entry 10, Target 20, SL 8 jaise example se Risk:Reward aur Lot Size calculator
+## Main File
+- `app.py` - Streamlit Cloud me isi ko chalao
 
-## IMPORTANT - Risk Disclaimer
-Ye app future predict NAHI karti. Market me 100% guarantee wala koi signal nahi hota.
-Smart Eye sirf indicators (Price + Volume + OI + Greeks + News) se probability batata hai.
-Real paisa lagane se pehle paper trading karo. Option trading me poora capital doob sakta hai.
-IndMoney / NSE ka data scrape nahi karte - NSE Official API + Yahoo Finance ka public data use hota hai.
+## Kya hai isme?
+- Main Page: Ek taraf SENSEX | Ek taraf NIFTY | Movement Score | Kitna Movement | Kitne % Chance | Best Strike Price
+- Signal Fix: Market band ho to signal nahi banega. Score <55 ho to Telegram nahi jayega. Real Spot se Real Strike.
+- Token: Ek baar daalo, 24 ghante Browser me save rahega.
+- Report: Memory + History + P&L ek hi Page me. Entry / Target / SL baad me Edit kar sakte ho. Target diya to SL auto hatega, SL diya to Target auto hatega.
+- Brain: Background me hamesha run, Market + News + GitHub Repo se seekhta rahega.
 
-## Telegram Alert kaise lagaye
-1. Telegram me @BotFather se bot banao, token copy karo
-2. Apne bot ko message bhejo, https://api.telegram.org/bot<TOKEN>/getUpdates se chat_id nikalo
-3. Streamlit Cloud -> App -> Settings -> Secrets me daalo:
-TELEGRAM_TOKEN = "xxx"
-TELEGRAM_CHAT_ID = "xxx"
-4. Sidebar me "Telegram Alert ON" karo. Jab Smart Eye ko strong signal milega, Telegram par Entry / Target / SL aa jayega.
+## Files (Sirf 15 files)
+- app.py, data_engine.py, smart_eye.py, greeks.py, news_tracker.py, news_engine.py, brain.py, signal_memory.py, telegram_sender.py, token_storage.py, indmoney_autosave.py, indmoney_client.py, utils.py, requirements.txt, README.md
 
-## Files
-- app.py - Main UI, saare pages
-- data_engine.py - Nifty / Sensex / Stocks + NSE Option Chain fetch
-- greeks.py - Black-Scholes se Delta, Theta, Gamma, Vega, Rho
-- smart_eye.py - Signal engine - 5/10/15/30 min early warning logic
-- news_engine.py - News research + sentiment
-- utils.py - Capital / Lot / Risk calculator
+## Streamlit Secrets
+```
+TELEGRAM_TOKEN = "tumhara_token"
+TELEGRAM_CHAT_ID = "tumhari_id"
+GITHUB_TOKEN = "ghp_xxx"
+GITHUB_REPO = "username/smart-eye-trader"
+```
+
+## IND Money Token
+Main Page par daalo - 24 ghante ke liye Browser me save ho jayega.

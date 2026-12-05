@@ -1,17 +1,19 @@
-# signal_memory.py - Signal ko MEMORY me Store karne wala Page
-# Kaam: Jo bhi signal aayega, usko GitHub me CSV file bana kar store karte jayega.
-# Entry hamesha ho jayega, Target / SL baad me lagana hai.
-# CSV Columns: Date, Time, Symbol, Strike, Type, Entry, Target1, Target2, SL, Reason, Expert Score, News Mood, Status, Target Hit?, SL Hit?, Exit Price, P&L
+# signal_memory.py - REPORT - Memory+History+P&L - Ek hi File me Teenon Kaam
+# Pehle 3 alag the: Signal Memory + Signal History + Signal Report
+# Ab ek hi File / ek hi Page: REPORT
+# Isme:
+# 1. Aaj kya Report aaya tha - kya Entry, SL, Target tha
+# 2. Entry / Target / SL Edit kar sakte ho - baad me chahe Entry de do, chahe SL de do, chahe Target de do
+# 3. Profit / Loss Report apne aap banti rahegi
+# Rule: Target diya to SL auto hat jayega, SL diya to Target auto hat jayega
 
-import os
-import csv
-import pandas as pd
+import os, csv, pandas as pd
 from datetime import datetime
 
 CSV_FILE = "data/signals_history.csv"
 COLUMNS = ["Date", "Time", "Symbol", "Strike", "Type", "Entry", "Target1", "Target2", "Stoploss",
-           "Reason", "Expert_Score", "News_Mood", "Market_Score",
-           "Entry_Done", "Status", "Target_Hit", "SL_Hit", "Exit_Price", "PnL", "Notes"]
+           "Reason", "Expert_Score", "News_Mood", "Entry_Done", "Status", "Target_Hit", "SL_Hit",
+           "Exit_Price", "PnL", "Notes", "Target_Removed", "SL_Removed"]
 
 def ensure_csv():
     os.makedirs("data", exist_ok=True)
@@ -19,113 +21,110 @@ def ensure_csv():
         with open(CSV_FILE, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(COLUMNS)
-        return True
-    return False
+    else:
+        try:
+            df = pd.read_csv(CSV_FILE, encoding="utf-8")
+            for c in COLUMNS:
+                if c not in df.columns:
+                    df[c] = ""
+            df[COLUMNS].to_csv(CSV_FILE, index=False, encoding="utf-8")
+        except Exception:
+            pass
 
-def save_signal(symbol="NIFTY", strike=24500, otype="CE", entry=100, target1=150, target2=200, stoploss=65,
-                reason="", expert_score=0, news_mood="MIXED", market_score=0):
-    """
-    Jab bhi naya signal aaye, isko call karo.
-    Entry_Done = YES hamesha, kyunki Entry to hamesha ho hi jayega (tumne bola).
-    Target_Hit / SL_Hit = PENDING, baad me History Page se update karoge.
-    """
+def save_to_report(symbol, strike, otype, entry, target1, target2, stoploss, reason="", expert_score=0, news_mood="MIXED"):
     ensure_csv()
     now = datetime.now()
-    row = {
-        "Date": now.strftime("%Y-%m-%d"),
-        "Time": now.strftime("%H:%M:%S"),
-        "Symbol": symbol,
-        "Strike": strike,
-        "Type": otype,
-        "Entry": entry,
-        "Target1": target1,
-        "Target2": target2,
-        "Stoploss": stoploss,
-        "Reason": reason,
-        "Expert_Score": expert_score,
-        "News_Mood": news_mood,
-        "Market_Score": market_score,
-        "Entry_Done": "YES",
-        "Status": "OPEN",
-        "Target_Hit": "PENDING",
-        "SL_Hit": "PENDING",
-        "Exit_Price": "",
-        "PnL": "",
-        "Notes": ""
-    }
-    df = pd.DataFrame([row])
-    df.to_csv(CSV_FILE, mode="a", header=False, index=False, encoding="utf-8")
+    row = {"Date": now.strftime("%Y-%m-%d"), "Time": now.strftime("%H:%M:%S"),
+           "Symbol": symbol, "Strike": strike, "Type": otype, "Entry": entry, "Target1": target1, "Target2": target2,
+           "Stoploss": stoploss, "Reason": reason, "Expert_Score": expert_score, "News_Mood": news_mood,
+           "Entry_Done": "YES", "Status": "OPEN", "Target_Hit": "PENDING", "SL_Hit": "PENDING",
+           "Exit_Price": "", "PnL": "", "Notes": "", "Target_Removed": "NO", "SL_Removed": "NO"}
+    pd.DataFrame([row]).to_csv(CSV_FILE, mode="a", header=False, index=False, encoding="utf-8")
     return row
 
-def load_signals():
+def load_report():
     ensure_csv()
     try:
-        df = pd.read_csv(CSV_FILE, encoding="utf-8")
-        return df
+        return pd.read_csv(CSV_FILE, encoding="utf-8")
     except Exception:
         return pd.DataFrame(columns=COLUMNS)
 
-def update_signal_result(row_index, target_hit="PENDING", sl_hit="PENDING", exit_price="", pnl="", notes="", status="OPEN"):
+def edit_report_row(row_index, new_entry=None, new_target1=None, new_target2=None, new_stoploss=None,
+                    target_hit=None, sl_hit=None, exit_price=None, notes=None):
     """
-    History Page se kaam aayega.
-    Baad me jab Target ya SL hit ho, to yahan se update karoge.
-    Example: Target hit hua to Target_Hit=YES, SL_Hit=NO, Status=CLOSED-TARGET
+    Edit wala hissa - Baad me kuch bhi de sakte ho:
+    - Entry badalna ho to new_entry do
+    - Target dena ho to target_hit = YES do -> SL auto hat jayega
+    - SL dena ho to sl_hit = YES do -> Target auto hat jayega
     """
-    df = load_signals()
+    df = load_report()
     if df.empty or row_index < 0 or row_index >= len(df):
-        return False
-    df.loc[row_index, "Target_Hit"] = target_hit
-    df.loc[row_index, "SL_Hit"] = sl_hit
-    df.loc[row_index, "Exit_Price"] = exit_price
-    df.loc[row_index, "PnL"] = pnl
-    df.loc[row_index, "Notes"] = notes
-    df.loc[row_index, "Status"] = status
-    df.to_csv(CSV_FILE, index=False, encoding="utf-8")
-    return True
-
-def get_stats(df):
-    if df.empty:
-        return {"total": 0, "target_hit": 0, "sl_hit": 0, "pending": 0, "win_rate": 0}
-    total = len(df)
-    target_hit = len(df[df["Target_Hit"] == "YES"])
-    sl_hit = len(df[df["SL_Hit"] == "YES"])
-    pending = len(df[df["Status"] == "OPEN"])
-    closed = total - pending
-    win_rate = round(target_hit / closed * 100, 1) if closed > 0 else 0
-    return {"total": total, "target_hit": target_hit, "sl_hit": sl_hit, "pending": pending, "win_rate": win_rate}
-
-def push_csv_to_github():
-    """
-    GitHub me CSV ko permanent store karne ke liye.
-    Streamlit Cloud me file restart par mit sakti hai, isliye GitHub Push zaroori hai.
-    Secrets me daalo:
-    GITHUB_TOKEN = "ghp_xxx"
-    GITHUB_REPO = "username/smart-eye-trader"
-    Agar token nahi hai, to ye function batayega ki Download button se CSV download karke GitHub par manually daalo.
-    """
-    import streamlit as st
-    import requests, base64
+        return False, "Row nahi mili"
+    # Entry / Target / SL ko Edit karna
+    if new_entry is not None and str(new_entry) != "":
+        df.loc[row_index, "Entry"] = new_entry
+        df.loc[row_index, "Entry_Done"] = "YES - Edited"
+    if new_target1 is not None and str(new_target1) != "":
+        df.loc[row_index, "Target1"] = new_target1
+    if new_target2 is not None and str(new_target2) != "":
+        df.loc[row_index, "Target2"] = new_target2
+    if new_stoploss is not None and str(new_stoploss) != "":
+        df.loc[row_index, "Stoploss"] = new_stoploss
+    # Target / SL ka Auto-Hatne wala Rule
+    if target_hit == "YES":
+        df.loc[row_index, "Target_Hit"] = "YES"
+        df.loc[row_index, "SL_Hit"] = "NO"
+        df.loc[row_index, "SL_Removed"] = "YES"
+        df.loc[row_index, "Stoploss"] = "REMOVED - Target hit hua"
+        df.loc[row_index, "Status"] = "CLOSED-TARGET"
+        msg = "Target diya, isliye SL automatic hat gaya ✅"
+    elif sl_hit == "YES":
+        df.loc[row_index, "SL_Hit"] = "YES"
+        df.loc[row_index, "Target_Hit"] = "NO"
+        df.loc[row_index, "Target_Removed"] = "YES"
+        df.loc[row_index, "Target1"] = "REMOVED - SL hit hua"
+        df.loc[row_index, "Target2"] = "REMOVED - SL hit hua"
+        df.loc[row_index, "Status"] = "CLOSED-SL"
+        msg = "SL diya, isliye Target automatic hat gaya ✅"
+    else:
+        if target_hit is not None:
+            df.loc[row_index, "Target_Hit"] = target_hit
+        if sl_hit is not None:
+            df.loc[row_index, "SL_Hit"] = sl_hit
+        msg = "Edit save ho gaya"
+    # PnL
     try:
-        token = st.secrets.get("GITHUB_TOKEN", "")
-        repo = st.secrets.get("GITHUB_REPO", "")
-        if not token or not repo:
-            return {"ok": False, "msg": "GITHUB_TOKEN / GITHUB_REPO Secrets me nahi hai. Tab tak CSV Download karke GitHub par manually daalo."}
-        if not os.path.exists(CSV_FILE):
-            return {"ok": False, "msg": "Abhi koi CSV nahi hai."}
-        with open(CSV_FILE, "rb") as f:
-            content = base64.b64encode(f.read()).decode()
-        # Pehle file ka sha lo (agar pehle se hai)
-        url = f"https://api.github.com/repos/{repo}/contents/data/signals_history.csv"
-        headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
-        r = requests.get(url, headers=headers, timeout=10)
-        sha = r.json().get("sha", None) if r.status_code == 200 else None
-        payload = {"message": f"Update signals {datetime.now().strftime('%Y-%m-%d %H:%M')}", "content": content, "branch": "main"}
-        if sha:
-            payload["sha"] = sha
-        res = requests.put(url, json=payload, headers=headers, timeout=10)
-        if res.status_code in [200, 201]:
-            return {"ok": True, "msg": "GitHub me CSV save ho gaya!"}
-        else:
-            return {"ok": False, "msg": f"GitHub push fail: {res.status_code} {res.text[:200]}"}
-    except Exception as e:
-        return {"ok": False, "msg": f"Error: {e}"}
+        entry_val = float(df.loc[row_index, "Entry"])
+        exit_val = float(exit_price) if exit_price not in [None, ""] else entry_val
+        df.loc[row_index, "Exit_Price"] = exit_val
+        df.loc[row_index, "PnL"] = round((exit_val - entry_val) * 50, 2)
+    except Exception:
+        pass
+    if notes is not None:
+        df.loc[row_index, "Notes"] = notes
+    df.to_csv(CSV_FILE, index=False, encoding="utf-8")
+    return True, msg
+
+def make_report_summary(df):
+    if df is None or df.empty:
+        return {"total": 0, "msg": "Abhi koi Report nahi hai"}
+    df2 = df.copy()
+    df2["PnL_num"] = pd.to_numeric(df2["PnL"], errors="coerce").fillna(0)
+    total = len(df2)
+    closed = len(df2[df2["Status"] != "OPEN"])
+    target_hit = len(df2[df2["Target_Hit"] == "YES"])
+    sl_hit = len(df2[df2["SL_Hit"] == "YES"])
+    net = df2["PnL_num"].sum()
+    profit = df2[df2["PnL_num"] > 0]["PnL_num"].sum()
+    loss = df2[df2["PnL_num"] < 0]["PnL_num"].sum()
+    win = round(target_hit / closed * 100, 1) if closed > 0 else 0
+    daily = df2.groupby("Date").agg(Total=("Symbol", "count"), Target_Hit=("Target_Hit", lambda x: (x == "YES").sum()),
+                                    SL_Hit=("SL_Hit", lambda x: (x == "YES").sum()), Net_PnL=("PnL_num", "sum")).reset_index()
+    return {"total": total, "closed": closed, "open": total - closed, "target_hit": target_hit, "sl_hit": sl_hit,
+            "net": round(net, 2), "profit": round(profit, 2), "loss": round(loss, 2), "win_rate": win, "daily": daily}
+
+
+# Aliases for old code compatibility
+save_signal = save_to_report
+load_signals = load_report
+update_signal_result = edit_report_row
