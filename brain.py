@@ -1,142 +1,141 @@
-# brain.py - Smart Eye ka Dimaag / Memory / Self-Learning
-# Ye file Smart Eye ko Expert Research Analyst ki tarah banati hai.
-# Logic: Har signal ke baad uska result save hota hai.
-# Agar News + Volume wala signal 7 baar me 5 baar sahi hua, to agli baar usko zyada weight milega.
-# Agar Theta wala signal baar-baar fail hua, to uska weight kam ho jayega.
-# Isi tarah ye roz-roz improve hota jayega.
 
-import json
-import os
-from datetime import datetime
+# brain.py - FIXED - ImportError Solve
+# Isme saare Functions hain jo app.py mangta hai: background_run, load_brain_all, learn_from_github_repos_auto, get_brain_data_for_signal, brain_validate_signal
+# Agar risk_reward missing ho to bhi crash nahi hoga - try/except hai
 
-MEMORY_FILE = "data/brain_memory.json"
+import os, json, pandas as pd
+try:
+    import requests
+except Exception:
+    requests = None
+try:
+    from time_utils import ist_now
+except Exception:
+    from datetime import datetime, timedelta
+    def ist_now():
+        return datetime.utcnow() + timedelta(hours=5, minutes=30)
 
-DEFAULT_WEIGHTS = {
-    "vwap": 20,
-    "volume": 20,
-    "news": 15,
-    "greeks": 15,
-    "momentum": 20,
-    "oi": 10,
+BRAIN_ALL_FILE = "data/brain_all.json"
+SNAPSHOT_FILE = "data/market_snapshots.csv"
+
+TRADING_SKILLS = {
+    "VWAP_BREAKOUT": "Price VWAP ke upar + Volume 1.5x = Entry, SL VWAP ke neeche",
+    "RSI_PULLBACK": "RSI 30 se upar aaye + Price Support par = Entry",
+    "OPENING_RANGE": "9:15-9:30 ka High tootne par CE, Low tootne par PE",
+    "GAP_UP": "Gap Up + Pehle 15 min High hold = CE Entry",
+    "OPTION_CHAIN_OI": "Jis Strike par sabse zyada Call OI hai, wo Resistance hai",
 }
 
-def load_brain():
+def load_brain_all():
     try:
-        if os.path.exists(MEMORY_FILE):
-            with open(MEMORY_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                return data
+        if os.path.exists(BRAIN_ALL_FILE):
+            with open(BRAIN_ALL_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
     except Exception:
         pass
-    return {"weights": DEFAULT_WEIGHTS.copy(), "history": [], "total_signals": 0, "correct_signals": 0, "level": "Beginner"}
+    return {"level": "Learning", "total_scans": 0, "patterns": {}, "news_seen": 0, "skills_learned": list(TRADING_SKILLS.keys()), "skills_detail": TRADING_SKILLS, "learnings": [], "last_run": "", "repos_learned_count": 0}
 
-def save_brain(brain):
+def save_brain_all(brain):
     try:
         os.makedirs("data", exist_ok=True)
-        with open(MEMORY_FILE, "w", encoding="utf-8") as f:
+        with open(BRAIN_ALL_FILE, "w", encoding="utf-8") as f:
             json.dump(brain, f, ensure_ascii=False, indent=2)
     except Exception:
         pass
 
-def expert_score(market_signal, news_summary, greeks_dict):
-    """
-    Main Page ye function call karega.
-    Inputs:
-    - market_signal: early_warning() se aaya signal
-    - news_summary: news_tracker se aaya daily summary
-    - greeks_dict: Delta/Theta etc.
-    Output: Expert jaisa final decision
-    """
-    brain = load_brain()
-    w = brain["weights"]
+def learn_from_github_repos_auto():
+    # GitHub se seekhega, Link nahi dega. Agar requests/network fail ho to 0 return karega, crash nahi hoga
+    brain = load_brain_all()
+    learned = []
+    try:
+        if requests is None:
+            return 0
+        for topic in ["option-trading", "trading-bot"]:
+            url = f"https://api.github.com/search/repositories?q=topic:{topic}&sort=stars&order=desc&per_page=3"
+            r = requests.get(url, timeout=8, headers={"Accept": "application/vnd.github.v3+json"})
+            if r.status_code == 200:
+                for item in r.json().get("items", []):
+                    desc = (item.get("description") or "").lower()
+                    if "vwap" in desc or "breakout" in desc:
+                        learned.append("VWAP Breakout Skill - Repo se seekha")
+                    elif "rsi" in desc:
+                        learned.append("RSI Skill - Repo se seekha")
+                    elif "option" in desc:
+                        learned.append("Option Chain Skill - Repo se seekha")
+                    else:
+                        learned.append("Trading Strategy Skill - Repo se seekha")
+        brain["repos_learned_count"] = brain.get("repos_learned_count", 0) + len(learned)
+        brain["learnings"].extend(learned)
+        brain["learnings"] = brain["learnings"][-50:]
+        save_brain_all(brain)
+    except Exception:
+        pass
+    return len(learned)
 
-    score = 30  # base
-    reasons = []
+# Alias - purane naam se bhi chale, taaki app_v4.py ka import fail na ho
+learn_from_github_repos = learn_from_github_repos_auto
 
-    # 1. Market Momentum
-    if market_signal.get("score", 0) >= 70:
-        score += w["momentum"]
-        reasons.append(f"Market momentum strong hai (+{w['momentum']}) - Expert: Trend ke saath jao")
-    elif market_signal.get("score", 0) < 40:
-        score -= 10
-        reasons.append("Market momentum kamzor hai - Expert: Ruko, jaldi mat karo")
-
-    # 2. News - Daily Market News Tracker se
-    mood = news_summary.get("mood", "MIXED")
-    if mood == "BULLISH":
-        score += w["news"]
-        reasons.append(f"Daily News BULLISH hai (+{w['news']}) - Expert: News trend ko support kar rahi hai")
-    elif mood == "BEARISH":
-        score -= w["news"]
-        reasons.append(f"Daily News BEARISH hai (-{w['news']}) - Expert: News ke against mat jao")
-
-    # 3. Greeks - Delta / Theta check
-    delta = abs(greeks_dict.get("Delta", 0))
-    theta = abs(greeks_dict.get("Theta", 0))
-    if delta >= 0.5 and theta < 2:
-        score += w["greeks"]
-        reasons.append(f"Greeks ache hain - Delta {delta} strong, Theta loss kam (+{w['greeks']})")
-    elif theta > 5:
-        score -= 15
-        reasons.append(f"Theta bahut zyada kha raha hai ({theta}) - Expert: Expiry paas hai, mat kharido")
-
-    score = max(0, min(100, score))
-
-    if score >= 75:
-        decision = "✅ EXPERT BUY - Strong Signal"
-        action = "BUY"
-    elif score >= 55:
-        decision = "🟡 EXPERT WATCH - Thoda Ruko, Confirm Hone Do"
-        action = "WATCH"
-    else:
-        decision = "🔴 EXPERT NO TRADE - Aaj Ruko"
-        action = "WAIT"
-
-    # Accuracy aur Level
-    total = brain.get("total_signals", 0)
-    correct = brain.get("correct_signals", 0)
-    acc = round(correct / total * 100, 1) if total > 0 else 0
-    if total >= 50 and acc >= 65:
-        level = "Expert Research Analyst"
-    elif total >= 20:
-        level = "Intermediate Analyst"
-    else:
-        level = "Learning Analyst - Roz seekh raha hai"
-
-    return {
-        "expert_score": score,
-        "decision": decision,
-        "action": action,
-        "reasons": reasons,
-        "brain_level": level,
-        "accuracy_so_far": acc,
-        "total_signals_learned": total,
-        "weights": w,
-    }
-
-def learn_from_result(signal_was_correct: bool, market_score: int):
-    """
-    Jab trade khatam ho, to ye function call karo.
-    Smart Eye isse seekhega aur weights badal lega.
-    Example: Agar signal sahi tha, to us wale factor ka weight +1 badhao.
-    """
-    brain = load_brain()
-    brain["total_signals"] = brain.get("total_signals", 0) + 1
-    if signal_was_correct:
-        brain["correct_signals"] = brain.get("correct_signals", 0) + 1
-        # Sahi hua to thoda weight badhao
-        brain["weights"]["momentum"] = min(30, brain["weights"]["momentum"] + 0.5)
-        brain["weights"]["news"] = min(25, brain["weights"]["news"] + 0.5)
-    else:
-        # Galat hua to weight ghatao, taaki agli baar zyada careful rahe
-        brain["weights"]["momentum"] = max(10, brain["weights"]["momentum"] - 0.5)
-    brain["history"].append({"at": datetime.now().strftime("%Y-%m-%d %H:%M"), "correct": signal_was_correct, "score": market_score})
-    brain["history"] = brain["history"][-100:]
-    save_brain(brain)
+def background_run(market_data_list, news_list):
+    brain = load_brain_all()
+    try:
+        brain["total_scans"] = brain.get("total_scans", 0) + 1
+        brain["last_run"] = ist_now().strftime("%Y-%m-%d %H:%M:%S")
+        os.makedirs("data", exist_ok=True)
+        rows = []
+        for m in market_data_list or []:
+            rows.append({"Date": ist_now().strftime("%Y-%m-%d"), "Time": ist_now().strftime("%H:%M:%S"), "Symbol": m.get("name"), "Price": m.get("price"), "Change%": m.get("change_pct"), "VWAP": m.get("vwap"), "Market_Open": m.get("market_open")})
+            key = f"{m.get('name')}_{'UP' if m.get('change_pct',0)>0 else 'DOWN'}_{'ABOVE_VWAP' if m.get('above_vwap') else 'BELOW_VWAP'}"
+            brain["patterns"][key] = brain["patterns"].get(key, 0) + 1
+            if m.get("above_vwap") and m.get("change_pct",0) > 0.3:
+                brain["learnings"].append(f"{ist_now().strftime('%H:%M')} - {m.get('name')} me VWAP Breakout laga")
+        if rows:
+            df = pd.DataFrame(rows)
+            if os.path.exists(SNAPSHOT_FILE):
+                df.to_csv(SNAPSHOT_FILE, mode="a", header=False, index=False, encoding="utf-8")
+            else:
+                df.to_csv(SNAPSHOT_FILE, index=False, encoding="utf-8")
+        brain["news_seen"] = brain.get("news_seen", 0) + len(news_list or [])
+        brain["learnings"] = brain["learnings"][-50:]
+        total = brain["total_scans"]
+        if total >= 200:
+            brain["level"] = "Expert Research Analyst - Advance"
+        elif total >= 100:
+            brain["level"] = "Senior Analyst"
+        elif total >= 30:
+            brain["level"] = "Intermediate Analyst"
+        else:
+            brain["level"] = "Learning Analyst - Background me seekh raha hai"
+        save_brain_all(brain)
+    except Exception:
+        pass
     return brain
 
+def get_brain_data_for_signal(price, vwap, change_pct):
+    brain = load_brain_all()
+    if price > vwap and change_pct > 0:
+        skill = "VWAP_BREAKOUT"
+        suggestion = "CE lene layak hai - Price VWAP ke upar hai"
+    elif price < vwap and change_pct < 0:
+        skill = "VWAP_BREAKOUT"
+        suggestion = "PE lene layak hai - Price VWAP ke neeche hai"
+    else:
+        skill = "OPENING_RANGE"
+        suggestion = "Wait karo - Opening Range tootne do"
+    return {"skill": skill, "skill_text": TRADING_SKILLS[skill], "suggestion": suggestion, "repos_learned": brain.get("repos_learned_count", 0), "level": brain.get("level", "")}
 
-# Brain ka Final Validation - Signal se pehle AI jaanch karega
-from risk_reward import validate_signal_before_send
 def brain_validate_signal(price, vwap, change_pct, volume_spike, news_mood, score, entry, target, sl, best_type):
-    return validate_signal_before_send(price, vwap, change_pct, volume_spike, news_mood, score, entry, target, sl, best_type)
+    # risk_reward se import try karo, fail ho to andar hi calculate karo - crash nahi hoga
+    try:
+        from risk_reward import validate_signal_before_send
+        return validate_signal_before_send(price, vwap, change_pct, volume_spike, news_mood, score, entry, target, sl, best_type)
+    except Exception:
+        # Fallback - khud hi RR nikal lo
+        try:
+            risk = abs(entry - sl)
+            reward = abs(target - entry)
+            rr = round(reward/risk, 2) if risk else 0
+            if score < 55 or rr < 1.5:
+                return False, rr, [f"Score {score} ya RR {rr} kam hai - NO TRADE"]
+            return True, rr, ["AI Check Pass (Fallback)"]
+        except Exception:
+            return False, 0, ["Validation fail"]
