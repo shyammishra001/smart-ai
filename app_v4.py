@@ -419,30 +419,46 @@ elif page == "🧠 ADVANCE BRAIN":
         n = learn_from_github_repos_auto()
         st.success(f"Brain ne {n} nayi strategies seekh li. Link nahi dikha raha, sirf Data save hua hai.")
         st.rerun()
-    # Kimi Test Button - V9.1 DEBUG - Asli wajah dikhayega, chhupayega nahi
-    st.subheader("🧪 Kimi Test - Asli Wajah Dikhayega")
-    st.caption("Pehle wala Test sirf 'Jawab nahi aaya' bolta tha, asli Error chhupata tha. Ab ye Test poora Debug dikhayega - Key sahi hai? Base URL kaunsa? Model kaunsa? Kimi ne kya Error diya?")
-    if st.button("🔍 Kimi Connection Test Karo - Debug Ke Saath"):
+    # Kimi Test Button - V9.2 COOLDOWN - 429 se bachne ke liye
+    st.subheader("🧪 Kimi Test - 429 Cooldown Ke Saath")
+    # Cooldown dikhao - agar Cooldown me hai to Test mat dabao
+    try:
+        from brain import get_kimi_cooldown_info, test_kimi_connection
+        cool = get_kimi_cooldown_info()
+        if cool.get("in_cooldown"):
+            st.error(f"⏳ Kimi Cooldown me hai - {cool.get('remaining_text')} | Reason: {cool.get('reason')}")
+            st.warning("⚠️ Abhi Test mat dabao, App ko Refresh mat karo, warna 429 aur badhega. Cooldown khatam hone tak Formula Only mode me chalega - Signal phir bhi Formula se banega, Kimi ke bina bhi chalega.")
+            st.info("💡 429 ka matlab Key SAHI hai! Base SAHI hai! Model SAHI hai! Bas tumne Kimi ko bahut jaldi-jaldi request bhej di, isliye Kimi ne 15 min ke liye rok diya. Ye Kimi ke Free Plan ka Limit hai - 1 min me 1 call se zyada mat karo.")
+        else:
+            st.success("✅ Kimi Cooldown nahi hai - Test kar sakte ho, lekin 1 min me 1 baar se zyada mat dabao.")
+    except Exception:
+        cool = {"in_cooldown": False}
+    st.caption("Pehle wala Test sirf 'Jawab nahi aaya' bolta tha. Ab ye Test poora Debug dikhayega + Cooldown bhi batayega.")
+    # Cooldown me hai to Button disable jaisa dikhao - phir bhi dabayega to test_kimi_connection khud rok dega
+    test_disabled = cool.get("in_cooldown", False) if isinstance(cool, dict) else False
+    if st.button("🔍 Kimi Connection Test Karo - Debug Ke Saath", disabled=test_disabled):
         try:
             from brain import test_kimi_connection
-            with st.spinner("Kimi se connect ho raha hoon... .ai aur .cn dono try kar raha hoon, 2-3 Model try kar raha hoon..."):
+            with st.spinner("Kimi se connect ho raha hoon... .ai aur .cn dono try kar raha hoon..."):
                 result = test_kimi_connection()
             st.write("**Debug Result:**")
             st.json(result)
             if result.get("ok"):
                 st.success(f"✅ Kimi Connected! Base: {result.get('working_base')} | Model: {result.get('working_model')} | Key: {result.get('key_preview')} | Jawab: {result.get('response')}")
+                st.info("🎉 Ab Kimi kaam kar raha hai! Ab se Kimi + Formula Hybrid Score banega.")
             else:
                 st.error(f"❌ Kimi Fail - Status: {result.get('status')} | Key: {result.get('key_preview')}")
                 st.write(f"**Wajah:** {result.get('error')}")
                 st.write(f"**Fix:** {result.get('fix')}")
-                if result.get("status") == 401:
-                    st.warning("👉 401 ka matlab Key galat hai ya expire ho gayi hai. Moonshot site se nayi Key banao, poori Key bina space ke Secrets me daalo.")
+                if result.get("status") == 429:
+                    st.warning("👉 429 ka matlab Key SAHI hai! Bas Limit khatam ho gaya. 15 min ruko, Test mat dabao, Refresh mat karo. Cooldown khatam hone ke baad khud kaam karega. Tab tak Formula Only mode me Signal banega.")
+                    st.info("💡 Free Plan me Limit kam hota hai - Isliye naya code ab 1 min me 1 call se zyada nahi karega, aur 429 aate hi 15 min Cooldown laga dega taaki limit aur na badhe.")
+                elif result.get("status") == 401:
+                    st.warning("👉 401 ka matlab Key galat hai ya expire ho gayi hai. Moonshot site se nayi Key banao.")
                 elif result.get("status") == 404:
-                    st.warning("👉 404 ka matlab Model ya Base URL galat hai. Secrets me KIMI_BASE_URL / KIMI_MODEL hai to usko hata do, naya code khud sahi dhoond lega.")
-                elif result.get("status") == 429:
-                    st.warning("👉 429 ka matlab Rate Limit - 10-15 min ruko.")
+                    st.warning("👉 404 ka matlab Model ya Base URL galat hai. Secrets me KIMI_BASE_URL / KIMI_MODEL hai to usko hata do.")
                 elif not result.get("key_found"):
-                    st.warning("👉 Key hi nahi mili. Secrets me KIMI_API_KEY = \"sk-...\" likho, quotes ke saath.")
+                    st.warning("👉 Key hi nahi mili. Secrets me KIMI_API_KEY = \"sk-...\" likho.")
         except Exception as e:
             st.error(f"Test me Error: {e}")
             st.info("App crash nahi hoga - Formula Only mode me chalega.")
