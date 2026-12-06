@@ -58,26 +58,35 @@ HIGH_IMPACT_KEYWORDS = [
 ]
 
 # ========== KIMI KEY - FIXED ==========
+def _clean_key(raw):
+    # Key ke aage-peeche space, newline, " ya ' hatayo - Secrets me copy karte waqt ye sabse zyada gadbad karta hai
+    if raw is None:
+        return ""
+    k = str(raw).strip()
+    if len(k) >= 2 and ((k.startswith('"') and k.endswith('"')) or (k.startswith("'") and k.endswith("'"))):
+        k = k[1:-1].strip()
+    k = k.replace("\n", "").replace("\r", "").strip()
+    if k.lower() in ("", "none", "null", "sk-..."):
+        return ""
+    return k
+
 def _get_kimi_api_key() -> str:
     # 1. Env
-    key = (os.environ.get("KIMI_API_KEY") or "").strip()
-    if key and key.lower() != "none":
+    key = _clean_key(os.environ.get("KIMI_API_KEY") or "")
+    if key:
         return key
-    # 2. Streamlit Secrets - FIX: None ko "None" string mat banao
+    # 2. Streamlit Secrets - FIX: None ko "None" string mat banao, quotes bhi hatayo
     try:
         import streamlit as st
         try:
             raw = st.secrets.get("KIMI_API_KEY", "")
         except Exception:
             return ""
-        if raw is None:
-            return ""
-        raw = str(raw).strip()
-        if raw.lower() in ("", "none", "null"):
-            return ""
-        return raw
+        return _clean_key(raw)
     except Exception:
         return ""
+
+_LAST_KIMI_ERROR = {"status": 0, "msg": "", "base_url": "", "model": "", "key_preview": ""}
 
 def _safe_float(val, default=0.0) -> float:
     try:
@@ -127,21 +136,13 @@ def _parse_json_response(text: str):
     except Exception:
         return None
 
-def ask_kimi_json(prompt: str):
-    """Kimi se JSON lo, fail ho to None. Rate Limit / 401 ko handle karega, crash nahi hoga."""
-    api_key = _get_kimi_api_key()
-    if not api_key or requests is None:
-        return None
-    # Rate Limit se bachne ke liye - 2 sec ka gap
-    now_ts = time.time()
-    if now_ts - _KIMI_CACHE.get("last_call", 0) < 2:
-        time.sleep(2 - (now_ts - _KIMI_CACHE["last_call"]))
-    _KIMI_CACHE["last_call"] = time.time()
-
-    url = f"{KIMI_BASE_URL.rstrip('/')}/chat/completions"
+def _try_one_kimi_call(base_url, model, prompt, api_key, timeout=12):
+    """Ek baar Kimi ko call karo, status + error bhi return karo - chhupao mat"""
+    global _LAST_KIMI_ERROR
+    url = f"{base_url.rstrip('/')}/chat/completions"
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
     payload = {
-        "model": KIMI_MODEL,
+        "model": model,
         "messages": [
             {"role": "system", "content": "You are a quantitative trading and Indian stock market analyst. Always respond strictly in valid JSON format only, with no markdown or extra text."},
             {"role": "user", "content": prompt}
@@ -149,24 +150,92 @@ def ask_kimi_json(prompt: str):
         "temperature": 0.2,
     }
     try:
-        resp = requests.post(url, headers=headers, json=payload, timeout=12)
+        resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+        _LAST_KIMI_ERROR = {"status": resp.status_code, "msg": resp.text[:500] if resp.status_code != 200 else "OK", "base_url": base_url, "model": model, "key_preview": (api_key[:7] + "..." + api_key[-4:] if len(api_key) > 10 else "key-too-short")}
         if resp.status_code == 200:
             data = resp.json()
             content = data["choices"][0]["message"]["content"]
-            return _parse_json_response(content)
-        elif resp.status_code == 401:
-            # Key galat hai - baar-baar try mat karo, log me likh do
-            return None
-        elif resp.status_code == 429:
-            # Rate Limit - 15 min ke liye cache ko block karo
-            _KIMI_CACHE["last_call"] = time.time() + 60
-            return None
+            parsed = _parse_json_response(content)
+            return parsed, resp.status_code, ""
         else:
-            return None
-    except Exception:
-        return None
+            try:
+                err = resp.json()
+                err_msg = err.get("error", {}).get("message", resp.text[:200]) if isinstance(err, dict) else resp.text[:200]
+            except Exception:
+                err_msg = resp.text[:200]
+            return None, resp.status_code, str(err_msg)
+    except Exception as e:
+        _LAST_KIMI_ERROR = {"status": 0, "msg": f"Network Error: {e}", "base_url": base_url, "model": model, "key_preview": (api_key[:7] + "..." if len(api_key) > 7 else "")}
+        return None, 0, f"Network Error: {e}"
 
-# ========== APNA FORMULA - RSI, ATR, VWAP, VOLUME, ORB, GAP, OI ==========
+def ask_kimi_json(prompt: str):
+    """Kimi se JSON lo - Auto Fallback: Pehle .ai, phir .cn, phir doosra Model. Fail ho to None, lekin _LAST_KIMI_ERROR me asli wajah save hogi."""
+    api_key = _get_kimi_api_key()
+    if not api_key or requests is None:
+        _LAST_KIMI_ERROR.update({"status": 0, "msg": "KIMI_API_KEY nahi mili - Secrets ya Sidebar me Key nahi hai", "base_url": "", "model": "", "key_preview": ""})
+        return None
+    now_ts = time.time()
+    if now_ts - _KIMI_CACHE.get("last_call", 0) < 2:
+        time.sleep(2 - (now_ts - _KIMI_CACHE["last_call"]))
+    _KIMI_CACHE["last_call"] = time.time()
+    env_base = (os.environ.get("KIMI_BASE_URL") or "").strip()
+    bases = []
+    for b in [env_base, "https://api.moonshot.ai/v1", "https://api.moonshot.cn/v1"]:
+        if b and b not in bases:
+            bases.append(b)
+    env_model = (os.environ.get("KIMI_MODEL") or "").strip()
+    models = []
+    for m in [env_model, "moonshot-v1-8k", "kimi-k2-0711-preview", "moonshot-v1-32k", "kimi-k2-instruct"]:
+        if m and m not in models:
+            models.append(m)
+    for base in bases:
+        for model in models:
+            result, status, err = _try_one_kimi_call(base, model, prompt, api_key)
+            if result is not None:
+                _KIMI_CACHE["working_base"] = base
+                _KIMI_CACHE["working_model"] = model
+                return result
+            if status == 401:
+                break
+            if status == 404:
+                continue
+            if status == 429:
+                _KIMI_CACHE["last_call"] = time.time() + 60
+                return None
+            if status == 400:
+                return None
+        if _LAST_KIMI_ERROR.get("status") == 401:
+            continue
+    return None
+
+def test_kimi_connection():
+    """Kimi Test - Asli wajah batayega, chhupayega nahi."""
+    api_key = _get_kimi_api_key()
+    if not api_key:
+        return {"ok": False, "key_found": False, "key_preview": "", "working_base": "", "working_model": "", "status": 0, "error": "KIMI_API_KEY nahi mili. Secrets me KIMI_API_KEY = \"sk-...\" likho ya Sidebar me daalo. Key ke aage-peeche space ya quotes mat rakho.", "fix": "Streamlit Secrets me jao, KIMI_API_KEY = \"sk-tumhari-key\" likho, quotes ke saath. Ya Sidebar me Key daalo."}
+    if len(api_key) < 20:
+        return {"ok": False, "key_found": True, "key_preview": api_key[:7] + "...", "working_base": "", "working_model": "", "status": 0, "error": f"Key bahut chhoti hai ({len(api_key)} chars). Poori Key copy nahi hui hai. Kimi Key 40+ chars ki hoti hai, sk- se shuru hoti hai.", "fix": "Moonshot site se poori Key dobara copy karo, sk- se lekar aakhri tak."}
+    if not api_key.startswith("sk-"):
+        return {"ok": False, "key_found": True, "key_preview": api_key[:7] + "...", "working_base": "", "working_model": "", "status": 0, "error": "Key sk- se shuru nahi ho rahi hai. Ye Kimi ki Key nahi lag rahi.", "fix": "platform.moonshot.ai ya platform.moonshot.cn se nayi Key banao, wo sk- se shuru hogi."}
+    test_prompt = 'Reply with JSON only, no other text: {"bias": "BULLISH", "reason": "test ok"}'
+    res = ask_kimi_json(test_prompt)
+    err = _LAST_KIMI_ERROR
+    if res is not None:
+        return {"ok": True, "key_found": True, "key_preview": api_key[:7] + "..." + api_key[-4:], "working_base": err.get("base_url", ""), "working_model": err.get("model", ""), "status": 200, "error": "", "fix": "", "response": res}
+    status = err.get("status", 0)
+    msg = err.get("msg", "")
+    base = err.get("base_url", "")
+    model = err.get("model", "")
+    if status == 401:
+        return {"ok": False, "key_found": True, "key_preview": api_key[:7] + "..." + api_key[-4:], "working_base": base, "working_model": model, "status": 401, "error": f"401 Unauthorized - Key galat hai ya is Base URL ke liye nahi hai. Base tried: {base} | Kimi ka jawab: {msg[:200]}", "fix": "1) Key dobara copy karo - poori Key, bina space ke. 2) Agar Key platform.moonshot.cn se hai to Base https://api.moonshot.cn/v1 hona chahiye, agar platform.moonshot.ai se hai to https://api.moonshot.ai/v1. Naya code dono try karta hai, phir bhi 401 aaye to Key hi galat hai ya expire ho gayi hai - nayi Key banao."}
+    if status == 404:
+        return {"ok": False, "key_found": True, "key_preview": api_key[:7] + "...", "working_base": base, "working_model": model, "status": 404, "error": f"404 Not Found - Model ya Base URL nahi mila. Kimi ka jawab: {msg[:200]}", "fix": "Model ka naam badal gaya hai. Naya code moonshot-v1-8k + kimi-k2-0711-preview dono try karta hai. Phir bhi 404 aaye to Secrets me KIMI_BASE_URL galat hai - usko hata do, code khud sahi Base dhoond lega."}
+    if status == 429:
+        return {"ok": False, "key_found": True, "key_preview": api_key[:7] + "...", "working_base": base, "working_model": model, "status": 429, "error": "429 Rate Limit - Bahut zyada request bhej di, Kimi ne rok diya.", "fix": "10-15 minute ruko, phir Test dabao. Naya code 15 min Cache rakhta hai, baar-baar call nahi karega."}
+    if status == 0:
+        return {"ok": False, "key_found": True, "key_preview": api_key[:7] + "...", "working_base": base, "working_model": model, "status": 0, "error": f"Network Error - Internet ya Kimi server se connect nahi hua: {msg[:200]}", "fix": "Internet check karo, Streamlit App ko Reboot karo."}
+    return {"ok": False, "key_found": True, "key_preview": api_key[:7] + "...", "working_base": base, "working_model": model, "status": status, "error": f"Kimi Error {status}: {msg[:300]}", "fix": "Upar wala error Moonshot site par search karo, ya nayi Key banao."}
+
 def calculate_rsi(prices, period=14):
     """RSI 0-100, 30 se neeche Oversold, 70 se upar Overbought"""
     try:
