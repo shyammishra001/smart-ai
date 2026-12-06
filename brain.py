@@ -136,6 +136,71 @@ def _parse_json_response(text: str):
     except Exception:
         return None
 
+# ===== 429 COOLDOWN - File-based, Streamlit Rerun par bhi yaad rahega =====
+KIMI_COOLDOWN_FILE = "data/kimi_cooldown.json"
+KIMI_LAST_CALL_FILE = "data/kimi_last_call.json"
+
+def _get_cooldown_remaining():
+    """Cooldown me kitna time baaki hai? 0 = Cooldown nahi hai, call kar sakte ho"""
+    try:
+        if os.path.exists(KIMI_COOLDOWN_FILE):
+            with open(KIMI_COOLDOWN_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            until = float(data.get("until", 0))
+            now_ts = time.time()
+            if now_ts < until:
+                return int(until - now_ts), data.get("reason", "429 Rate Limit")
+            else:
+                # Cooldown khatam ho gaya, file hata do
+                try:
+                    os.remove(KIMI_COOLDOWN_FILE)
+                except Exception:
+                    pass
+                return 0, ""
+    except Exception:
+        pass
+    return 0, ""
+
+def _set_cooldown(minutes=15, reason="429 Rate Limit"):
+    """429 aaye to 15 min ke liye Kimi ko chup kara do - baar-baar call karke limit aur mat badhao"""
+    try:
+        os.makedirs("data", exist_ok=True)
+        until = time.time() + minutes*60
+        with open(KIMI_COOLDOWN_FILE, "w", encoding="utf-8") as f:
+            json.dump({"until": until, "reason": reason, "set_at": time.strftime("%Y-%m-%d %H:%M:%S")}, f, ensure_ascii=False)
+        return until
+    except Exception:
+        return 0
+
+def _get_last_call_gap():
+    """Pichhli Kimi call ko kitna time hua? Free plan me 60 sec se pehle dobara call mat karo"""
+    try:
+        if os.path.exists(KIMI_LAST_CALL_FILE):
+            with open(KIMI_LAST_CALL_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            last = float(data.get("last_call", 0))
+            return time.time() - last
+    except Exception:
+        pass
+    return 9999
+
+def _update_last_call():
+    try:
+        os.makedirs("data", exist_ok=True)
+        with open(KIMI_LAST_CALL_FILE, "w", encoding="utf-8") as f:
+            json.dump({"last_call": time.time(), "at": time.strftime("%Y-%m-%d %H:%M:%S")}, f)
+    except Exception:
+        pass
+
+def get_kimi_cooldown_info():
+    """UI ke liye - Cooldown hai ya nahi, kitna baaki hai"""
+    remaining, reason = _get_cooldown_remaining()
+    if remaining > 0:
+        mins = remaining // 60
+        secs = remaining % 60
+        return {"in_cooldown": True, "remaining_sec": remaining, "remaining_text": f"{mins} min {secs} sec baaki hai", "reason": reason}
+    return {"in_cooldown": False, "remaining_sec": 0, "remaining_text": "Cooldown nahi hai", "reason": ""}
+
 def _try_one_kimi_call(base_url, model, prompt, api_key, timeout=12):
     """Ek baar Kimi ko call karo, status + error bhi return karo - chhupao mat"""
     global _LAST_KIMI_ERROR
@@ -174,10 +239,24 @@ def ask_kimi_json(prompt: str):
     if not api_key or requests is None:
         _LAST_KIMI_ERROR.update({"status": 0, "msg": "KIMI_API_KEY nahi mili - Secrets ya Sidebar me Key nahi hai", "base_url": "", "model": "", "key_preview": ""})
         return None
+    # 429 COOLDOWN CHECK - File-based, Rerun par bhi yaad rahega. Cooldown me hai to API ko chhedo mat, warna limit aur badhegi
+    remaining, cool_reason = _get_cooldown_remaining()
+    if remaining > 0:
+        mins = remaining // 60
+        secs = remaining % 60
+        _LAST_KIMI_ERROR.update({"status": 429, "msg": f"Cooldown me hai - {mins} min {secs} sec baaki hai. Test mat dabao, warna limit aur badhegi. Reason: {cool_reason}", "base_url": "", "model": "", "key_preview": api_key[:7] + "..." if len(api_key) > 7 else ""})
+        return None
+    # 60 SEC GAP - Free plan me 1 min me 1 se zyada call mat karo
+    gap = _get_last_call_gap()
+    if gap < 60:
+        wait = int(60 - gap)
+        _LAST_KIMI_ERROR.update({"status": 429, "msg": f"Bahut jaldi call kar diya - pichhli call ko {int(gap)} sec hua hai, {wait} sec aur ruko. Free plan me 1 min me 1 call se zyada mat karo.", "base_url": "", "model": "", "key_preview": ""})
+        return None
     now_ts = time.time()
     if now_ts - _KIMI_CACHE.get("last_call", 0) < 2:
         time.sleep(2 - (now_ts - _KIMI_CACHE["last_call"]))
     _KIMI_CACHE["last_call"] = time.time()
+    _update_last_call()
     env_base = (os.environ.get("KIMI_BASE_URL") or "").strip()
     bases = []
     for b in [env_base, "https://api.moonshot.ai/v1", "https://api.moonshot.cn/v1"]:
@@ -200,6 +279,8 @@ def ask_kimi_json(prompt: str):
             if status == 404:
                 continue
             if status == 429:
+                # 429 aaya to 15 min Cooldown set karo, file me save karo taaki Rerun par bhi yaad rahe
+                _set_cooldown(15, "429 Rate Limit - Kimi ne rok diya")
                 _KIMI_CACHE["last_call"] = time.time() + 60
                 return None
             if status == 400:
@@ -210,6 +291,12 @@ def ask_kimi_json(prompt: str):
 
 def test_kimi_connection():
     """Kimi Test - Asli wajah batayega, chhupayega nahi."""
+    # Pehle Cooldown check karo - Cooldown me hai to API ko mat chhedo, warna limit aur badhegi
+    remaining, cool_reason = _get_cooldown_remaining()
+    if remaining > 0:
+        mins = remaining // 60
+        secs = remaining % 60
+        return {"ok": False, "key_found": True, "key_preview": "", "working_base": "", "working_model": "", "status": 429, "error": f"Cooldown me hai - {mins} min {secs} sec baaki hai. Abhi Test mat dabao, warna 429 aur badhega. Reason: {cool_reason}", "fix": f"{mins} min {secs} sec ruko, App ko Refresh mat karo, Test mat dabao. Cooldown khatam hone ke baad khud hi kaam karega. Tab tak Formula Only mode me chalega."}
     api_key = _get_kimi_api_key()
     if not api_key:
         return {"ok": False, "key_found": False, "key_preview": "", "working_base": "", "working_model": "", "status": 0, "error": "KIMI_API_KEY nahi mili. Secrets me KIMI_API_KEY = \"sk-...\" likho ya Sidebar me daalo. Key ke aage-peeche space ya quotes mat rakho.", "fix": "Streamlit Secrets me jao, KIMI_API_KEY = \"sk-tumhari-key\" likho, quotes ke saath. Ya Sidebar me Key daalo."}
@@ -695,9 +782,9 @@ def get_brain_data_for_signal(price, vwap, change_pct, extra_context=None):
     }}
     Data: {json.dumps(ai_payload, ensure_ascii=False)}
     """
-    # Kimi ko sirf tab bulao jab Formula Score 55+ ho, warna API waste mat karo
+    # V9.2: Kimi ko sirf tab bulao jab Formula Score 75+ ho, warna API waste mat karo - 429 se bachne ke liye threshold badhaya
     ai_res = None
-    if formula_score >= 55:
+    if formula_score >= 75:
         ai_res = ask_kimi_json(prompt)
 
     final_skill = local_res["skill"]
@@ -774,8 +861,8 @@ def brain_validate_signal(price, vwap, change_pct, volume_spike, news_mood, scor
     # 4. Kimi se final check - SIRF jab Base Valid hai aur Score 70+ hai, warna API waste mat karo
     if not is_valid:
         return False, rr, reasons
-    if score < 70:
-        reasons.append("Kimi Skip - Score 70 se kam hai, Formula hi kaafi hai")
+    if score < 80:
+        reasons.append("Kimi Skip - Score 80 se kam hai, Formula hi kaafi hai (429 se bachne ke liye threshold badhaya)")
         return bool(is_valid), rr, reasons
 
     brain = load_brain_all()
