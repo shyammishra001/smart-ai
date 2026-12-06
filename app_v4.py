@@ -419,15 +419,34 @@ elif page == "🧠 ADVANCE BRAIN":
         n = learn_from_github_repos_auto()
         st.success(f"Brain ne {n} nayi strategies seekh li. Link nahi dikha raha, sirf Data save hua hai.")
         st.rerun()
-    # Kimi Test Button
-    st.subheader("🧪 Kimi Test")
-    if st.button("🔍 Kimi se Test Poocho - Kya Market BULLISH hai?"):
-        from brain import ask_kimi_json
-        res = ask_kimi_json('{"test": "Kya Nifty aaj upar jayega? Sirf JSON me jawab do: {\"bias\": \"BULLISH\"} "} Jawab sirf JSON me do: {"bias": "BULLISH" | "BEARISH" | "NEUTRAL", "reason": "..."}')
-        if res:
-            st.success(f"✅ Kimi Connected! Jawab: {res}")
-        else:
-            st.warning("⚠️ Kimi se jawab nahi aaya - Key check karo ya Formula Only mode me chal raha hai. App crash nahi hoga.")
+    # Kimi Test Button - V9.1 DEBUG - Asli wajah dikhayega, chhupayega nahi
+    st.subheader("🧪 Kimi Test - Asli Wajah Dikhayega")
+    st.caption("Pehle wala Test sirf 'Jawab nahi aaya' bolta tha, asli Error chhupata tha. Ab ye Test poora Debug dikhayega - Key sahi hai? Base URL kaunsa? Model kaunsa? Kimi ne kya Error diya?")
+    if st.button("🔍 Kimi Connection Test Karo - Debug Ke Saath"):
+        try:
+            from brain import test_kimi_connection
+            with st.spinner("Kimi se connect ho raha hoon... .ai aur .cn dono try kar raha hoon, 2-3 Model try kar raha hoon..."):
+                result = test_kimi_connection()
+            st.write("**Debug Result:**")
+            st.json(result)
+            if result.get("ok"):
+                st.success(f"✅ Kimi Connected! Base: {result.get('working_base')} | Model: {result.get('working_model')} | Key: {result.get('key_preview')} | Jawab: {result.get('response')}")
+            else:
+                st.error(f"❌ Kimi Fail - Status: {result.get('status')} | Key: {result.get('key_preview')}")
+                st.write(f"**Wajah:** {result.get('error')}")
+                st.write(f"**Fix:** {result.get('fix')}")
+                if result.get("status") == 401:
+                    st.warning("👉 401 ka matlab Key galat hai ya expire ho gayi hai. Moonshot site se nayi Key banao, poori Key bina space ke Secrets me daalo.")
+                elif result.get("status") == 404:
+                    st.warning("👉 404 ka matlab Model ya Base URL galat hai. Secrets me KIMI_BASE_URL / KIMI_MODEL hai to usko hata do, naya code khud sahi dhoond lega.")
+                elif result.get("status") == 429:
+                    st.warning("👉 429 ka matlab Rate Limit - 10-15 min ruko.")
+                elif not result.get("key_found"):
+                    st.warning("👉 Key hi nahi mili. Secrets me KIMI_API_KEY = \"sk-...\" likho, quotes ke saath.")
+        except Exception as e:
+            st.error(f"Test me Error: {e}")
+            st.info("App crash nahi hoga - Formula Only mode me chalega.")
+
     try:
         snap = pd.read_csv("data/market_snapshots.csv", encoding="utf-8")
         st.subheader("Market Snapshots - IST Time me")
