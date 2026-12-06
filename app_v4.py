@@ -1,29 +1,128 @@
 
-# app.py - Smart Eye V8 SINGLE FILE - NameError FIXED
-# Problem tha: Purana app.py line 112 par token_storage_bar() call kar raha tha, lekin token_storage.py me wo function tha hi nahi -> NameError
-# Fix: Is file me koi bahar wali file se import nahi hai. Sab kuch isi file me hai. token_storage_bar() ko call hi nahi kiya.
-# Isliye chahe GitHub par baaki files purani ho ya missing ho, ye file akeli bhi chalegi.
-# GitHub me isko ROOT me rakho, Smart_Eye/ folder ke andar mat rakho.
+# app.py - Smart Eye V9 - Brain V9 (Kimi + Apna Formula Hybrid) + NameError FIXED
+# Brain V9 me: Kimi API + Formula Score (VWAP 20 + Volume 20 + RSI 15 + ORB 15 + Gap 10 + OI 10 + News 10) + Theta/Delta + Position Sizing
+# Safe Imports - koi file missing ho to bhi crash nahi hoga. token_storage_bar() ko call nahi kiya, session_state se Token save hota hai.
 
 import streamlit as st
 import pandas as pd
-import os, json
-from datetime import datetime, timedelta
+import os
 
-st.set_page_config(page_title="Smart Eye - 200+ Stocks Top 5", layout="wide", page_icon="👁️")
+st.set_page_config(page_title="Smart Eye V9 - Kimi + Formula", layout="wide", page_icon="👁️")
 
-# ===== IST TIME - Khud isi file me =====
-def ist_now():
-    return datetime.utcnow() + timedelta(hours=5, minutes=30)
-def ist_now_str(fmt="%Y-%m-%d %H:%M:%S"):
-    return ist_now().strftime(fmt)
+# ===== IST =====
+try:
+    from time_utils import ist_now, ist_now_str
+except Exception:
+    from datetime import datetime, timedelta
+    def ist_now():
+        return datetime.utcnow() + timedelta(hours=5, minutes=30)
+    def ist_now_str(fmt="%Y-%m-%d %H:%M:%S"):
+        return ist_now().strftime(fmt)
 
-# ===== TOKEN - Sidebar me, token_storage_bar() nahi chahiye =====
+# ===== SAFE IMPORTS - Brain V9 =====
+try:
+    from data_engine import get_real_quote, best_strike_and_chance, is_market_open, get_nse_option_chain
+except Exception as e:
+    st.warning(f"data_engine load me dikkat: {e}")
+    def get_real_quote(sym="^NSEI", name="NIFTY"):
+        return {"ok": False, "price": 0, "change": 0, "change_pct": 0, "vwap": 0, "volume": 0, "df": pd.DataFrame(), "market_open": False, "market_msg": "Data nahi mila", "above_vwap": False, "name": name}
+    def best_strike_and_chance(q):
+        return {"atm_strike": 0, "best_type": "WAIT", "direction": "WAIT", "score": 30, "chance_pct": 30, "move_pts": 0, "reasons": ["Data nahi mila"]}
+    def is_market_open():
+        return False, "Data nahi mila"
+    def get_nse_option_chain(sym="NIFTY"):
+        return pd.DataFrame(), 0
+
+try:
+    from news_tracker import track_daily_news, get_daily_summary_for_main_page
+except Exception:
+    def track_daily_news():
+        return []
+    def get_daily_summary_for_main_page(news):
+        return {"mood": "MIXED", "summary": "News nahi mili"}
+
+try:
+    from brain import background_run, load_brain_all, learn_from_github_repos_auto, get_brain_data_for_signal, brain_validate_signal, calculate_rsi, calculate_atr, calculate_volume_ratio, calculate_orb, calculate_advanced_score, calculate_position_size, estimate_theta_delta, analyze_news_and_macro
+    HAS_BRAIN_V9 = True
+except Exception as e:
+    st.warning(f"brain V9 load me dikkat: {e} - Dummy Brain chalega")
+    HAS_BRAIN_V9 = False
+    def background_run(a,b):
+        return {"level": "Learning", "total_scans": 0, "news_seen": 0, "repos_learned_count": 0, "last_run": ist_now_str()}
+    def load_brain_all():
+        return {"level": "Learning", "total_scans": 0, "news_seen": 0, "repos_learned_count": 0, "learnings": [], "patterns": {}, "skills_detail": {}, "last_run": "", "latest_intel": {}}
+    def learn_from_github_repos_auto():
+        return 0
+    def get_brain_data_for_signal(p,v,c, extra_context=None):
+        return {"skill": "VWAP_BREAKOUT", "skill_text": "Price VWAP upar = CE", "suggestion": "Wait", "repos_learned": 0, "level": "Learning", "formula_score": 50, "hybrid_score": 50, "ai_used": False, "ai_bias": "WAIT"}
+    def brain_validate_signal(*a, **k):
+        return False, 0, ["Brain nahi mila"]
+    def calculate_rsi(prices, period=14):
+        return 50.0
+    def calculate_atr(df, period=14):
+        return 0.0
+    def calculate_volume_ratio(df):
+        return 1.0
+    def calculate_orb(df):
+        return {"orb_high": 0, "orb_low": 0, "break": ""}
+    def calculate_advanced_score(*a, **k):
+        return 50, {}
+    def calculate_position_size(capital, entry, sl, risk_percent=1.0):
+        return {"qty": 0, "risk_amount": 0, "max_loss": 0}
+    def estimate_theta_delta(price, strike, otype, days_to_expiry=2):
+        return {"delta": 0.5, "theta_per_day": 0, "intrinsic": 0, "warning": ""}
+    def analyze_news_and_macro(news):
+        return {"ai_used": False, "market_bias": "NEUTRAL", "risk_level": "LOW", "summary": "News nahi mili"}
+
+try:
+    from signal_memory import save_to_report, load_report, edit_report_row, make_report_summary
+except Exception:
+    def save_to_report(*a, **k):
+        return {"Time": ist_now_str("%H:%M:%S"), "Entry": 0, "Target1": 0, "Stoploss": 0}
+    def load_report():
+        return pd.DataFrame()
+    def edit_report_row(*a, **k):
+        return False, "Report file nahi mila"
+    def make_report_summary(df):
+        return {"total": 0, "win_rate": 0, "net": 0, "open": 0, "daily": pd.DataFrame()}
+
+try:
+    from telegram_sender import send_daily_signal
+except Exception:
+    def send_daily_signal(s):
+        return {"ok": False, "msg": "Telegram nahi juda"}
+
+try:
+    from stock_tracker import track_all_stocks, get_top5, best_stock_for_option
+except Exception:
+    def track_all_stocks():
+        return []
+    def get_top5(r):
+        return r[:5] if r else []
+    def best_stock_for_option(r,c=50000):
+        return None
+
+try:
+    from smart_eye import suggest_entry_exit
+except Exception:
+    def suggest_entry_exit(prem, typ="CE"):
+        return {"entry": prem, "target1": round(prem*1.5,2), "target2": round(prem*2,2), "stoploss": round(prem*0.65,2)}
+
+try:
+    from risk_reward import calculate_rr
+except Exception:
+    def calculate_rr(entry, target, sl):
+        try:
+            rr = round(abs(target-entry)/abs(entry-sl),2) if abs(entry-sl)!=0 else 0
+            return rr, rr>=1.5
+        except Exception:
+            return 0, False
+
+# ===== SIDEBAR - Token + KIMI Key =====
+st.sidebar.title("👁️ Smart Eye V9 - Kimi + Formula")
+st.sidebar.caption(f"IST: {ist_now_str('%H:%M:%S')} | {ist_now_str('%Y-%m-%d')}")
 if "IND_TOKEN" not in st.session_state:
     st.session_state["IND_TOKEN"] = ""
-
-st.sidebar.title("👁️ Smart Eye V8 FIXED")
-st.sidebar.caption(f"IST: {ist_now_str('%H:%M:%S')} | {ist_now_str('%Y-%m-%d')}")
 if st.session_state.get("IND_TOKEN"):
     st.sidebar.success("✅ IND Token Saved - 24 Ghante")
     if st.sidebar.button("🗑️ Token Hatao"):
@@ -36,286 +135,120 @@ else:
         st.session_state["IND_TOKEN"] = tok
         st.sidebar.success("✅ Token save ho gaya!")
         st.rerun()
-    st.sidebar.caption("Ek baar daalo, 24 ghante save rahega. Samne Token nahi dikhega.")
+
+# KIMI API KEY - Sidebar me, Secrets me bhi daal sakte ho
+st.sidebar.divider()
+st.sidebar.subheader("🤖 Kimi (Moonshot AI) Key")
+if "KIMI_API_KEY" not in st.session_state:
+    st.session_state["KIMI_API_KEY"] = ""
+# Agar Secrets me hai to use karo, warna Sidebar se lo
+try:
+    secrets_key = str(st.secrets.get("KIMI_API_KEY", "") or "").strip()
+except Exception:
+    secrets_key = ""
+if secrets_key and secrets_key.lower() != "none":
+    st.sidebar.success("✅ Kimi Key Secrets me hai - AI ON hai")
+    os.environ["KIMI_API_KEY"] = secrets_key
+    kimi_status = "ON - Secrets"
+elif st.session_state.get("KIMI_API_KEY"):
+    st.sidebar.success("✅ Kimi Key Sidebar se - AI ON hai")
+    os.environ["KIMI_API_KEY"] = st.session_state["KIMI_API_KEY"]
+    kimi_status = "ON - Sidebar"
+    if st.sidebar.button("🗑️ Kimi Key Hatao"):
+        st.session_state["KIMI_API_KEY"] = ""
+        if "KIMI_API_KEY" in os.environ:
+            del os.environ["KIMI_API_KEY"]
+        st.rerun()
+else:
+    kimi_status = "OFF - Formula Only (Kimi bina bhi chalega)"
+    st.sidebar.info("Kimi Key nahi hai - Formula akela chalega, crash nahi hoga")
+    kimi_in = st.sidebar.text_input("Kimi API Key daalo (Moonshot AI)", type="password", placeholder="sk-...")
+    if kimi_in:
+        st.session_state["KIMI_API_KEY"] = kimi_in.strip()
+        os.environ["KIMI_API_KEY"] = kimi_in.strip()
+        st.sidebar.success("✅ Kimi Key save ho gayi!")
+        st.rerun()
+    st.sidebar.caption("Key nahi hai to bhi App chalega - Formula se Signal banega. Key daaloge to Kimi + Formula Hybrid Score banega.")
+    st.sidebar.caption("Secrets me daalna ho to: Streamlit Secrets me KIMI_API_KEY = \"sk-...\" likho")
 
 capital = st.sidebar.number_input("Capital (Rs)", value=50000, step=5000)
 auto_telegram_100 = st.sidebar.toggle("📩 100% Score aate hi Auto Telegram bhejo", value=True)
+st.sidebar.caption(f"🧠 Brain V9: Kimi {kimi_status} | Formula: VWAP 20 + Volume 20 + RSI 15 + ORB 15 + Gap 10 + OI 10 + News 10 = 100")
 page = st.sidebar.radio("Page", ["🏠 MAIN PAGE - LIVE", "📊 REPORT - Memory + History + P&L", "🧠 ADVANCE BRAIN"])
 
-# ===== DATA ENGINE - Isi file me =====
-try:
-    import yfinance as yf
-    HAS_YF = True
-except Exception:
-    HAS_YF = False
-
-def get_real_quote(sym, name):
-    if not HAS_YF:
-        return {"ok": False, "name": name, "price": 0, "change": 0, "change_pct": 0, "vwap": 0, "volume": 0, "market_open": False, "market_msg": "yfinance nahi mila", "above_vwap": False}
-    try:
-        df = yf.download(sym, period="1d", interval="5m", progress=False, auto_adjust=False)
-        if df.empty or len(df) < 3:
-            return {"ok": False, "name": name, "price": 0, "change": 0, "change_pct": 0, "vwap": 0, "volume": 0, "market_open": False, "market_msg": "Data nahi mila", "above_vwap": False}
-        if isinstance(df.columns, pd.MultiIndex):
-            df.columns = df.columns.get_level_values(0)
-        price = float(df["Close"].iloc[-1])
-        first = float(df["Close"].iloc[0])
-        chg = price - first
-        chg_pct = (chg/first*100) if first else 0
-        try:
-            vwap = float(((df["Close"]*df["Volume"]).sum()/df["Volume"].sum())) if df["Volume"].sum() else price
-        except Exception:
-            vwap = price
-        vol = int(df["Volume"].iloc[-1]) if "Volume" in df else 0
-        return {"ok": True, "name": name, "price": round(price,2), "change": round(chg,2), "change_pct": round(chg_pct,2), "vwap": round(vwap,2), "volume": vol, "market_open": True, "market_msg": "Market OPEN", "above_vwap": price > vwap, "df": df}
-    except Exception as e:
-        return {"ok": False, "name": name, "price": 0, "change": 0, "change_pct": 0, "vwap": 0, "volume": 0, "market_open": False, "market_msg": f"Error: {e}", "above_vwap": False}
-
-def best_strike_and_chance(q):
-    if not q.get("ok"):
-        return {"atm_strike": 0, "best_type": "WAIT", "direction": "WAIT", "score": 30, "chance_pct": 30, "move_pts": 0, "reasons": ["Data nahi mila"]}
-    df = q.get("df")
-    price = q["price"]
-    vwap = q["vwap"]
-    score = 35
-    reasons = []
-    try:
-        closes = df["Close"].tail(3).tolist()
-        vols = df["Volume"].tail(3).tolist()
-        avg_vol = float(df["Volume"].mean())
-        vol_spike = vols[-1]/avg_vol if avg_vol else 1
-        if closes[-1] > closes[-2] > closes[-3]:
-            score += 20; reasons.append("Lagatar 3 candles up")
-        if vol_spike > 1.5:
-            score += 20; reasons.append(f"Volume {vol_spike:.1f}x spike")
-        if price > vwap:
-            score += 10; reasons.append("Price VWAP upar")
-        else:
-            score -= 5; reasons.append("Price VWAP neeche")
-        move_pts = round(float(df["Close"].iloc[-1] - df["Close"].iloc[-3]), 2)
-    except Exception:
-        vol_spike = 1
-        move_pts = 0
-    score = max(0, min(100, score))
-    if score >= 92 and price > vwap:
-        score = 100
-    if score >= 65 and price > vwap:
-        direction, best_type = "UP - CE dekho", "CE"
-    elif score < 40 and price < vwap:
-        direction, best_type = "DOWN - PE dekho", "PE"
-    else:
-        direction, best_type = "SIDEWAYS / WAIT", "WAIT"
-    # Nifty ke liye step 50, Sensex ke liye 100
-    step = 50 if "NIFTY" in q["name"] else 100 if "SENSEX" in q["name"] else 10
-    atm = round(price/step)*step
-    return {"atm_strike": int(atm), "best_type": best_type, "direction": direction, "score": int(score), "chance_pct": int(score), "move_pts": move_pts, "reasons": reasons}
-
-def is_market_open():
-    now = ist_now()
-    # Saturday/Sunday band, 9:15-15:30 open
-    if now.weekday() >= 5:
-        return False, f"Market BAND hai - {now.strftime('%A')} - Signal nahi banega"
-    mins = now.hour*60 + now.minute
-    if 555 <= mins <= 930:
-        return True, "Market OPEN hai"
-    return False, f"Market BAND hai - IST {now.strftime('%H:%M')} - 9:15-15:30 me khulega"
-
-# ===== 200+ STOCKS LIST - Isi file me =====
-FNO_STOCKS = ["RELIANCE","TCS","INFY","HDFCBANK","ICICIBANK","SBIN","TATAMOTORS","ITC","LT","TITAN","AXISBANK","KOTAKBANK","BAJFINANCE","MARUTI","SUNPHARMA","ONGC","TATASTEEL","ADANIENT","ADANIPORTS","ADANIGREEN","ADANIPOWER","AMBUJACEM","APOLLOHOSP","APOLLOTYRE","ASIANPAINT","ASTRAL","ATUL","AUROPHARMA","BAJAJ-AUTO","BAJAJFINSV","BALKRISIND","BALRAMCHIN","BANDHANBNK","BANKBARODA","BATAINDIA","BEL","BERGEPAINT","BHARATFORG","BHARTIARTL","BHEL","BIOCON","BOSCHLTD","BPCL","BRITANNIA","BSOFT","CANBK","CANFINHOME","CHAMBLFERT","CHOLAFIN","CIPLA","COALINDIA","COFORGE","COLPAL","CONCOR","COROMANDEL","CROMPTON","CUMMINSIND","DABUR","DALBHARAT","DEEPAKNTR","DELHIVERY","DIVISLAB","DIXON","DLF","DMART","DRREDDY","EICHERMOT","ESCORTS","EXIDEIND","FEDERALBNK","FORTIS","GAIL","GLENMARK","GODREJCP","GODREJPROP","GRANULES","GRASIM","GUJGASLTD","HAL","HAVELLS","HCLTECH","HDFCAMC","HDFCLIFE","HEROMOTOCO","HINDALCO","HINDUNILVR","HINDPETRO","ICICIGI","ICICIPRULI","IDFCFIRSTB","IEX","INDIAMART","INDHOTEL","INDIGO","INDUSINDBK","IOC","IRCTC","JINDALSTEL","JSWENERGY","JSWSTEEL","JUBLFOOD","LALPATHLAB","LAURUSLABS","LICHSGFIN","LTF","LTIM","LTTS","M&M","M&MFIN","MANAPPURAM","MARICO","MCDOWELL-N","MCX","METROPOLIS","MFSL","MGL","MOTHERSON","MPHASIS","MRF","MUTHOOTFIN","NATIONALUM","NAUKRI","NAVINFLUOR","NESTLEIND","NMDC","NTPC","OBEROI","OFSS","PAGEIND","PEL","PERSISTENT","PETRONET","PFC","PIDILITIND","PIRAMAL","POLICYBZR","POWERGRID","PRESTIGE","PVRINOX","RAMCOCEM","RBLBANK","RECLTD","SBICARD","SBILIFE","SHREECEM","SHRIRAMFIN","SIEMENS","SJVN","SONATSOFTW","SRF","STARHEALTH","SUNTV","SYNGENE","TATACHEM","TATACOMM","TATACONSUM","TATAPOWER","TECHM","TORNTPHARM","TRENT","TVSMOTOR","ULTRACEMCO","UNIONBANK","UNITDSPR","UPL","VEDL","VOLTAS","WIPRO","YESBANK","ZEE","ZYDUSLIFE","AARTIIND","ABB","ABCAPITAL","ABFRL","ACC","ALKEM","AMARAJABAT","ANGELONE","APLAPOLLO","ASHOKLEY","BAJAJHLDNG","BANKINDIA","BDL","BHARATDYNAM","BIRLACORPN","BLUEDART","BSE","CAMS","CDSL","CENTRALBK","CGCL","CHENNPETRO","CLEAN","CREDITACC","CUB","CYIENT","DATAPATTNS","DEEPAKFERT","DEVYANI","DODLA","EASEMYTRIP","ELECON","ELGIEQUIP","EMAMILTD","ENDURANCE","ENGINERSIN","FINEORG","FINCABLES","FINPIPE","FLUOROCHEM","GICRE","GILLETTE","GLAND","GMMPHARM","GMRINFRA","GODREJIND","GOLDIAM","GPPL","GRAPHITE","GRINDWELL","GUFICBIO","HAPPSTMNDS","HATSUN","HBLPOWER","HEIDELBERG","HFCL","HIKAL","HINDCOPPER","HINDZINC","HLEGLAS","HMT","HOMEFIRST","HONAUT","HUDCO","HUHTAMAKI","IDBI","IDEA","IDFC","IIFL","IITL","IKIO","IMAGICAA","INDIACEM","INDIANB","INDOCO","INDORAMA","INDUSTOWER","INFIBEAM","INGERRAND","INOXGREEN","INTELLECT","IOB","IRB","IRFC","ITI","JKBANK","JAMNAAUTO","JBCHEPHARM","JCHAC","JINDALSAW","JKCEMENT","JKPAPER","JKTYRE","JSL","JSWINFRA","JTEKTINDIA","JYOTHYLAB","KAJARIACER","KALYANKJIL","KANSAINER","KARURVYSYA","KAYNES","KEC","KEI","KENNAMET","KESORAM","KFINTECH","KHADIM","KIRLOSBROS","KNRCON","KOLTEPATIL","KPITTECH","KPRMILL","KRBL","KSB","KTKBANK","LTFH","LXCHEM","MAHABANK","MAHSEAMLES","MAITHANALL","MALLCOM","MANINFRA","MANORAMA","MAPMYINDIA","MASTEK","MAYURUNIQ","MAZAGON","MEDANTA","MEDPLUS","METALFORGE","MHRIL","MIDHANI","MOIL","MOLDTKPAC","MONTECARLO","MOREPENLAB","MOTILALOFS","MRPL","MSUMI","MTARTECH","MUTHOOTCAP","NAM-INDIA","NATCOPHARM","NAZARA","NBCC","NCC","NEOGEN","NESCO","NETWEB","NFL","NH","NHPC","NLCINDIA","NOCIL","NRBBEARING","NTPC","NUCLEUS","OLECTRA","OMAXE","ORIENTELEC","PATANJALI","PCBL","PGEL","PGHL","PHOENIXLTD","PIONEER","PITTIENG","PNB","PNBHOUSING","POONAWALLA","POWERINDIA","PPL","PRAJIND","PRINCEPIPE","PSB","PSPPROJECT","PTC","PURVA","QUESS","RADICO","RAILTEL","RAJESHEXPO","RALLIS","RAMASTEEL","RAMCOIND","RATNAMANI","RAYMOND","RBA","RCF","REDINGTON","REDTAPE","REFEX","RELAXO","RELIGARE","RELINFRA","RENUKA","REPCOHOME","RESPONIND","RITES","RKFORGE","ROLEXRINGS","ROSSARI","ROUTE","RPGLIFE","RPSGVENT","RRKABEL","RSYSTEMS","RUSHIL","RUSTOMJEE","SADBHAV","SAFARI","SAIL","SAPPHIRE","SARDAEN","SAREGAMA","SATIA","SATIN","SAURASHCEM","SBC","SBFC","SCIL","SCI","SEAMECLTD","SECURKLOUD","SELAN","SEQUENT","SERVOTECH","SGIL","SGLTL","SHAKTIPUMP","SHALBY","SHARDACROP","SHAREINDIA","SHEMAROO","SHILPAMED","SHK","SHOPERSTOP","SHREDIGIC","SHREEPUSHK","SHYAMMETL","SIGACHI","SIGNATURE","SILVERTUC","SINDHU","SIRCA","SIS","SJVN","SKFINDIA","SMLISUZU","SMSLIFE","SMSPHARMA","SNOWMAN","SOBHA","SOLARINDS","SONACOMS","SPANDANA","SPARC","SPICEJET","SPLPETRO","SPMLINFRA","SPTL","SRF","SRHHYPOLTD","STAR","STARCEMENT","STEL","STERTOOLS","STLTECH","SUBEX","SUBROS","SUDARSCHEM","SUKHJITS","SULA","SUMICHEM","SUMMITSEC","SUNCLAY","SUNDARMFIN","SUNDARMHOLD","SUNDRMBRAK","SUNFLAG","SUNPHARMA","SUNTECK","SUNTV","SUPERHOUSE","SUPRAJIT","SUPRIYA","SURANAT","SURYAAMBA","SURYAROSNI","SUTLEJTEX","SUULD","SUVEN","SUVENPHAR","SUVIDHAA","SUZLON","SWANENERGY","SWARAJENG","SWELECTES","SWISSMLTRY","SYMPHONY","SYNGENE","SYRMA","TALBROAUTO","TANLA","TARMAT","TARSONS","TATACHEM","TATACOMM","TATACONSUM","TATACOFFEE","TATAELXSI","TATAINVEST","TATAMETALI","TATAMOTORS","TATAPOWER","TATASTEEL","TATVA","TBZ","TCI","TCIEXP","TCNSBRANDS","TCPLPACK","TCS","TDPOWERSYS","TEAMLEASE","TECHM","TECHNOE","TEJASNET","TEXINFRA","TEXMOPIPES","TEXRAIL","TFCILTD","TFL","TGVSL","THANGAMAYL","THEJO","THEMISMED","THERMAX","THOMASCOOK","THYROCARE","TI","TIDEWATER","TIIL","TIINDIA","TIMETECHNO","TIMKEN","TINPLATE","TIPSINDLTD","TIRUMALCHM","TITAN","TITAGARH","TMB","TNPETRO","TNPL","TOLINS","TOTAL","TOURISM","TOYAM","TPLPLAST","TRACXN","TRENT","TRF","TRIDENT","TRIGYN","TRIL","TRITURBINE","TRIVENI","TRIVENIENT","TTKHLTCARE","TTKPRESTIG","TTML","TTM","TTMT","TV18BRDCST","TVSELECT","TVSMOTOR","TVSSRICHAK","TVTODAY","TVVISION","UBL","UCALFUEL","UCOBANK","UDS","UFLEX","UGARSUGAR","UGROCAP","UJAAS","UJJIVAN","UJJIVANSFB","ULTRACEMCO","UMESLTD","UNICHEMLAB","UNIDT","UNIONBANK","UNITECH","UNITEDPOLY","UNITDSPR","UNIVASTU","UNIVCABLES","UNIVPHOTO","UNOMINDA","UPL","URJA","USHAMART","USK","UTIAMC","UTTAMSUGAR","UTTAMSTL","V2RETAIL","VADILALIND","VAIBHAVGBL","VAISHALI","VAKRANGEE","VALIANTORG","VARDHACRLC","VARDMNPOLY","VASCONEQ","VBL","VEDL","VENKEYS","VENUSPIPES","VESUVIUS","VETO","VGUARD","VHL","VIDHIING","VIJAYA","VIKASECO","VIKASLIFE","VIKASPROP","VIKASWSP","VIMTALABS","VINATIORGA","VINDHYATEL","VINEET","VINYLINDIA","VIPCLOTHNG","VIPIND","VIPULLTD","VIRATCRA","VIREAD","VISESH","VISAKAIND","VISHNU","VISHWARAJ","VIVIDHA","VLSFINANCE","VMA","VMM","VMART","VOLTAMP","VOLTAS","VRLLOG","VSSL","VSTIND","VSTTILLERS","VTL","WAAREERTL","WABAG","WALCHANDNAG","WANBURY","WATERBASE","WEALTH","WEBELSOLAR","WEIZMANN","WELCORP","WELENT","WELINV","WELSPLSOL","WENDT","WESTLIFE","WEWIN","WHEELS","WHIRLPOOL","WILLAMAGOR","WINDLAS","WINDMACHIN","WINPRO","WIPRO","WIRES","WOCKPHARMA","WONDERLA","WORTH","WPIL","WSTCSTPAPR","XCHANGING","XELPM","XPROINDIA","XTGLOBAL","YAARI","YASHO","YATRA","YESBANK","YUKEN","ZAGGLE","ZEE","ZEELEARN","ZEEMEDIA","ZENITH","ZENITHEXPO","ZENSARTECH","ZENTEC","ZFCVINDIA","ZODIAC","ZOMATO","ZOTA","ZUARI","ZUARIIND","ZYDUSLIFE","ZYDUSWELL"]
-
-def track_all_stocks():
-    if not HAS_YF:
-        return []
-    tickers = [f"{s}.NS" for s in FNO_STOCKS]
-    results = []
-    try:
-        data = yf.download(tickers, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=True)
-    except Exception:
-        return []
-    for sym in FNO_STOCKS:
-        ysym = f"{sym}.NS"
-        try:
-            if ysym in data.columns.get_level_values(0):
-                df = data[ysym].dropna()
-            else:
-                continue
-            if df.empty or len(df) < 3:
-                continue
-            price = float(df["Close"].iloc[-1])
-            closes = df["Close"].tail(3).tolist()
-            vols = df["Volume"].tail(3).tolist() if "Volume" in df else [1,1,1]
-            avg_vol = float(df["Volume"].mean()) if "Volume" in df else 1
-            vol_spike = vols[-1]/avg_vol if avg_vol else 1
-            try:
-                vwap = float(((df["Close"]*df["Volume"]).sum()/df["Volume"].sum())) if df["Volume"].sum() else price
-            except Exception:
-                vwap = price
-            score = 35
-            reasons = []
-            if closes[-1] > closes[-2] > closes[-3]:
-                score += 20; reasons.append("Lagatar 3 candles up")
-            elif closes[-1] < closes[-2] < closes[-3]:
-                score -= 10; reasons.append("Lagatar 3 candles down")
-            if vol_spike > 1.5:
-                score += 20; reasons.append(f"Volume {vol_spike:.1f}x spike")
-            elif vol_spike < 0.7:
-                score -= 10; reasons.append("Volume sukha")
-            if price > vwap:
-                score += 10; reasons.append("Price VWAP upar")
-            else:
-                score -= 5; reasons.append("Price VWAP neeche")
-            score = max(0, min(100, score))
-            if score >= 92 and vol_spike>1.8 and price>vwap and closes[-1]>closes[-2]>closes[-3]:
-                score = 100
-            first = float(df["Close"].iloc[0])
-            chg = price - first
-            chg_pct = (chg/first*100) if first else 0
-            move_pts = round(float(df["Close"].iloc[-1] - df["Close"].iloc[-3]), 2)
-            step = 5 if price < 500 else 10 if price < 2000 else 20
-            atm = round(price/step)*step
-            if score >= 65 and price > vwap:
-                direction, best_type = "UP - CE dekho", "CE"
-            elif score < 40 and price < vwap:
-                direction, best_type = "DOWN - PE dekho", "PE"
-            else:
-                direction, best_type = "SIDEWAYS / WAIT", "WAIT"
-            results.append({"name": sym, "symbol": ysym, "price": round(price,2), "change": round(chg,2), "change_pct": round(chg_pct,2), "vwap": round(vwap,2), "score": int(score), "chance_pct": int(score), "move_pts": move_pts, "direction": direction, "best_type": best_type, "atm_strike": int(atm), "reasons": reasons, "market_open": True})
-        except Exception:
-            continue
-    results = sorted(results, key=lambda x: x["score"], reverse=True)
-    return results
-
-# ===== RISK-REWARD + VALIDATION - Isi file me =====
-def calculate_rr(entry, target, sl):
-    try:
-        risk = abs(entry - sl)
-        reward = abs(target - entry)
-        if risk == 0:
-            return 0, False
-        rr = round(reward/risk, 2)
-        return rr, rr >= 1.5
-    except Exception:
-        return 0, False
-
-def suggest_entry_exit(prem, typ="CE"):
-    return {"entry": round(prem,2), "target1": round(prem*1.5,2), "target2": round(prem*2,2), "stoploss": round(prem*0.65,2)}
-
-def validate_signal(price, vwap, score, entry, target, sl, best_type, news_mood="MIXED"):
-    reasons = []
-    rr, rr_ok = calculate_rr(entry, target, sl)
-    reasons.append(f"Risk-Reward: {rr}:1 - {'OK' if rr_ok else 'KAM HAI'}")
-    if score < 55:
-        reasons.append(f"Score {score} kam hai - NO TRADE")
-        return False, rr, reasons
-    if not rr_ok:
-        reasons.append("RR 1.5 se kam hai - NO TRADE")
-        return False, rr, reasons
-    if best_type == "CE" and price < vwap:
-        reasons.append("CE chahiye lekin Price VWAP neeche hai - Galat Signal")
-        return False, rr, reasons
-    if best_type == "PE" and price > vwap:
-        reasons.append("PE chahiye lekin Price VWAP upar hai - Galat Signal")
-        return False, rr, reasons
-    reasons.append("✅ AI Check Pass - Market Data sahi hai, RR sahi hai")
-    return True, rr, reasons
-
-# ===== REPORT - Isi file me (CSV) =====
-def save_to_report(symbol, strike, otype, entry, target1, target2, stoploss, reason, expert_score, news_mood):
-    try:
-        os.makedirs("data", exist_ok=True)
-        path = "data/signals_history.csv"
-        row = {"Date": ist_now().strftime("%Y-%m-%d"), "Time": ist_now().strftime("%H:%M:%S"), "Symbol": symbol, "Strike": strike, "Type": otype, "Entry": entry, "Target1": target1, "Target2": target2, "Stoploss": stoploss, "Reason": reason, "Expert_Score": expert_score, "News_Mood": news_mood, "Target_Hit": "PENDING", "SL_Hit": "PENDING", "Exit_Price": "", "Notes": ""}
-        df = pd.DataFrame([row])
-        if os.path.exists(path):
-            df.to_csv(path, mode="a", header=False, index=False, encoding="utf-8")
-        else:
-            df.to_csv(path, index=False, encoding="utf-8")
-        return row
-    except Exception as e:
-        return {"Time": ist_now_str("%H:%M:%S"), "Entry": entry, "Target1": target1, "Stoploss": stoploss}
-
-def load_report():
-    try:
-        if os.path.exists("data/signals_history.csv"):
-            return pd.read_csv("data/signals_history.csv", encoding="utf-8")
-    except Exception:
-        pass
-    return pd.DataFrame()
-
-# ===== TELEGRAM - Isi file me =====
-def send_daily_signal(signal):
-    try:
-        token = st.secrets.get("TELEGRAM_BOT_TOKEN", "") if hasattr(st, "secrets") else ""
-        chat_id = st.secrets.get("TELEGRAM_CHAT_ID", "") if hasattr(st, "secrets") else ""
-        if not token or not chat_id:
-            return {"ok": False, "msg": "Telegram Token/Chat ID Secrets me nahi hai - Streamlit Secrets me daalo"}
-        import requests
-        msg = f"👁️ Smart Eye Signal\n{signal.get('Symbol')} {signal.get('Strike')} {signal.get('Type')}\nEntry: {signal.get('Entry')}\nTarget: {signal.get('Target1')} / {signal.get('Target2')}\nSL: {signal.get('Stoploss')}\nTime IST: {signal.get('Time')}"
-        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={"chat_id": chat_id, "text": msg}, timeout=10)
-        if r.status_code == 200:
-            return {"ok": True, "msg": "Telegram bhej diya"}
-        return {"ok": False, "msg": f"Telegram fail: {r.text[:100]}"}
-    except Exception as e:
-        return {"ok": False, "msg": f"Telegram Error: {e}"}
-
-# ===== NEWS - Simple, fail nahi hoga =====
-def get_news_mood():
-    try:
-        import feedparser
-        feed = feedparser.parse("https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms")
-        if feed.entries:
-            title = feed.entries[0].title.lower()
-            if "up" in title or "rise" in title or "gain" in title:
-                return "BULLISH"
-            if "down" in title or "fall" in title or "drop" in title:
-                return "BEARISH"
-        return "MIXED"
-    except Exception:
-        return "MIXED"
-
-# ================= MAIN PAGE =================
 if page == "🏠 MAIN PAGE - LIVE":
     st.title(f"🔴 LIVE - IST {ist_now_str('%H:%M:%S')} - {ist_now_str('%Y-%m-%d')}")
-    st.caption("V8 SINGLE FILE - Koi bahar ki file nahi, isliye NameError / ImportError nahi aayega.")
+    st.caption(f"V9 - Kimi {kimi_status} | Formula + Kimi Hybrid Score | Token Sidebar me")
     open_status, open_msg = is_market_open()
     if not open_status:
         st.error(f"🛑 {open_msg} - Signal nahi banega.")
     else:
         st.success(f"✅ {open_msg}")
-    news_mood = get_news_mood()
-    st.caption(f"📰 News Mood: {news_mood} | 🧠 Background AI: ON - Saari Trade-Related jaankari ikattha kar raha hai")
 
+    daily_news = track_daily_news()
+    news_sum = get_daily_summary_for_main_page(daily_news)
     nifty = get_real_quote("^NSEI", "NIFTY 50")
     sensex = get_real_quote("^BSESN", "SENSEX")
+
+    if nifty.get("ok") and sensex.get("ok"):
+        brain = background_run([nifty, sensex], daily_news)
+        try:
+            learn_from_github_repos_auto()
+        except Exception:
+            pass
+        st.caption(f"🧠 Brain V9 Background me run... Level: {brain['level']} | Scans: {brain['total_scans']} | Repo se seekha: {brain.get('repos_learned_count',0)} | Kimi Intel: {brain.get('latest_intel',{}).get('market_bias','-')} / Risk {brain.get('latest_intel',{}).get('risk_level','-')} | IST: {brain.get('last_run','')}")
+        # Kimi News Intel dikhao
+        intel = brain.get("latest_intel", {})
+        if intel.get("high_impact_events"):
+            st.warning(f"⚠️ High-Impact Event: {intel['high_impact_events'][0][:100]} | Risk: {intel.get('risk_level')} | Kimi AI Used: {intel.get('ai_used')}")
+        if intel.get("summary"):
+            st.info(f"📰 Kimi News Summary: {intel.get('summary')}")
 
     st.subheader("📊 LIVE - Pehle NIFTY (Left) | Baad me SENSEX (Right)")
     col_nifty, col_sensex = st.columns(2)
     def render_card(col, quote, emoji):
         with col:
             if not quote.get("ok"):
-                st.error(f"{emoji} Data nahi mila - {quote.get('market_msg','')}")
+                st.error(f"{emoji} Data nahi mila")
                 return None, None
             info = best_strike_and_chance(quote)
+            # ADVANCE: RSI, ATR, Volume Ratio, ORB nikalo - Brain V9 ke liye
+            df = quote.get("df")
+            try:
+                rsi_val = calculate_rsi(df["Close"].tolist()) if df is not None and len(df) > 5 else 50.0
+                atr_val = calculate_atr(df) if df is not None else 0.0
+                vol_ratio = calculate_volume_ratio(df) if df is not None else 1.0
+                orb = calculate_orb(df) if df is not None else {"break": ""}
+            except Exception:
+                rsi_val, atr_val, vol_ratio, orb = 50.0, 0.0, 1.0, {"break": ""}
+            extra = {"volume_ratio": vol_ratio, "rsi": rsi_val, "orb_break": orb.get("break",""), "atr": atr_val, "gap_pct": 0.0, "oi_bias": "NEUTRAL", "news_mood": news_sum['mood']}
+            brain_data = get_brain_data_for_signal(quote["price"], quote["vwap"], quote["change_pct"], extra_context=extra)
             st.markdown(f"### {emoji} {quote['name']}")
             st.metric("Price (IST)", f"₹{quote['price']:,}", f"{quote['change']} ({quote['change_pct']}%)")
-            st.write(f"**VWAP:** ₹{quote['vwap']} | **Volume:** {quote['volume']:,}")
-            st.write(f"**Movement Score:** {info['score']}/100")
+            st.write(f"**VWAP:** ₹{quote['vwap']} | **Volume:** {quote['volume']:,} | **Vol Ratio:** {vol_ratio}x | **RSI:** {rsi_val} | **ATR:** {atr_val} | **ORB:** {orb.get('break','-') or 'No Break'}")
+            st.write(f"**Movement Score:** {info['score']}/100 | **Formula Score:** {brain_data.get('formula_score','-')} | **Hybrid (Formula+Kimi):** {brain_data.get('hybrid_score','-')}")
             st.progress(info['score']/100)
             st.write(f"**Kitna Movement:** {info['move_pts']} pts | **Chance:** {info['chance_pct']}%")
             st.write(f"**Direction:** {info['direction']}")
             st.success(f"🎯 **BEST STRIKE: {info['atm_strike']} {info['best_type']}**")
-            st.caption(f"News: {news_mood} | {' | '.join(info['reasons'])}")
+            # Theta/Delta
+            theta = estimate_theta_delta(quote["price"], info['atm_strike'], info['best_type'], days_to_expiry=2)
+            st.write(f"**Theta/Delta:** Delta {theta['delta']} | Theta/Day ₹{theta['theta_per_day']} | {theta.get('warning','')}")
+            st.info(f"🧠 Brain V9: {brain_data['skill']} - {brain_data['suggestion']} | Kimi Used: {brain_data.get('ai_used')} | Kimi Bias: {brain_data.get('ai_bias')}")
+            if brain_data.get("score_breakdown"):
+                st.caption(f"Score Breakdown: {brain_data['score_breakdown']}")
+            st.caption(f"News: {news_sum['mood']} | {' | '.join(info['reasons'])}")
             return quote, info
     nifty_q, nifty_info = render_card(col_nifty, nifty, "🟢")
     sensex_q, sensex_info = render_card(col_sensex, sensex, "🔴")
 
     st.divider()
     st.subheader("🏆 TOP 5 - 200+ Option Stocks me se Jisme Sabse Zyada Movement Aane Wala Hai")
-    st.caption(f"Total Stocks Track: {len(FNO_STOCKS)} | Top 5 upar hai, bagal me Score hai. Jiska 100% aayega, wo apne aap Telegram par chala jayega.")
-    with st.spinner("200+ Stocks track ho rahe hain, thoda wait karo..."):
+    st.caption("200+ Option Stocks track ho rahe hain. Top 5 upar hai, uske bagal me Score hai. Jiska 100% aayega, wo apne aap Telegram par chala jayega.")
+    with st.spinner("200+ Stocks track ho rahe hain..."):
         stocks = track_all_stocks()
     if stocks:
-        top5 = stocks[:5]
+        top5 = get_top5(stocks)
         cols = st.columns(5)
         for i, s in enumerate(top5):
             with cols[i]:
@@ -327,7 +260,6 @@ if page == "🏠 MAIN PAGE - LIVE":
                 st.write(f"{s['direction']}")
                 st.success(f"Strike: {s['atm_strike']} {s['best_type']}")
                 st.caption(f"Move: {s['move_pts']} pts")
-        # Auto Telegram 100%
         if auto_telegram_100 and open_status:
             for s in stocks:
                 if s['score'] == 100:
@@ -335,14 +267,14 @@ if page == "🏠 MAIN PAGE - LIVE":
                     if key not in st.session_state:
                         est_prem = round(s['price']*0.015, 2)
                         s_temp = suggest_entry_exit(est_prem, "CE" if s['best_type']=="CE" else "PE")
-                        is_valid, rr, reasons = validate_signal(s['price'], s['vwap'], s['score'], s_temp['entry'], s_temp['target1'], s_temp['stoploss'], s['best_type'], news_mood)
-                        st.write(f"**🤖 {s['name']} 100% aaya! AI Check:**")
+                        is_valid, rr, reasons = brain_validate_signal(s['price'], s['vwap'], s['change_pct'], 1.6, news_sum['mood'], s['score'], s_temp['entry'], s_temp['target1'], s_temp['stoploss'], s['best_type'], extra_context={"strike": s['atm_strike'], "days_to_expiry": 2}, capital=capital)
+                        st.write(f"**🤖 {s['name']} 100% aaya! AI Check (Formula + Kimi + Theta + Position):**")
                         for r in reasons:
                             st.write(f"- {r}")
                         st.write(f"**Risk-Reward: {rr}:1**")
                         if is_valid:
-                            signal = {"Date": ist_now().strftime("%Y-%m-%d"), "Time": ist_now().strftime("%H:%M:%S"), "Symbol": s['name'], "Strike": s['atm_strike'], "Type": s['best_type'], "Entry": s_temp['entry'], "Target1": s_temp['target1'], "Target2": s_temp['target2'], "Stoploss": s_temp['stoploss'], "Reason": " | ".join(s['reasons']) + f" | AI Validated RR {rr}:1 | 100% Score", "Expert_Score": s['score'], "News_Mood": news_mood}
-                            saved = save_to_report(symbol=s['name'], strike=s['atm_strike'], otype=s['best_type'], entry=s_temp['entry'], target1=s_temp['target1'], target2=s_temp['target2'], stoploss=s_temp['stoploss'], reason=signal["Reason"], expert_score=s['score'], news_mood=news_mood)
+                            signal = {"Date": ist_now().strftime("%Y-%m-%d"), "Time": ist_now().strftime("%H:%M:%S"), "Symbol": s['name'], "Strike": s['atm_strike'], "Type": s['best_type'], "Entry": s_temp['entry'], "Target1": s_temp['target1'], "Target2": s_temp['target2'], "Stoploss": s_temp['stoploss'], "Reason": " | ".join(s['reasons']) + f" | AI Validated RR {rr}:1 | 100% Score", "Expert_Score": s['score'], "News_Mood": news_sum['mood'], "Market_Score": s['score']}
+                            saved = save_to_report(symbol=s['name'], strike=s['atm_strike'], otype=s['best_type'], entry=s_temp['entry'], target1=s_temp['target1'], target2=s_temp['target2'], stoploss=s_temp['stoploss'], reason=signal["Reason"], expert_score=s['score'], news_mood=news_sum['mood'])
                             res = send_daily_signal(signal)
                             if res["ok"]:
                                 st.success(f"📩 {s['name']} 100% - Auto Telegram bhej diya! Entry {s_temp['entry']} | Target {s_temp['target1']} | SL {s_temp['stoploss']} | RR {rr}:1")
@@ -356,24 +288,24 @@ if page == "🏠 MAIN PAGE - LIVE":
         st.subheader(f"📋 Saare 200+ Stocks - Score ke hisaab se Sorted (Total: {len(stocks)})")
         df_stocks = pd.DataFrame(stocks)
         st.dataframe(df_stocks[["name","price","change_pct","score","chance_pct","move_pts","direction","atm_strike","best_type"]], use_container_width=True)
-        # Best Stock Suggestion
-        good = [r for r in stocks if r["score"] >= 55]
-        if good:
-            bs = good[0]
+        best_opt = best_stock_for_option(stocks, capital)
+        if best_opt:
+            bs = best_opt["stock"]
             st.subheader(f"🎯 BEST STOCK OPTION SUGGESTION - Capital ₹{capital} ke hisaab se")
-            est_prem = round(bs['price']*0.015, 2)
-            s2 = suggest_entry_exit(est_prem, "CE" if bs['best_type']=="CE" else "PE")
+            st.write(f"**Stock:** {bs['name']} | **Strike:** {bs['atm_strike']} {bs['best_type']} | **Est Premium:** ₹{best_opt['est_premium']}")
+            s2 = suggest_entry_exit(best_opt['est_premium'], "CE" if bs['best_type']=="CE" else "PE")
             rr, rr_ok = calculate_rr(s2['entry'], s2['target1'], s2['stoploss'])
-            st.write(f"**Stock:** {bs['name']} | **Strike:** {bs['atm_strike']} {bs['best_type']} | **Est Premium:** ₹{est_prem}")
+            pos = calculate_position_size(capital, s2['entry'], s2['stoploss'], risk_percent=1.0)
             st.write(f"**Entry:** {s2['entry']} | **Target 1:** {s2['target1']} | **Target 2:** {s2['target2']} | **SL:** {s2['stoploss']} | **Risk-Reward:** {rr}:1 - {'✅ Suitable' if rr_ok else '❌ Risk zyada'}")
+            st.write(f"**Position Sizing (1% Risk):** Qty ~{pos['qty']} | Risk ₹{pos['risk_amount']} | Max Loss ₹{pos['max_loss']}")
             if open_status and bs['score'] >= 55 and rr_ok:
                 if st.button(f"✅ {bs['name']} ka Signal Save + Telegram"):
-                    is_valid, rr2, reasons = validate_signal(bs['price'], bs['vwap'], bs['score'], s2['entry'], s2['target1'], s2['stoploss'], bs['best_type'], news_mood)
+                    is_valid, rr2, reasons = brain_validate_signal(bs['price'], bs['vwap'], bs['change_pct'], 1.6, news_sum['mood'], bs['score'], s2['entry'], s2['target1'], s2['stoploss'], bs['best_type'], extra_context={"strike": bs['atm_strike'], "days_to_expiry": 2}, capital=capital)
                     for r in reasons:
                         st.write(f"- {r}")
                     if is_valid:
-                        signal = {"Date": ist_now().strftime("%Y-%m-%d"), "Time": ist_now().strftime("%H:%M:%S"), "Symbol": bs['name'], "Strike": bs['atm_strike'], "Type": bs['best_type'], "Entry": s2['entry'], "Target1": s2['target1'], "Target2": s2['target2'], "Stoploss": s2['stoploss'], "Reason": " | ".join(bs['reasons']) + f" | AI Validated RR {rr2}:1", "Expert_Score": bs['score'], "News_Mood": news_mood}
-                        saved = save_to_report(symbol=bs['name'], strike=bs['atm_strike'], otype=bs['best_type'], entry=s2['entry'], target1=s2['target1'], target2=s2['target2'], stoploss=s2['stoploss'], reason=signal["Reason"], expert_score=bs['score'], news_mood=news_mood)
+                        signal = {"Date": ist_now().strftime("%Y-%m-%d"), "Time": ist_now().strftime("%H:%M:%S"), "Symbol": bs['name'], "Strike": bs['atm_strike'], "Type": bs['best_type'], "Entry": s2['entry'], "Target1": s2['target1'], "Target2": s2['target2'], "Stoploss": s2['stoploss'], "Reason": " | ".join(bs['reasons']) + f" | AI Validated RR {rr2}:1", "Expert_Score": bs['score'], "News_Mood": news_sum['mood'], "Market_Score": bs['score']}
+                        saved = save_to_report(symbol=bs['name'], strike=bs['atm_strike'], otype=bs['best_type'], entry=s2['entry'], target1=s2['target1'], target2=s2['target2'], stoploss=s2['stoploss'], reason=signal["Reason"], expert_score=bs['score'], news_mood=news_sum['mood'])
                         st.success(f"💾 Save ho gaya! IST {saved['Time']}")
                         res = send_daily_signal(signal)
                         st.success("📩 Telegram bhej diya!") if res["ok"] else st.error(res["msg"])
@@ -382,7 +314,7 @@ if page == "🏠 MAIN PAGE - LIVE":
         else:
             st.warning("Abhi koi Stock 55+ par nahi hai - NO TRADE.")
     else:
-        st.info("Stocks ka data nahi mila - yfinance se data nahi aa raha, thodi der baad Refresh karo.")
+        st.info("Stocks ka data nahi mila.")
 
     st.divider()
     st.subheader("🎯 NIFTY ka Signal - Pehle Nifty")
@@ -392,15 +324,16 @@ if page == "🏠 MAIN PAGE - LIVE":
         prem_est = 120
         s = suggest_entry_exit(prem_est, "CE" if nifty_info["best_type"]=="CE" else "PE")
         rr, rr_ok = calculate_rr(s['entry'], s['target1'], s['stoploss'])
+        pos = calculate_position_size(capital, s['entry'], s['stoploss'], risk_percent=1.0)
         st.write(f"**NIFTY Spot:** {nifty_q['price']} | **ATM:** {nifty_info['atm_strike']} | **Premium:** ₹{prem_est}")
-        st.write(f"**Entry:** {s['entry']} | **Target 1:** {s['target1']} | **Target 2:** {s['target2']} | **SL:** {s['stoploss']} | **RR:** {rr}:1")
+        st.write(f"**Entry:** {s['entry']} | **Target 1:** {s['target1']} | **Target 2:** {s['target2']} | **SL:** {s['stoploss']} | **RR:** {rr}:1 | **Qty (1% Risk):** {pos['qty']}")
         if st.button("✅ NIFTY Signal Save + Telegram"):
-            is_valid, rr2, reasons = validate_signal(nifty_q["price"], nifty_q["vwap"], nifty_info["score"], s['entry'], s['target1'], s['stoploss'], nifty_info["best_type"], news_mood)
+            is_valid, rr2, reasons = brain_validate_signal(nifty_q["price"], nifty_q["vwap"], nifty_q["change_pct"], 1.5, news_sum["mood"], nifty_info["score"], s['entry'], s['target1'], s['stoploss'], nifty_info["best_type"], extra_context={"strike": nifty_info["atm_strike"], "days_to_expiry": 2}, capital=capital)
             for r in reasons:
                 st.write(f"- {r}")
             if is_valid:
-                signal = {"Date": ist_now().strftime("%Y-%m-%d"), "Time": ist_now().strftime("%H:%M:%S"), "Symbol": "NIFTY", "Strike": nifty_info["atm_strike"], "Type": nifty_info["best_type"], "Entry": s['entry'], "Target1": s['target1'], "Target2": s['target2'], "Stoploss": s['stoploss'], "Reason": " | ".join(nifty_info["reasons"]), "Expert_Score": nifty_info["score"], "News_Mood": news_mood}
-                saved = save_to_report(symbol="NIFTY", strike=nifty_info["atm_strike"], otype=nifty_info["best_type"], entry=s['entry'], target1=s['target1'], target2=s['target2'], stoploss=s['stoploss'], reason=signal["Reason"], expert_score=nifty_info["score"], news_mood=news_mood)
+                signal = {"Date": ist_now().strftime("%Y-%m-%d"), "Time": ist_now().strftime("%H:%M:%S"), "Symbol": "NIFTY", "Strike": nifty_info["atm_strike"], "Type": nifty_info["best_type"], "Entry": s['entry'], "Target1": s['target1'], "Target2": s['target2'], "Stoploss": s['stoploss'], "Reason": " | ".join(nifty_info["reasons"]), "Expert_Score": nifty_info["score"], "News_Mood": news_sum["mood"], "Market_Score": nifty_info["score"]}
+                saved = save_to_report(symbol="NIFTY", strike=nifty_info["atm_strike"], otype=nifty_info["best_type"], entry=s['entry'], target1=s['target1'], target2=s['target2'], stoploss=s['stoploss'], reason=signal["Reason"], expert_score=nifty_info["score"], news_mood=news_sum["mood"])
                 st.success(f"💾 Save ho gaya! IST {saved['Time']}")
                 res = send_daily_signal(signal)
                 st.success("📩 Telegram bhej diya!") if res["ok"] else st.error(res["msg"])
@@ -423,17 +356,81 @@ elif page == "📊 REPORT - Memory + History + P&L":
             st.dataframe(today_df, use_container_width=True)
         else:
             st.write("Aaj ka koi Report nahi hai.")
-        st.subheader("📜 Puri History")
+        summ = make_report_summary(df)
+        c1,c2,c3,c4 = st.columns(4)
+        c1.metric("Total", summ["total"])
+        c2.metric("Win Rate", f"{summ['win_rate']}%")
+        c3.metric("Net P&L", f"Rs {summ['net']}")
+        c4.metric("Open", summ["open"])
+        st.dataframe(summ["daily"], use_container_width=True)
+        st.subheader("📜 Puri History + Edit")
         st.dataframe(df, use_container_width=True)
+        st.subheader("✏️ Edit Karo")
+        idx_list = df.index.tolist()
+        sel = st.selectbox("Kaunsi Row?", idx_list)
+        row = df.loc[sel]
+        st.write(f"Selected: {row['Date']} {row['Time']} | {row['Symbol']} {row['Strike']} {row['Type']} | Entry {row['Entry']} | Target {row['Target1']} | SL {row['Stoploss']}")
+        col1,col2,col3 = st.columns(3)
+        with col1:
+            new_entry = st.text_input("Nayi Entry", value="")
+            new_target = st.text_input("Naya Target1", value="")
+        with col2:
+            new_sl = st.text_input("Naya SL", value="")
+            exit_price = st.number_input("Exit Price", value=0.0)
+        with col3:
+            choice = st.radio("Kya Hua?", ["Abhi PENDING","Target Hit Hua - SL auto hatega","SL Hit Hua - Target auto hatega"])
+            notes = st.text_input("Notes", value="")
+        if st.button("💾 Edit Save Karo"):
+            th = "YES" if "Target Hit" in choice else "PENDING" if "PENDING" in choice else None
+            sh = "YES" if "SL Hit" in choice else "PENDING" if "PENDING" in choice else None
+            if "PENDING" in choice:
+                th, sh = "PENDING","PENDING"
+            ok, msg = edit_report_row(sel, new_entry=new_entry if new_entry!="" else None, new_target1=new_target if new_target!="" else None, new_stoploss=new_sl if new_sl!="" else None, target_hit=th, sl_hit=sh, exit_price=exit_price if exit_price!=0 else None, notes=notes)
+            if ok:
+                st.success(msg)
+                st.rerun()
+            else:
+                st.error(msg)
         st.download_button("⬇️ Report CSV", data=df.to_csv(index=False).encode("utf-8"), file_name="signals_history.csv", mime="text/csv")
 
 elif page == "🧠 ADVANCE BRAIN":
-    st.title("🧠 ADVANCE BRAIN - Background Me Seekh Raha Hai")
-    st.caption("Is Single File me Brain ka Data bhi isi file me hai. Har Signal se pehle AI Check karega - Market Data sahi hai? RR sahi hai? Suitable hai?")
-    st.write("**Skills:**")
-    st.write("- **VWAP_BREAKOUT:** Price VWAP ke upar + Volume 1.5x = Entry, SL VWAP ke neeche")
-    st.write("- **RSI_PULLBACK:** RSI 30 se upar aaye + Price Support par = Entry")
-    st.write("- **OPENING_RANGE:** 9:15-9:30 ka High tootne par CE, Low tootne par PE")
-    st.write("- **GAP_UP:** Gap Up + Pehle 15 min High hold = CE Entry")
-    st.write("- **OPTION_CHAIN_OI:** Jis Strike par sabse zyada Call OI hai, wo Resistance hai")
-    st.write("**Brain ka Rule:** Har Signal se pehle AI jaanch karega - Market Data sahi hai kya? Suitable hai kya? Total Risk-Reward 1.5 se upar hai kya? Tabhi Signal dega.")
+    st.title("🧠 ADVANCE BRAIN V9 - Kimi + Formula Hybrid")
+    st.caption(f"Kimi {kimi_status} | Formula: VWAP 20 + Volume 20 + RSI 15 + ORB 15 + Gap 10 + OI 10 + News 10 = 100 | Hybrid = Formula 70% + Kimi 30%")
+    brain = load_brain_all()
+    st.write(f"Level: **{brain.get('level','')}** | Scans: {brain.get('total_scans',0)} | News: {brain.get('news_seen',0)} | Repo se seekha: {brain.get('repos_learned_count',0)} | Last Run IST: {brain.get('last_run','')}")
+    intel = brain.get("latest_intel", {})
+    st.subheader("📰 Kimi News + Macro Intel (15 min Cache)")
+    st.write(f"**Bias:** {intel.get('market_bias','-')} | **Risk:** {intel.get('risk_level','-')} | **Report Impact:** {intel.get('report_impact','-')} | **AI Used:** {intel.get('ai_used')}")
+    st.write(f"**Summary:** {intel.get('summary','-')}")
+    if intel.get("key_points"):
+        for kp in intel["key_points"]:
+            st.write(f"- {kp}")
+    if intel.get("high_impact_events"):
+        st.warning(f"High-Impact: {intel['high_impact_events']}")
+    st.write("**Skills jo Brain ne seekhi hain (8 Skills):**")
+    for k,v in brain.get("skills_detail", {}).items():
+        st.write(f"- **{k}:** {v}")
+    st.write("**Brain ka Data - Kahan Entry, Kahan SL, Kab Movement:**")
+    for l in brain.get("learnings", [])[-15:]:
+        st.write(f"- {l}")
+    st.write("**Patterns:**")
+    st.json(brain.get("patterns", {}))
+    if st.button("🔄 Brain ko Abhi GitHub Repo se Aur Seekhao (Background)"):
+        n = learn_from_github_repos_auto()
+        st.success(f"Brain ne {n} nayi strategies seekh li. Link nahi dikha raha, sirf Data save hua hai.")
+        st.rerun()
+    # Kimi Test Button
+    st.subheader("🧪 Kimi Test")
+    if st.button("🔍 Kimi se Test Poocho - Kya Market BULLISH hai?"):
+        from brain import ask_kimi_json
+        res = ask_kimi_json('{"test": "Kya Nifty aaj upar jayega? Sirf JSON me jawab do: {\"bias\": \"BULLISH\"} "} Jawab sirf JSON me do: {"bias": "BULLISH" | "BEARISH" | "NEUTRAL", "reason": "..."}')
+        if res:
+            st.success(f"✅ Kimi Connected! Jawab: {res}")
+        else:
+            st.warning("⚠️ Kimi se jawab nahi aaya - Key check karo ya Formula Only mode me chal raha hai. App crash nahi hoga.")
+    try:
+        snap = pd.read_csv("data/market_snapshots.csv", encoding="utf-8")
+        st.subheader("Market Snapshots - IST Time me")
+        st.dataframe(snap.tail(20), use_container_width=True)
+    except Exception:
+        st.info("Abhi koi snapshot nahi hai.")
