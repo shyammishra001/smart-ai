@@ -1,0 +1,77 @@
+{
+  "updated_at": "2026-12-22 17:04:59",
+  "samples_learned": 1,
+  "overall_win_rate": 0.0,
+  "factor_weights": {
+    "EMA_TREND": 15.48,
+    "VWAP_ALIGN": 12.04,
+    "RSI_MOMO": 10.32,
+    "VOL_SURGE": 12.9,
+    "BREAKOUT_20": 13.76,
+    "MTF_15M": 15.0,
+    "ADX_TREND": 10.0
+  },
+  "factor_stats": {
+    "EMA_TREND": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "weight": 15.48
+    },
+    "VWAP_ALIGN": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "weight": 12.04
+    },
+    "RSI_MOMO": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "weight": 10.32
+    },
+    "VOL_SURGE": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "weight": 12.9
+    },
+    "BREAKOUT_20": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "weight": 13.76
+    },
+    "MTF_15M": {
+      "trades": 0,
+      "wins": 0,
+      "win_rate": 50.0,
+      "weight": 15.0
+    },
+    "ADX_TREND": {
+      "trades": 0,
+      "wins": 0,
+      "win_rate": 50.0,
+      "weight": 10.0
+    }
+  },
+  "symbol_stats": {
+    "BAJAJ-AUTO": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": 0.0,
+      "score_adj": -2.5
+    }
+  },
+  "direction_stats": {
+    "BULLISH": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "score_adj": -0.8
+    }
+  },
+  "optimal_sl_pct": 0.22,
+  "optimal_tp1_pct": 0.35
+}
