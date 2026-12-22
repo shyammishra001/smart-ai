@@ -4,18 +4,20 @@ import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
+from background_worker import BackgroundLearningWorker
 from ind_api import INDStocksAPI
-from scanner import (
-    get_stock_universe,
-    scan_stocks,
-    choose_option,
-    build_trade,
-)
+from learning import train_from_signals
 from paper import (
     GitHubCSVStore,
-    refresh_live_pnl,
-    close_record_manually,
     calculate_pnl_summary,
+    close_record_manually,
+    refresh_live_pnl,
+)
+from scanner import (
+    build_trade,
+    choose_option,
+    get_stock_universe,
+    scan_stocks,
 )
 
 load_dotenv()
@@ -27,7 +29,8 @@ st.set_page_config(
 )
 
 
-def get_config(key: str, default: str = "") -> str:
+def get_secret(key: str, default: str = "") -> str:
+    """Reads secrets silently from Streamlit secrets.toml first, then .env."""
     try:
         if key in st.secrets:
             return str(st.secrets[key]).strip()
@@ -36,56 +39,59 @@ def get_config(key: str, default: str = "") -> str:
     return os.getenv(key, default).strip()
 
 
-# Initialize session state
+@st.cache_resource
+def get_bg_worker(interval_seconds: int) -> BackgroundLearningWorker:
+    return BackgroundLearningWorker(interval_seconds=interval_seconds)
+
+
+def build_store() -> GitHubCSVStore:
+    """GitHub credentials strictly come from Streamlit secrets.toml / .env — NEVER shown in UI."""
+    return GitHubCSVStore(
+        github_token=get_secret("GITHUB_TOKEN", ""),
+        github_repo=get_secret("GITHUB_REPO", ""),
+        branch=get_secret("GITHUB_BRANCH", "main") or "main",
+        signals_path=get_secret("SIGNALS_CSV_PATH", "data/signals_log.csv") or "data/signals_log.csv",
+        trades_path=get_secret("TRADES_CSV_PATH", "data/paper_trades.csv") or "data/paper_trades.csv",
+    )
+
+
+@st.cache_data(ttl=90, show_spinner=False)
+def cached_initial_load(_store: GitHubCSVStore):
+    """Loads all saved GitHub data once per 90s so dashboard opens instantly."""
+    signals_df, sig_msg = _store.load_signals()
+    trades_df, trd_msg = _store.load_trades()
+    last_scan = _store.load_last_scan()
+    learning_model = _store.load_learning_model()
+    return signals_df, sig_msg, trades_df, trd_msg, last_scan, learning_model
+
+
+# Session State Initialization
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 if "ind_token" not in st.session_state:
-    st.session_state.ind_token = get_config("INDSTOCKS_TOKEN", "")
-if "github_token" not in st.session_state:
-    st.session_state.github_token = get_config("GITHUB_TOKEN", "")
-if "github_repo" not in st.session_state:
-    st.session_state.github_repo = get_config("GITHUB_REPO", "")
-if "github_branch" not in st.session_state:
-    st.session_state.github_branch = get_config("GITHUB_BRANCH", "main") or "main"
+    st.session_state.ind_token = ""
 if "last_recommendations" not in st.session_state:
-    st.session_state.last_recommendations = []
+    st.session_state.last_recommendations = None
+if "last_scanned_at" not in st.session_state:
+    st.session_state.last_scanned_at = ""
+if "scan_stats" not in st.session_state:
+    st.session_state.scan_stats = None
 
 
 def render_login_page():
     st.title("🔐 Login — NSE F&O Paper Scanner")
-    st.info(
-        "Dashboard kholne ke liye apna INDmoney / INDstocks Access Token daalein. "
-        "Sabhi signals aur paper trades GitHub CSV file mein store honge."
-    )
+    st.info("Bas apna INDmoney / INDstocks Access Token daalein aur seedha Dashboard kholein.")
 
     with st.form("indmoney_login_form"):
         token_input = st.text_input(
             "INDmoney / INDstocks Access Token",
-            value=st.session_state.ind_token,
+            value="",
             type="password",
-            placeholder="Paste your INDmoney / INDstocks API token",
+            placeholder="Paste your INDmoney / INDstocks token here",
         )
 
-        with st.expander("⚙️ GitHub CSV Storage Settings (Optional agar .env / Secrets mein set hai)", expanded=False):
-            gh_token_input = st.text_input(
-                "GitHub Personal Access Token",
-                value=st.session_state.github_token,
-                type="password",
-                placeholder="ghp_xxxxxxxxxxxx",
-            )
-            gh_repo_input = st.text_input(
-                "GitHub Repository (username/repo)",
-                value=st.session_state.github_repo,
-                placeholder="username/fno-paper-scanner",
-            )
-            gh_branch_input = st.text_input(
-                "GitHub Branch",
-                value=st.session_state.github_branch,
-                placeholder="main",
-            )
-
         skip_verify = st.checkbox(
-            "Skip live token verification (after-hours / P&L analysis ke liye)",
+            "After-hours / Fast open (Skip live token check)",
             value=False,
         )
 
@@ -107,13 +113,10 @@ def render_login_page():
                 ok, msg = api.verify_token()
             if not ok:
                 st.error(f"Login failed: {msg}")
-                st.caption("Agar sirf P&L dekhna hai to 'Skip live token verification' tick karein.")
+                st.caption("Market band hone par 'After-hours / Fast open' tick karke login karein.")
                 return
 
         st.session_state.ind_token = cleaned_token
-        st.session_state.github_token = gh_token_input.strip()
-        st.session_state.github_repo = gh_repo_input.strip()
-        st.session_state.github_branch = gh_branch_input.strip() or "main"
         st.session_state.logged_in = True
         st.rerun()
 
@@ -124,67 +127,75 @@ if not st.session_state.logged_in:
 
 
 # ---------------- DASHBOARD (After Login) ----------------
-store = GitHubCSVStore(
-    github_token=st.session_state.github_token,
-    github_repo=st.session_state.github_repo,
-    branch=st.session_state.github_branch,
-    signals_path=get_config("SIGNALS_CSV_PATH", "data/signals_log.csv") or "data/signals_log.csv",
-    trades_path=get_config("TRADES_CSV_PATH", "data/paper_trades.csv") or "data/paper_trades.csv",
-)
+store = build_store()
+bg_interval = int(get_secret("BG_REFRESH_SECONDS", "180") or "180")
+bg_worker = get_bg_worker(bg_interval)
+bg_worker.configure_and_start(st.session_state.ind_token, store)
 
-default_capital = float(get_config("CAPITAL", "10000") or "10000")
-default_risk = float(get_config("RISK_PER_TRADE", "150") or "150")
-max_workers = int(get_config("MAX_WORKERS", "5") or "5")
-top_n = int(get_config("MAX_TOP_RESULTS", "5") or "5")
+signals_df, sig_status, trades_df, trd_status, saved_scan, learning_model = cached_initial_load(store)
+
+# Load previous saved scan immediately on open (zero waiting!)
+if st.session_state.last_recommendations is None:
+    st.session_state.last_recommendations = saved_scan.get("recommendations", [])
+    st.session_state.last_scanned_at = saved_scan.get("scanned_at", "")
+
+default_capital = float(get_secret("CAPITAL", "10000") or "10000")
+default_risk = float(get_secret("RISK_PER_TRADE", "150") or "150")
+max_workers = int(get_secret("MAX_WORKERS", "8") or "8")
+top_n = int(get_secret("MAX_TOP_RESULTS", "5") or "5")
 
 st.title("📊 NSE F&O Top 5 Paper Scanner")
-st.warning(
-    "यह केवल paper trading/research tool है। "
-    "यह guaranteed profit नहीं देता और live order नहीं लगाता।"
-)
+st.caption("Fast Incremental Cache + Background Auto-Learning Engine | Paper Research Only")
 
 with st.sidebar:
     st.header("Settings")
     capital = st.number_input("Capital (₹)", min_value=1000.0, value=default_capital, step=1000.0)
     risk_per_trade = st.number_input("Risk / Trade (₹)", min_value=50.0, value=default_risk, step=50.0)
-    st.metric("Mode", "PAPER ONLY")
 
     st.success("INDmoney Token: Active")
     if store.github_enabled:
-        st.success(f"GitHub CSV: {store.github_repo}")
+        st.success("GitHub Auto-Sync: Connected")
     else:
-        st.warning("GitHub not set (Local CSV mode)")
+        st.warning("GitHub Secrets not found (Local CSV mode)")
+
+    bg_info = bg_worker.get_status()
+    st.info(
+        f"🧠 Background AI Learner: {'Active' if bg_info['running'] else 'Idle'}\n\n"
+        f"Cycles: {bg_info['cycles']} | Learned: {learning_model.get('samples_learned', 0)} trades"
+    )
 
     scan_button = st.button(
-        "🔍 Scan 200+ F&O Stocks",
+        "⚡ Fast Incremental Scan",
         type="primary",
         use_container_width=True,
     )
 
+    force_full_refresh = st.checkbox("Force fresh universe download", value=False)
+
     if st.button("🚪 Logout", use_container_width=True):
         st.session_state.logged_in = False
-        st.session_state.last_recommendations = []
+        st.session_state.ind_token = ""
+        st.session_state.last_recommendations = None
         st.rerun()
-
-    st.caption(
-        "Har signal automatically CSV mein Entry, SL aur TP ke sath save hoga."
-    )
 
 
 def show_trade(trade, rank):
     st.subheader(f"#{rank} {trade['symbol']} — {trade['direction']}")
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Score", f"{trade['score']}/100")
-    c2.metric("Option", trade.get("option_type", "-"))
-    c3.metric("Entry", f"₹{trade['entry']:.2f}")
-    c4.metric("R:R", f"1:{trade['risk_reward']:.2f}")
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("AI Score", f"{trade.get('score', 0)}/100")
+    c2.metric("Est. Accuracy", f"{trade.get('est_accuracy', 50)}%")
+    c3.metric("Option", trade.get("option_type", "-"))
+    c4.metric("Entry", f"₹{float(trade['entry']):.2f}")
+    c5.metric("R:R", f"1:{float(trade['risk_reward']):.2f}")
 
     data = {
         "Contract": trade.get("trading_symbol"),
         "Expiry": trade.get("expiry"),
         "Option type": trade.get("option_type"),
         "Strike": trade.get("strike"),
+        "15m Trend": trade.get("mtf_15m", "-"),
+        "ADX": trade.get("adx", "-"),
         "Entry": trade.get("entry"),
         "Stop-loss": trade.get("stoploss"),
         "Target 1": trade.get("target1"),
@@ -197,10 +208,7 @@ def show_trade(trade, rank):
     }
 
     st.dataframe(
-        pd.DataFrame(
-            list(data.items()),
-            columns=["Field", "Value"],
-        ),
+        pd.DataFrame(list(data.items()), columns=["Field", "Value"]),
         hide_index=True,
         use_container_width=True,
     )
@@ -214,16 +222,18 @@ def show_trade(trade, rank):
         key=f"save_{rank}_{trade['symbol']}_{trade.get('strike')}",
     ):
         ok, msg = store.save_trade(trade)
+        cached_initial_load.clear()
         if ok:
             st.success(f"Paper trade saved! ({msg})")
         else:
             st.warning(msg)
 
 
-tab_scan, tab_signals, tab_journal = st.tabs([
-    "🔍 Live Scanner",
-    "📈 Signals CSV & P&L Analysis",
+tab_scan, tab_signals, tab_journal, tab_ai = st.tabs([
+    "⚡ Live Scanner",
+    "📈 Signals CSV & P&L",
     "📒 Paper Trade Journal",
+    "🧠 AI Learning & Accuracy",
 ])
 
 
@@ -232,28 +242,48 @@ with tab_scan:
         api = INDStocksAPI(st.session_state.ind_token)
 
         try:
-            with st.status("Instrument master download हो रहा है...", expanded=True):
-                fno_df = api.instruments("fno")
-                equity_df = api.instruments("equity")
-                universe = get_stock_universe(fno_df, equity_df)
-                st.write(f"Eligible F&O underlyings found: {len(universe)}")
+            with st.status("1/3 Universe aur purana data cache load ho raha hai...", expanded=True):
+                universe = pd.DataFrame() if force_full_refresh else store.load_universe_cache()
+                if universe.empty:
+                    fno_df = api.instruments("fno")
+                    equity_df = api.instruments("equity")
+                    universe = get_stock_universe(fno_df, equity_df)
+                    store.save_universe_cache(universe)
+                    st.write(f"Fresh F&O universe downloaded & cached: {len(universe)} stocks")
+                else:
+                    st.write(f"⚡ Cached F&O universe loaded instantly: {len(universe)} stocks")
+
+                candles_cache = store.load_candles_cache()
+                st.write(f"📦 Purane candles cache mein mile: {len(candles_cache)} stocks")
 
             if universe.empty:
-                st.error("F&O universe खाली मिला। API instrument columns जाँचें।")
+                st.error("F&O universe khali mila.")
                 st.stop()
 
-            with st.status(f"{len(universe)} stocks scan हो रहे हैं...", expanded=True):
-                setups, errors = scan_stocks(api, universe, max_workers=max_workers)
-                st.write(f"Technical setups found: {len(setups)}")
-                st.write(f"Data errors/skips: {len(errors)}")
+            with st.status(f"2/3 Sirf aaj ke / naye candles download & scan ({len(universe)} stocks)...", expanded=True):
+                setups, errors, updated_cache, stats = scan_stocks(
+                    api,
+                    universe,
+                    candles_cache=candles_cache,
+                    learning_model=learning_model,
+                    max_workers=max_workers,
+                )
+                st.session_state.scan_stats = stats
+                st.write(
+                    f"⚡ Cache hits (0 API call): {stats['cache_hits']} | "
+                    f"Incremental updates: {stats['api_calls']} | "
+                    f"Strong setups: {len(setups)}"
+                )
+
+                # Save merged candle cache so next scan is even faster
+                store.save_candles_cache(updated_cache)
 
             if setups.empty:
-                st.warning("आज valid setup नहीं मिला। Forced trade न लें।")
-                st.session_state.last_recommendations = []
+                st.warning("Abhi koi high-accuracy setup nahi mila. Forced trade na lein.")
             else:
                 recommendations = []
-                with st.status("Option chain और strike selection हो रही है..."):
-                    for _, setup in setups.head(30).iterrows():
+                with st.status("3/3 Option chain (Delta >= 0.30 & liquidity filter) check ho rahi hai..."):
+                    for _, setup in setups.head(25).iterrows():
                         option = choose_option(api, setup.to_dict())
                         if not option:
                             continue
@@ -270,37 +300,35 @@ with tab_scan:
                         if len(recommendations) >= top_n:
                             break
 
-                st.session_state.last_recommendations = recommendations
-
                 if not recommendations:
-                    st.warning("Technical setups मिले, लेकिन option liquidity/risk filter पास नहीं हुआ।")
+                    st.warning("Technical setups mile, par Delta/Spread filter pass nahi hua.")
                 else:
-                    # Auto-save EVERY generated signal (Entry, SL, TP1, TP2) to GitHub CSV
+                    st.session_state.last_recommendations = recommendations
                     saved_ok, save_msg = store.save_signals_batch(recommendations)
-                    st.success(f"Top {len(recommendations)} valid paper setups तैयार हैं।")
+                    store.save_last_scan(recommendations)
+                    cached_initial_load.clear()
+
+                    st.success(f"Top {len(recommendations)} high-accuracy setups taiyar hain!")
                     if saved_ok:
-                        st.info(f"✅ Sabhi {len(recommendations)} signals CSV mein store ho gaye: {save_msg}")
+                        st.info(f"✅ Signals + Cache GitHub par sync ho gaye ({save_msg})")
                     else:
                         st.warning(save_msg)
 
         except Exception as exc:
             st.error(f"Scan failed: {exc}")
-            st.info(
-                "Token expiry, API rate limit, market closed या instrument format "
-                "की वजह हो सकती है।"
-            )
+
+    if st.session_state.last_scanned_at:
+        st.caption(f"Last saved scan: {st.session_state.last_scanned_at} (Turant load hua cache se)")
 
     if st.session_state.last_recommendations:
         for i, trade in enumerate(st.session_state.last_recommendations, start=1):
             show_trade(trade, i)
     elif not scan_button:
-        st.info("Sidebar se '🔍 Scan 200+ F&O Stocks' click karein. Har signal automatically CSV mein save hoga.")
+        st.info("Sidebar se '⚡ Fast Incremental Scan' click karein.")
 
 
 with tab_signals:
     st.subheader("📈 Live Signals Log (Entry, SL, TP) & P&L Analysis")
-
-    signals_df, sig_status = store.load_signals()
     st.caption(f"Storage status: {sig_status}")
 
     summary = calculate_pnl_summary(signals_df)
@@ -314,16 +342,19 @@ with tab_signals:
 
     col_btn1, col_btn2 = st.columns([1, 1])
     with col_btn1:
-        if st.button("🔄 Update Live LTP & P&L (Signals)", use_container_width=True):
+        if st.button("🔄 Update Live LTP & Retrain AI", use_container_width=True):
             try:
                 api = INDStocksAPI(st.session_state.ind_token)
                 updated_df, count = refresh_live_pnl(api, signals_df)
                 if count > 0:
-                    ok, msg = store.save_signals_df(updated_df, "Refresh live LTP & P&L for signals")
-                    st.success(f"{count} open signals update ho gaye. ({msg})")
+                    ok, msg = store.save_signals_df(updated_df, "Refresh live LTP & P&L")
+                    new_model = train_from_signals(updated_df)
+                    store.save_learning_model(new_model)
+                    cached_initial_load.clear()
+                    st.success(f"{count} signals update + AI model retrain ho gaya! ({msg})")
                     st.rerun()
                 else:
-                    st.info("Koi open signal update nahi hua (market closed ya open signal nahi hai).")
+                    st.info("Koi open signal update nahi hua.")
             except Exception as exc:
                 st.error(f"Live LTP refresh failed: {exc}")
 
@@ -338,13 +369,13 @@ with tab_signals:
             )
 
     if signals_df.empty:
-        st.info("Abhi koi signal CSV mein save nahi hai. Scan chalayein, signals automatically store ho jayenge.")
+        st.info("Abhi koi signal CSV mein save nahi hai.")
     else:
         st.dataframe(signals_df, hide_index=True, use_container_width=True)
 
         open_signals = signals_df[signals_df["status"].astype(str).str.upper() == "OPEN"]
         if not open_signals.empty:
-            with st.expander("✏️ Manual Close Signal (Exit Price set karke P&L lock karein)"):
+            with st.expander("✏️ Manual Close Signal (Exit Price set karke P&L & AI update karein)"):
                 selected_sig = st.selectbox(
                     "Signal select karein",
                     options=open_signals["signal_id"].tolist(),
@@ -367,20 +398,21 @@ with tab_signals:
                     ["TP1_HIT", "TP2_HIT", "SL_HIT", "MANUAL_EXIT"],
                     key="sig_exit_rsn",
                 )
-                if st.button("Save Signal Exit & Update CSV", type="primary"):
+                if st.button("Save Signal Exit & Retrain AI", type="primary"):
                     updated_df, changed = close_record_manually(
                         signals_df, "signal_id", selected_sig, exit_px, exit_rsn
                     )
                     if changed:
                         ok, msg = store.save_signals_df(updated_df, f"Close signal {selected_sig} ({exit_rsn})")
-                        st.success(f"Signal closed! ({msg})")
+                        new_model = train_from_signals(updated_df)
+                        store.save_learning_model(new_model)
+                        cached_initial_load.clear()
+                        st.success(f"Signal closed & AI updated! ({msg})")
                         st.rerun()
 
 
 with tab_journal:
     st.subheader("📒 Paper Trade Journal (GitHub CSV)")
-
-    trades_df, trd_status = store.load_trades()
     st.caption(f"Storage status: {trd_status}")
 
     t_summary = calculate_pnl_summary(trades_df)
@@ -398,6 +430,7 @@ with tab_journal:
                 updated_df, count = refresh_live_pnl(api, trades_df)
                 if count > 0:
                     ok, msg = store.save_trades_df(updated_df, "Refresh live LTP & P&L for paper trades")
+                    cached_initial_load.clear()
                     st.success(f"{count} open trades update ho gaye. ({msg})")
                     st.rerun()
                 else:
@@ -416,7 +449,7 @@ with tab_journal:
             )
 
     if trades_df.empty:
-        st.info("अभी कोई paper trade save नहीं किया गया है।")
+        st.info("Abhi koi paper trade save nahi kiya gaya hai.")
     else:
         st.dataframe(trades_df, hide_index=True, use_container_width=True)
 
@@ -451,5 +484,46 @@ with tab_journal:
                     )
                     if changed:
                         ok, msg = store.save_trades_df(updated_df, f"Close trade {selected_trd} ({t_exit_rsn})")
+                        cached_initial_load.clear()
                         st.success(f"Trade closed! ({msg})")
                         st.rerun()
+
+
+with tab_ai:
+    st.subheader("🧠 Background Auto-Learning & Accuracy Engine")
+
+    bg_stat = bg_worker.get_status()
+    a1, a2, a3, a4 = st.columns(4)
+    a1.metric("Learned Closed Signals", learning_model.get("samples_learned", 0))
+    a2.metric("Historical Win Rate", f"{learning_model.get('overall_win_rate', 50.0)}%")
+    a3.metric("BG Sync Cycles", bg_stat["cycles"])
+    a4.metric("Last BG Sync", bg_stat["last_run"])
+
+    st.caption(f"Background status: {bg_stat['last_message']}")
+
+    if st.button("🧠 Run Learning Cycle Now", type="primary"):
+        with st.spinner("Signals se learning aur weights update ho rahe hain..."):
+            bg_worker.run_once_now()
+            cached_initial_load.clear()
+        st.success("AI Learning cycle complete!")
+        st.rerun()
+
+    f_stats = learning_model.get("factor_stats", {})
+    if f_stats:
+        st.write("**Adaptive Indicator Weights (Auto-Adjusted from Win/Loss History):**")
+        st.dataframe(
+            pd.DataFrame.from_dict(f_stats, orient="index").reset_index().rename(columns={"index": "Factor"}),
+            hide_index=True,
+            use_container_width=True,
+        )
+    else:
+        st.info("Jaise hi signals TP ya SL hit karenge, ye engine automatically indicator weights aur stock accuracy improve karta jayega.")
+
+    s_stats = learning_model.get("symbol_stats", {})
+    if s_stats:
+        st.write("**Stock-wise Learned Accuracy:**")
+        st.dataframe(
+            pd.DataFrame.from_dict(s_stats, orient="index").reset_index().rename(columns={"index": "Symbol"}),
+            hide_index=True,
+            use_container_width=True,
+        )

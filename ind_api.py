@@ -1,9 +1,10 @@
 import io
 import time
-import requests
-import pandas as pd
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+
+import pandas as pd
+import requests
 
 BASE_URL = "https://api.indstocks.com"
 IST = ZoneInfo("Asia/Kolkata")
@@ -17,7 +18,7 @@ class INDStocksAPI:
         self.session.headers.update({
             "Authorization": self.token,
             "Accept": "application/json",
-            "User-Agent": "fno-paper-scanner/2.0",
+            "User-Agent": "fno-paper-scanner/3.0",
         })
 
     def _get(self, path, params=None, timeout=None):
@@ -32,7 +33,7 @@ class INDStocksAPI:
             )
 
             if response.status_code == 429:
-                time.sleep(2 + attempt * 2)
+                time.sleep(1.5 + attempt * 2)
                 continue
 
             if not response.ok:
@@ -45,7 +46,6 @@ class INDStocksAPI:
         raise RuntimeError("API rate limit exceeded after retries.")
 
     def verify_token(self):
-        """Lightweight check to validate INDmoney/INDstocks access token."""
         try:
             response = self.session.get(
                 BASE_URL + "/market/instruments/expiries",
@@ -72,7 +72,6 @@ class INDStocksAPI:
             return {}
 
         result = {}
-
         for i in range(0, len(scrip_codes), 500):
             batch = scrip_codes[i:i + 500]
             response = self._get(
@@ -88,10 +87,19 @@ class INDStocksAPI:
         self,
         scrip_code: str,
         interval: str = "5minute",
-        lookback_minutes: int = 900,
+        lookback_minutes: int = 1200,
+        start_dt: datetime = None,
     ) -> pd.DataFrame:
         now = datetime.now(IST)
-        start = now - timedelta(minutes=lookback_minutes)
+        if start_dt is not None:
+            if start_dt.tzinfo is None:
+                start = start_dt.replace(tzinfo=IST)
+            else:
+                start = start_dt.astimezone(IST)
+            if start >= now:
+                return pd.DataFrame()
+        else:
+            start = now - timedelta(minutes=lookback_minutes)
 
         params = {
             "scrip-codes": scrip_code,
@@ -112,8 +120,11 @@ class INDStocksAPI:
 
         rows = []
         for c in candles:
+            ts_val = c.get("ts")
+            if ts_val is None:
+                continue
             rows.append({
-                "timestamp": pd.to_datetime(c["ts"], unit="s"),
+                "ts": int(ts_val),
                 "open": float(c.get("o", 0)),
                 "high": float(c.get("h", 0)),
                 "low": float(c.get("l", 0)),
@@ -121,8 +132,21 @@ class INDStocksAPI:
                 "volume": float(c.get("v", 0)),
             })
 
+        if not rows:
+            return pd.DataFrame()
+
         df = pd.DataFrame(rows)
-        return df.sort_values("timestamp").reset_index(drop=True)
+        df["timestamp"] = (
+            pd.to_datetime(df["ts"], unit="s", utc=True)
+            .dt.tz_convert(IST)
+            .dt.tz_localize(None)
+        )
+        df = df.drop(columns=["ts"])
+        return (
+            df.drop_duplicates(subset=["timestamp"])
+            .sort_values("timestamp")
+            .reset_index(drop=True)
+        )
 
     def expiries(self, underlying: str):
         payload = self._get(

@@ -1,9 +1,15 @@
 import math
 import re
-import pandas as pd
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import pandas as pd
 
 from indicators import add_indicators, score_setup
+from learning import apply_learning_to_setup
+
+IST = ZoneInfo("Asia/Kolkata")
 
 EXCLUDE_INDICES = {
     "NIFTY",
@@ -139,9 +145,7 @@ def get_stock_universe(fno_df, equity_df):
     ]
 
     if not id_col or not eq_sym_cols:
-        raise RuntimeError(
-            f"Equity CSV columns mismatch. Found columns: {list(equity.columns)}"
-        )
+        raise RuntimeError(f"Equity CSV columns mismatch: {list(equity.columns)}")
 
     eq_map = {}
     for col in eq_sym_cols:
@@ -178,9 +182,7 @@ def get_stock_universe(fno_df, equity_df):
     ]
 
     if not fno_sym_cols:
-        raise RuntimeError(
-            f"F&O CSV columns mismatch. Found columns: {list(fno.columns)}"
-        )
+        raise RuntimeError(f"F&O CSV columns mismatch: {list(fno.columns)}")
 
     matched_names = set()
     for col in fno_sym_cols:
@@ -193,13 +195,7 @@ def get_stock_universe(fno_df, equity_df):
             break
 
     if not matched_names:
-        fno_sample = fno[fno_sym_cols[0]].dropna().astype(str).head(3).tolist()
-        eq_sample = equity[eq_sym_cols[0]].dropna().astype(str).head(3).tolist()
-        raise RuntimeError(
-            f"0 F&O stocks matched. "
-            f"F&O cols={list(fno.columns)[:8]} sample({fno_sym_cols[0]})={fno_sample} | "
-            f"Equity cols={list(equity.columns)[:8]} sample({eq_sym_cols[0]})={eq_sample}"
-        )
+        raise RuntimeError("0 F&O stocks matched from instrument master.")
 
     result = [
         {
@@ -213,65 +209,139 @@ def get_stock_universe(fno_df, equity_df):
     return pd.DataFrame(result)
 
 
-def scan_one(api, stock):
-    try:
-        candles = api.historical(
-            stock["scrip_code"],
-            interval="5minute",
-            lookback_minutes=900,
-        )
+def _is_cache_fresh(cached_df: pd.DataFrame) -> bool:
+    """Skips API call if latest candle is already fresh (within 4 mins or after today's 15:25 close)."""
+    if cached_df is None or cached_df.empty or len(cached_df) < 40:
+        return False
+    now_naive = datetime.now(IST).replace(tzinfo=None)
+    last_ts = pd.to_datetime(cached_df["timestamp"].max()).to_pydatetime()
 
-        candles = add_indicators(candles)
-        setup = score_setup(candles)
+    # If last candle is within 4 minutes of now, no new 5m bar yet
+    if (now_naive - last_ts) < timedelta(minutes=4):
+        return True
+
+    # If today is same day and market closed (>= 15:30) and we already have >= 15:20 candle
+    if last_ts.date() == now_naive.date() and now_naive.hour >= 15 and now_naive.minute >= 30:
+        if last_ts.hour == 15 and last_ts.minute >= 20:
+            return True
+
+    return False
+
+
+def scan_one_incremental(api, stock, cached_df=None, learning_model=None):
+    """
+    Uses previous cached candles and downloads ONLY today's / newly arrived candles.
+    Returns (setup_or_none, updated_candles_df, api_called_bool, error_or_none).
+    """
+    sym = stock["symbol"]
+    weights = (learning_model or {}).get("factor_weights")
+    try:
+        api_called = False
+        candles = cached_df.copy() if (cached_df is not None and not cached_df.empty) else pd.DataFrame()
+
+        if _is_cache_fresh(candles):
+            merged = candles
+        else:
+            api_called = True
+            if not candles.empty and len(candles) >= 35:
+                last_ts = pd.to_datetime(candles["timestamp"].max()).to_pydatetime()
+                # Fetch only incremental delta from last cached candle
+                new_df = api.historical(
+                    stock["scrip_code"],
+                    interval="5minute",
+                    start_dt=last_ts - timedelta(minutes=5),
+                )
+                if not new_df.empty:
+                    merged = (
+                        pd.concat([candles, new_df], ignore_index=True)
+                        .drop_duplicates(subset=["timestamp"])
+                        .sort_values("timestamp")
+                        .tail(150)
+                        .reset_index(drop=True)
+                    )
+                else:
+                    merged = candles
+            else:
+                merged = api.historical(
+                    stock["scrip_code"],
+                    interval="5minute",
+                    lookback_minutes=1440,
+                )
+
+        if merged is None or merged.empty:
+            return None, candles, api_called, None
+
+        ind_df = add_indicators(merged)
+        setup = score_setup(ind_df, learned_weights=weights)
 
         if not setup:
-            return None
+            return None, merged, api_called, None
 
         result = dict(stock)
         result.update(setup)
-        return result
+        result = apply_learning_to_setup(result, learning_model)
+        return result, merged, api_called, None
 
     except Exception as exc:
-        return {
-            "symbol": stock["symbol"],
-            "error": str(exc),
-        }
+        return None, cached_df, True, {"symbol": sym, "error": str(exc)}
 
 
-def scan_stocks(api, universe, max_workers=5):
+def scan_stocks(api, universe, candles_cache=None, learning_model=None, max_workers=8):
     results = []
     errors = []
+    updated_cache = dict(candles_cache or {})
+    api_calls = 0
+    cache_hits = 0
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        futures = [
-            executor.submit(scan_one, api, row)
+        futures = {
+            executor.submit(
+                scan_one_incremental,
+                api,
+                row.to_dict(),
+                updated_cache.get(row["symbol"]),
+                learning_model,
+            ): row["symbol"]
             for _, row in universe.iterrows()
-        ]
+        }
 
         for future in as_completed(futures):
-            item = future.result()
+            sym = futures[future]
+            setup, merged_df, api_called, err = future.result()
 
-            if item and "error" in item:
-                errors.append(item)
-            elif item:
-                results.append(item)
+            if merged_df is not None and not merged_df.empty:
+                updated_cache[sym] = merged_df
+
+            if api_called:
+                api_calls += 1
+            else:
+                cache_hits += 1
+
+            if err:
+                errors.append(err)
+            elif setup:
+                results.append(setup)
+
+    stats = {
+        "api_calls": api_calls,
+        "cache_hits": cache_hits,
+        "total_scanned": len(universe),
+    }
 
     if not results:
-        return pd.DataFrame(), errors
+        return pd.DataFrame(), errors, updated_cache, stats
 
-    df = pd.DataFrame(results)
-    df = df.sort_values(
-        ["score", "symbol"],
-        ascending=[False, True],
+    df = pd.DataFrame(results).sort_values(
+        ["score", "est_accuracy", "symbol"],
+        ascending=[False, False, True],
     )
 
-    return df.reset_index(drop=True), errors
+    return df.reset_index(drop=True), errors, updated_cache, stats
 
 
 def choose_option(api, setup):
     try:
         expiries = api.expiries(setup["symbol"])
-
         if not expiries:
             return None
 
@@ -282,10 +352,7 @@ def choose_option(api, setup):
             strike_count=8,
         )
 
-        underlying_ltp = float(
-            chain.get("underlying_ltp") or setup["spot"]
-        )
-
+        underlying_ltp = float(chain.get("underlying_ltp") or setup["spot"])
         strikes = chain.get("strikes", {})
         candidates = []
 
@@ -303,31 +370,34 @@ def choose_option(api, setup):
             ask = float(leg.get("top_ask_price") or 0)
             volume = float(leg.get("volume") or 0)
             oi = float(leg.get("oi") or 0)
-            delta = float(
-                (leg.get("greeks") or {}).get("delta") or 0
-            )
+            delta = float((leg.get("greeks") or {}).get("delta") or 0)
 
-            if price <= 0:
+            # Avoid dead/illiquid penny options that hurt real accuracy
+            if price < 2.0:
+                continue
+
+            # Prefer options with Delta >= 0.30 (if API returns delta)
+            if delta != 0 and abs(delta) < 0.30:
                 continue
 
             spread = max(ask - bid, 0)
             spread_pct = spread / price if price else 999
-
-            distance = abs(strike - underlying_ltp) / underlying_ltp
-            delta_quality = abs(abs(delta) - 0.50)
-
-            if spread_pct > 0.12:
+            if spread_pct > 0.10:
                 continue
 
-            score = (
+            distance = abs(strike - underlying_ltp) / underlying_ltp
+            delta_quality = abs(abs(delta) - 0.50) if delta != 0 else distance * 2
+
+            option_rank_score = (
                 distance * 100
-                + delta_quality * 20
+                + delta_quality * 25
+                + spread_pct * 40
                 - min(volume / 100000, 10)
                 - min(oi / 1000000, 10)
             )
 
             candidates.append({
-                "option_score": score,
+                "option_score": round(option_rank_score, 3),
                 "strike": strike,
                 "expiry": expiry,
                 "option_type": "CE" if leg_key == "ce" else "PE",
@@ -338,7 +408,7 @@ def choose_option(api, setup):
                 "ask": ask,
                 "volume": volume,
                 "oi": oi,
-                "delta": delta,
+                "delta": round(delta, 3),
                 "iv": leg.get("iv"),
             })
 
@@ -356,18 +426,17 @@ def build_trade(setup, option, capital=10000, risk_per_trade=150):
         return None
 
     entry = float(option["option_entry"])
-
     stop = entry * 0.78
     target1 = entry * 1.35
     target2 = entry * 1.65
 
     risk_per_unit = entry - stop
-
     if risk_per_unit <= 0:
         return None
 
     qty_by_risk = math.floor(risk_per_trade / risk_per_unit)
-    quantity = max(qty_by_risk, 0)
+    qty_by_capital = math.floor(capital / entry) if entry > 0 else 0
+    quantity = max(min(qty_by_risk, qty_by_capital), 0)
 
     if quantity <= 0:
         return None

@@ -1,6 +1,9 @@
 import base64
+import gzip
 import io
+import json
 import os
+import threading
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -13,12 +16,16 @@ import requests
 IST = ZoneInfo("Asia/Kolkata")
 GITHUB_API = "https://api.github.com"
 
+_SYNC_LOCK = threading.Lock()
+
 SIGNAL_COLUMNS = [
     "signal_id",
     "created_at",
     "symbol",
     "direction",
     "score",
+    "est_accuracy",
+    "learned_adj",
     "spot",
     "option_symbol",
     "option_type",
@@ -35,6 +42,7 @@ SIGNAL_COLUMNS = [
     "risk_reward",
     "delta",
     "iv",
+    "factors",
     "reasons",
     "status",
     "live_ltp",
@@ -73,6 +81,8 @@ TRADE_COLUMNS = [
 
 NUMERIC_COLUMNS = {
     "score",
+    "est_accuracy",
+    "learned_adj",
     "spot",
     "strike",
     "entry",
@@ -101,6 +111,7 @@ TEXT_COLUMNS = {
     "option_type",
     "expiry",
     "security_id",
+    "factors",
     "reasons",
     "status",
     "exit_reason",
@@ -110,6 +121,10 @@ TEXT_COLUMNS = {
 
 def _now_ist() -> str:
     return datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _today_ist() -> str:
+    return datetime.now(IST).strftime("%Y-%m-%d")
 
 
 def _safe_float(val, default=0.0) -> float:
@@ -145,6 +160,8 @@ def _normalize_df(df: pd.DataFrame, columns) -> pd.DataFrame:
 
 
 class GitHubCSVStore:
+    """Persistent GitHub + local storage for CSV logs, incremental caches, and learning model."""
+
     def __init__(
         self,
         github_token: str = "",
@@ -152,13 +169,21 @@ class GitHubCSVStore:
         branch: str = "main",
         signals_path: str = "data/signals_log.csv",
         trades_path: str = "data/paper_trades.csv",
-        timeout: int = 20,
+        universe_path: str = "data/universe_cache.csv",
+        candles_path: str = "data/candles_cache.csv.gz",
+        last_scan_path: str = "data/last_scan.json",
+        model_path: str = "data/learning_model.json",
+        timeout: int = 25,
     ):
         self.github_token = (github_token or os.getenv("GITHUB_TOKEN", "")).strip()
         self.github_repo = (github_repo or os.getenv("GITHUB_REPO", "")).strip()
         self.branch = (branch or os.getenv("GITHUB_BRANCH", "main")).strip() or "main"
-        self.signals_path = (signals_path or os.getenv("SIGNALS_CSV_PATH", "data/signals_log.csv")).strip()
-        self.trades_path = (trades_path or os.getenv("TRADES_CSV_PATH", "data/paper_trades.csv")).strip()
+        self.signals_path = signals_path
+        self.trades_path = trades_path
+        self.universe_path = universe_path
+        self.candles_path = candles_path
+        self.last_scan_path = last_scan_path
+        self.model_path = model_path
         self.timeout = timeout
 
     @property
@@ -173,24 +198,9 @@ class GitHubCSVStore:
         }
 
     def _contents_url(self, file_path: str) -> str:
-        clean_path = file_path.lstrip("/")
-        return f"{GITHUB_API}/repos/{self.github_repo}/contents/{clean_path}"
+        return f"{GITHUB_API}/repos/{self.github_repo}/contents/{file_path.lstrip('/')}"
 
-    def _read_local_csv(self, file_path: str, columns) -> pd.DataFrame:
-        p = Path(file_path)
-        if not p.exists():
-            return _empty_df(columns)
-        try:
-            return _normalize_df(pd.read_csv(p), columns)
-        except Exception:
-            return _empty_df(columns)
-
-    def _write_local_csv(self, file_path: str, df: pd.DataFrame):
-        p = Path(file_path)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        df.to_csv(p, index=False)
-
-    def _get_github_file(self, file_path: str):
+    def _get_github_raw(self, file_path: str):
         if not self.github_enabled:
             return None, None, None
         try:
@@ -203,61 +213,262 @@ class GitHubCSVStore:
             if resp.status_code == 404:
                 return None, None, None
             if not resp.ok:
-                return None, None, f"GitHub read error {resp.status_code}: {resp.text[:200]}"
+                return None, None, f"GitHub read error {resp.status_code}"
             payload = resp.json()
-            encoded = payload.get("content", "")
             sha = payload.get("sha")
-            csv_text = base64.b64decode(encoded).decode("utf-8") if encoded else ""
-            return csv_text, sha, None
+            encoded = payload.get("content", "")
+            if encoded:
+                raw_bytes = base64.b64decode(encoded)
+            elif payload.get("download_url"):
+                dl = requests.get(
+                    payload["download_url"],
+                    headers=self._headers(),
+                    timeout=self.timeout,
+                )
+                raw_bytes = dl.content if dl.ok else b""
+            else:
+                raw_bytes = b""
+            return raw_bytes, sha, None
         except Exception as exc:
             return None, None, f"GitHub read failed: {exc}"
 
+    def _put_github_raw(self, file_path: str, raw_bytes: bytes, commit_message: str):
+        if not self.github_enabled:
+            return True, "Local mode"
+
+        with _SYNC_LOCK:
+            _, sha, err = self._get_github_raw(file_path)
+            if err:
+                return False, err
+
+            payload = {
+                "message": commit_message,
+                "content": base64.b64encode(raw_bytes).decode("ascii"),
+                "branch": self.branch,
+            }
+            if sha:
+                payload["sha"] = sha
+
+            try:
+                resp = requests.put(
+                    self._contents_url(file_path),
+                    headers=self._headers(),
+                    json=payload,
+                    timeout=self.timeout,
+                )
+                if resp.ok:
+                    return True, f"GitHub synced ({file_path})"
+                return False, f"GitHub push error {resp.status_code}: {resp.text[:160]}"
+            except Exception as exc:
+                return False, f"GitHub push failed: {exc}"
+
+    def _read_local_bytes(self, file_path: str):
+        p = Path(file_path)
+        if not p.exists():
+            return None
+        try:
+            return p.read_bytes()
+        except Exception:
+            return None
+
+    def _write_local_bytes(self, file_path: str, raw_bytes: bytes):
+        p = Path(file_path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(raw_bytes)
+
+    # ---- CSV Helpers ----
     def read_csv(self, file_path: str, columns):
         if self.github_enabled:
-            csv_text, _, err = self._get_github_file(file_path)
-            if err is None:
-                if csv_text and csv_text.strip():
-                    df = _normalize_df(pd.read_csv(io.StringIO(csv_text)), columns)
-                    self._write_local_csv(file_path, df)
-                    return df, "GitHub CSV loaded"
-                return self._read_local_csv(file_path, columns), "GitHub CSV abhi empty hai"
-            return self._read_local_csv(file_path, columns), err
+            raw, _, err = self._get_github_raw(file_path)
+            if err is None and raw:
+                try:
+                    df = _normalize_df(pd.read_csv(io.BytesIO(raw)), columns)
+                    self._write_local_bytes(file_path, raw)
+                    return df, "GitHub CSV synced"
+                except Exception:
+                    pass
+            elif err:
+                local_raw = self._read_local_bytes(file_path)
+                if local_raw:
+                    return _normalize_df(pd.read_csv(io.BytesIO(local_raw)), columns), err
+                return _empty_df(columns), err
 
-        return self._read_local_csv(file_path, columns), "Local CSV mode"
+        local_raw = self._read_local_bytes(file_path)
+        if local_raw:
+            try:
+                return _normalize_df(pd.read_csv(io.BytesIO(local_raw)), columns), "Local cache loaded"
+            except Exception:
+                pass
+        return _empty_df(columns), "Ready"
 
     def write_csv(self, file_path: str, df: pd.DataFrame, columns, commit_message: str):
         df = _normalize_df(df, columns)
-        self._write_local_csv(file_path, df)
-
-        if not self.github_enabled:
-            return True, f"Local CSV saved ({file_path}). GitHub token/repo set karein sync ke liye."
-
-        _, sha, err = self._get_github_file(file_path)
-        if err:
-            return False, f"Local saved, par GitHub sync fail hua: {err}"
-
         csv_bytes = df.to_csv(index=False).encode("utf-8")
-        payload = {
-            "message": commit_message,
-            "content": base64.b64encode(csv_bytes).decode("ascii"),
-            "branch": self.branch,
-        }
-        if sha:
-            payload["sha"] = sha
+        self._write_local_bytes(file_path, csv_bytes)
+        if not self.github_enabled:
+            return True, f"Local saved ({file_path})"
+        return self._put_github_raw(file_path, csv_bytes, commit_message)
+
+    # ---- JSON Helpers (Learning Model & Last Scan) ----
+    def load_json(self, file_path: str, default_value):
+        if self.github_enabled:
+            raw, _, err = self._get_github_raw(file_path)
+            if err is None and raw:
+                try:
+                    data = json.loads(raw.decode("utf-8"))
+                    self._write_local_bytes(file_path, raw)
+                    return data
+                except Exception:
+                    pass
+        local_raw = self._read_local_bytes(file_path)
+        if local_raw:
+            try:
+                return json.loads(local_raw.decode("utf-8"))
+            except Exception:
+                pass
+        return default_value
+
+    def save_json(self, file_path: str, data, commit_message: str):
+        raw = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+        self._write_local_bytes(file_path, raw)
+        if not self.github_enabled:
+            return True, "Local saved"
+        return self._put_github_raw(file_path, raw, commit_message)
+
+    # ---- Universe Daily Cache ----
+    def load_universe_cache(self):
+        """Returns cached F&O universe if it was saved today (IST), else empty DataFrame."""
+        cols = ["symbol", "equity_security_id", "scrip_code", "cached_date"]
+        local_raw = self._read_local_bytes(self.universe_path)
+        if local_raw:
+            try:
+                df = pd.read_csv(io.BytesIO(local_raw))
+                if not df.empty and "cached_date" in df.columns and str(df["cached_date"].iloc[0]) == _today_ist():
+                    return df[["symbol", "equity_security_id", "scrip_code"]].astype(str)
+            except Exception:
+                pass
+
+        if self.github_enabled:
+            raw, _, err = self._get_github_raw(self.universe_path)
+            if err is None and raw:
+                try:
+                    df = pd.read_csv(io.BytesIO(raw))
+                    self._write_local_bytes(self.universe_path, raw)
+                    if not df.empty and "cached_date" in df.columns and str(df["cached_date"].iloc[0]) == _today_ist():
+                        return df[["symbol", "equity_security_id", "scrip_code"]].astype(str)
+                except Exception:
+                    pass
+        return pd.DataFrame()
+
+    def save_universe_cache(self, universe_df: pd.DataFrame):
+        if universe_df is None or universe_df.empty:
+            return True, "Empty"
+        df = universe_df[["symbol", "equity_security_id", "scrip_code"]].copy()
+        df["cached_date"] = _today_ist()
+        raw = df.to_csv(index=False).encode("utf-8")
+        self._write_local_bytes(self.universe_path, raw)
+        if not self.github_enabled:
+            return True, "Local universe cached"
+        return self._put_github_raw(self.universe_path, raw, f"Cache F&O universe ({_today_ist()})")
+
+    # ---- Incremental Candle Cache (Gzipped CSV) ----
+    def load_candles_cache(self) -> dict:
+        """Loads cached historical candles as {symbol: DataFrame}."""
+        raw = self._read_local_bytes(self.candles_path)
+        if raw is None and self.github_enabled:
+            gh_raw, _, err = self._get_github_raw(self.candles_path)
+            if err is None and gh_raw:
+                raw = gh_raw
+                self._write_local_bytes(self.candles_path, raw)
+
+        if not raw:
+            return {}
 
         try:
-            resp = requests.put(
-                self._contents_url(file_path),
-                headers=self._headers(),
-                json=payload,
-                timeout=self.timeout,
-            )
-            if resp.ok:
-                return True, f"GitHub CSV synced ({self.github_repo}:{file_path})"
-            return False, f"Local saved, par GitHub push error {resp.status_code}: {resp.text[:200]}"
-        except Exception as exc:
-            return False, f"Local saved, par GitHub push fail hua: {exc}"
+            with gzip.GzipFile(fileobj=io.BytesIO(raw), mode="rb") as gz:
+                df = pd.read_csv(gz)
+            if df.empty or "symbol" not in df.columns:
+                return {}
+            df["timestamp"] = pd.to_datetime(df["timestamp"])
+            cache = {}
+            for sym, grp in df.groupby("symbol", sort=False):
+                cache[str(sym)] = (
+                    grp[["timestamp", "open", "high", "low", "close", "volume"]]
+                    .sort_values("timestamp")
+                    .reset_index(drop=True)
+                )
+            return cache
+        except Exception:
+            return {}
 
+    def save_candles_cache(self, candles_map: dict, max_bars_per_stock: int = 120):
+        """Compresses and persists recent candles per stock so next scan fetches only new bars."""
+        if not candles_map:
+            return True, "No candles"
+
+        frames = []
+        for sym, df in candles_map.items():
+            if df is None or df.empty:
+                continue
+            sub = (
+                df[["timestamp", "open", "high", "low", "close", "volume"]]
+                .drop_duplicates(subset=["timestamp"])
+                .sort_values("timestamp")
+                .tail(max_bars_per_stock)
+                .copy()
+            )
+            sub["symbol"] = str(sym)
+            for col in ("open", "high", "low", "close"):
+                sub[col] = pd.to_numeric(sub[col], errors="coerce").round(2)
+            sub["volume"] = pd.to_numeric(sub["volume"], errors="coerce").fillna(0).astype("int64")
+            frames.append(sub[["symbol", "timestamp", "open", "high", "low", "close", "volume"]])
+
+        if not frames:
+            return True, "Empty"
+
+        combined = pd.concat(frames, ignore_index=True)
+        buf = io.BytesIO()
+        with gzip.GzipFile(fileobj=buf, mode="wb", compresslevel=6) as gz:
+            gz.write(combined.to_csv(index=False).encode("utf-8"))
+        gz_bytes = buf.getvalue()
+
+        self._write_local_bytes(self.candles_path, gz_bytes)
+        if not self.github_enabled:
+            return True, "Local candles cached"
+        return self._put_github_raw(
+            self.candles_path,
+            gz_bytes,
+            f"Update incremental candle cache ({_now_ist()})",
+        )
+
+    # ---- Last Scan Persistence ----
+    def load_last_scan(self):
+        return self.load_json(self.last_scan_path, {"scanned_at": "", "recommendations": []})
+
+    def save_last_scan(self, recommendations: list):
+        payload = {
+            "scanned_at": _now_ist(),
+            "recommendations": recommendations,
+        }
+        return self.save_json(
+            self.last_scan_path,
+            payload,
+            f"Save latest scan snapshot ({payload['scanned_at']})",
+        )
+
+    # ---- Learning Model Persistence ----
+    def load_learning_model(self):
+        from learning import default_model
+        return self.load_json(self.model_path, default_model())
+
+    def save_learning_model(self, model: dict):
+        return self.save_json(
+            self.model_path,
+            model,
+            f"Auto-learn update ({model.get('samples_learned', 0)} samples, WR {model.get('overall_win_rate', 50)}%)",
+        )
+
+    # ---- Signals & Paper Trades ----
     def load_signals(self):
         return self.read_csv(self.signals_path, SIGNAL_COLUMNS)
 
@@ -272,6 +483,8 @@ class GitHubCSVStore:
         for s in signals:
             reasons = s.get("reasons", [])
             reasons_text = " | ".join(reasons) if isinstance(reasons, list) else str(reasons)
+            factors = s.get("factors", [])
+            factors_text = " | ".join(factors) if isinstance(factors, list) else str(factors)
             entry = round(_safe_float(s.get("entry"), 0.0), 2)
             new_rows.append({
                 "signal_id": f"SIG-{datetime.now(IST).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:4].upper()}",
@@ -279,6 +492,8 @@ class GitHubCSVStore:
                 "symbol": str(s.get("symbol", "")),
                 "direction": str(s.get("direction", "")),
                 "score": _safe_float(s.get("score"), 0.0),
+                "est_accuracy": _safe_float(s.get("est_accuracy"), 50.0),
+                "learned_adj": _safe_float(s.get("learned_adj"), 0.0),
                 "spot": round(_safe_float(s.get("spot"), 0.0), 2),
                 "option_symbol": str(s.get("trading_symbol", "")),
                 "option_type": str(s.get("option_type", "")),
@@ -295,6 +510,7 @@ class GitHubCSVStore:
                 "risk_reward": round(_safe_float(s.get("risk_reward"), 0.0), 2),
                 "delta": _safe_float(s.get("delta"), np.nan),
                 "iv": _safe_float(s.get("iv"), np.nan),
+                "factors": factors_text,
                 "reasons": reasons_text,
                 "status": "OPEN",
                 "live_ltp": entry,

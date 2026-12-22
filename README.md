@@ -1,48 +1,19 @@
-# F&O Paper Scanner (GitHub CSV + P&L Analytics)
+# F&O Paper Scanner v3 (Fast Cache + Auto-Learning + GitHub CSV)
 
-यह application केवल paper trading और research के लिए है।
-यह कोई guaranteed profit system नहीं है और live order place नहीं करता।
+## Naye Upgrades (v3)
+1. **Clean Login (Sirf INDmoney Token):** UI mein GitHub secret bilkul nahi dikhega. GitHub credentials seedha Streamlit `secrets.toml` se load honge.
+2. **Fast Incremental Loading:**
+   - Purane scan results, signals, paper trades, universe aur pichhle candles GitHub cache (`data/`) se turant load hote hain.
+   - Scan dabane par sirf aaj ke / naye missing candles download hote hain — poora data bar-bar download nahi hota.
+3. **Background Auto-Learning Engine:**
+   - Background worker har kuch minute mein open signals ka live LTP check karta hai, SL/TP hit detect karta hai, P&L update karta hai aur `data/learning_model.json` ko retrain karke GitHub par sync karta hai.
+4. **Improved Accuracy:**
+   - 5m + 15m Multi-Timeframe (MTF) trend confirmation (bina extra API call ke), ADX trend strength, VWAP overextension filter, candle strength, minimum Delta 0.30 & liquidity filter, aur learned score adjustment.
 
-## Features
-
-- **INDmoney / INDstocks Token Login**: पहले token से login, फिर full dashboard.
-- **No SQL / No SQLite**: सभी signals और paper trades सीधे GitHub repository में CSV files (`data/signals_log.csv` और `data/paper_trades.csv`) में save होते हैं (local CSV backup के साथ).
-- **Auto Signal Logging**: हर valid signal का live Entry, SL, TP1, TP2 automatically CSV में store होता है.
-- **P&L Analysis**: Live LTP refresh, automatic SL/TP hit detection, manual close, win rate और total P&L dashboard.
-
-## Installation
-
-Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-streamlit run app.py
+## Streamlit Cloud Secrets Setup
+Manage app -> Settings -> Secrets:
+```toml
+GITHUB_TOKEN = "your_token_with_contents_read_write"
+GITHUB_REPO = "shyammishra001/smart-ai"
+GITHUB_BRANCH = "main"
 ```
-
-Linux/macOS:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-streamlit run app.py
-```
-
-## GitHub CSV Setup
-
-1. GitHub पर एक Personal Access Token (Fine-grained या Classic) बनाएं जिसमें repository का `Contents: Read and Write` permission हो।
-2. `.env` (या Streamlit Cloud Secrets) में ये values डालें:
-   - `GITHUB_TOKEN`
-   - `GITHUB_REPO` (उदाहरण: `yourname/fno-paper-scanner`)
-   - `GITHUB_BRANCH` (default: `main`)
-3. यदि GitHub details खाली छोड़ते हैं, तो app local `data/*.csv` files में save करेगा।
-
-## Important
-
-- अपना INDstocks या GitHub token किसी को न भेजें।
-- `.env` को GitHub पर upload न करें।
-- यह application live order नहीं लगाती।
