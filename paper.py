@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -70,27 +71,80 @@ TRADE_COLUMNS = [
     "updated_at",
 ]
 
+NUMERIC_COLUMNS = {
+    "score",
+    "spot",
+    "strike",
+    "entry",
+    "stoploss",
+    "target1",
+    "target2",
+    "quantity",
+    "max_loss",
+    "target1_profit",
+    "risk_reward",
+    "delta",
+    "iv",
+    "live_ltp",
+    "exit_price",
+    "pnl",
+    "pnl_pct",
+}
+
+TEXT_COLUMNS = {
+    "signal_id",
+    "trade_id",
+    "created_at",
+    "symbol",
+    "direction",
+    "option_symbol",
+    "option_type",
+    "expiry",
+    "security_id",
+    "reasons",
+    "status",
+    "exit_reason",
+    "updated_at",
+}
+
 
 def _now_ist() -> str:
     return datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _safe_float(val, default=0.0) -> float:
+    try:
+        if val is None or pd.isna(val) or str(val).strip() == "":
+            return float(default)
+        return float(val)
+    except Exception:
+        return float(default)
+
+
+def _enforce_dtypes(df: pd.DataFrame, columns) -> pd.DataFrame:
+    df = df.copy()
+    for col in columns:
+        if col not in df.columns:
+            df[col] = np.nan if col in NUMERIC_COLUMNS else ""
+        if col in NUMERIC_COLUMNS:
+            df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
+        elif col in TEXT_COLUMNS:
+            df[col] = df[col].astype("object")
+            df[col] = df[col].where(pd.notna(df[col]), "").astype(str).astype("object")
+    return df[columns]
+
+
 def _empty_df(columns) -> pd.DataFrame:
-    return pd.DataFrame(columns=columns)
+    return _enforce_dtypes(pd.DataFrame(columns=columns), columns)
 
 
 def _normalize_df(df: pd.DataFrame, columns) -> pd.DataFrame:
     if df is None or df.empty:
         return _empty_df(columns)
-    for col in columns:
-        if col not in df.columns:
-            df[col] = ""
-    return df[columns].copy()
+    return _enforce_dtypes(df, columns)
 
 
 class GitHubCSVStore:
-    """Stores CSV files directly in a GitHub repository with local CSV backup."""
-
     def __init__(
         self,
         github_token: str = "",
@@ -127,8 +181,7 @@ class GitHubCSVStore:
         if not p.exists():
             return _empty_df(columns)
         try:
-            df = pd.read_csv(p)
-            return _normalize_df(df, columns)
+            return _normalize_df(pd.read_csv(p), columns)
         except Exception:
             return _empty_df(columns)
 
@@ -138,7 +191,6 @@ class GitHubCSVStore:
         df.to_csv(p, index=False)
 
     def _get_github_file(self, file_path: str):
-        """Returns (csv_text_or_None, sha_or_None, error_or_None)."""
         if not self.github_enabled:
             return None, None, None
         try:
@@ -161,23 +213,19 @@ class GitHubCSVStore:
             return None, None, f"GitHub read failed: {exc}"
 
     def read_csv(self, file_path: str, columns):
-        """Reads CSV from GitHub if configured, else falls back to local CSV."""
         if self.github_enabled:
             csv_text, _, err = self._get_github_file(file_path)
             if err is None:
                 if csv_text and csv_text.strip():
-                    df = pd.read_csv(io.StringIO(csv_text))
-                    df = _normalize_df(df, columns)
+                    df = _normalize_df(pd.read_csv(io.StringIO(csv_text)), columns)
                     self._write_local_csv(file_path, df)
                     return df, "GitHub CSV loaded"
-                local_df = self._read_local_csv(file_path, columns)
-                return local_df, "GitHub CSV abhi empty hai"
+                return self._read_local_csv(file_path, columns), "GitHub CSV abhi empty hai"
             return self._read_local_csv(file_path, columns), err
 
         return self._read_local_csv(file_path, columns), "Local CSV mode"
 
     def write_csv(self, file_path: str, df: pd.DataFrame, columns, commit_message: str):
-        """Writes CSV locally and pushes to GitHub repository if configured."""
         df = _normalize_df(df, columns)
         self._write_local_csv(file_path, df)
 
@@ -214,7 +262,6 @@ class GitHubCSVStore:
         return self.read_csv(self.signals_path, SIGNAL_COLUMNS)
 
     def save_signals_batch(self, signals):
-        """Automatically saves every scanned signal (Entry, SL, TP1, TP2) into CSV."""
         if not signals:
             return True, "No signals to store."
 
@@ -225,40 +272,40 @@ class GitHubCSVStore:
         for s in signals:
             reasons = s.get("reasons", [])
             reasons_text = " | ".join(reasons) if isinstance(reasons, list) else str(reasons)
-            entry = round(float(s.get("entry") or 0), 2)
+            entry = round(_safe_float(s.get("entry"), 0.0), 2)
             new_rows.append({
                 "signal_id": f"SIG-{datetime.now(IST).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:4].upper()}",
                 "created_at": now,
-                "symbol": s.get("symbol", ""),
-                "direction": s.get("direction", ""),
-                "score": s.get("score", 0),
-                "spot": round(float(s.get("spot") or 0), 2),
-                "option_symbol": s.get("trading_symbol", ""),
-                "option_type": s.get("option_type", ""),
-                "strike": s.get("strike", ""),
-                "expiry": s.get("expiry", ""),
+                "symbol": str(s.get("symbol", "")),
+                "direction": str(s.get("direction", "")),
+                "score": _safe_float(s.get("score"), 0.0),
+                "spot": round(_safe_float(s.get("spot"), 0.0), 2),
+                "option_symbol": str(s.get("trading_symbol", "")),
+                "option_type": str(s.get("option_type", "")),
+                "strike": _safe_float(s.get("strike"), np.nan),
+                "expiry": str(s.get("expiry", "")),
                 "security_id": str(s.get("security_id") or ""),
                 "entry": entry,
-                "stoploss": round(float(s.get("stoploss") or 0), 2),
-                "target1": round(float(s.get("target1") or 0), 2),
-                "target2": round(float(s.get("target2") or 0), 2),
-                "quantity": int(s.get("quantity") or 0),
-                "max_loss": round(float(s.get("max_loss") or 0), 2),
-                "target1_profit": round(float(s.get("target1_profit") or 0), 2),
-                "risk_reward": round(float(s.get("risk_reward") or 0), 2),
-                "delta": s.get("delta", ""),
-                "iv": s.get("iv", ""),
+                "stoploss": round(_safe_float(s.get("stoploss"), 0.0), 2),
+                "target1": round(_safe_float(s.get("target1"), 0.0), 2),
+                "target2": round(_safe_float(s.get("target2"), 0.0), 2),
+                "quantity": int(_safe_float(s.get("quantity"), 0.0)),
+                "max_loss": round(_safe_float(s.get("max_loss"), 0.0), 2),
+                "target1_profit": round(_safe_float(s.get("target1_profit"), 0.0), 2),
+                "risk_reward": round(_safe_float(s.get("risk_reward"), 0.0), 2),
+                "delta": _safe_float(s.get("delta"), np.nan),
+                "iv": _safe_float(s.get("iv"), np.nan),
                 "reasons": reasons_text,
                 "status": "OPEN",
                 "live_ltp": entry,
-                "exit_price": "",
+                "exit_price": np.nan,
                 "exit_reason": "",
                 "pnl": 0.0,
                 "pnl_pct": 0.0,
                 "updated_at": now,
             })
 
-        new_df = pd.DataFrame(new_rows, columns=SIGNAL_COLUMNS)
+        new_df = _normalize_df(pd.DataFrame(new_rows), SIGNAL_COLUMNS)
         combined = pd.concat([new_df, df], ignore_index=True) if not df.empty else new_df
         return self.write_csv(
             self.signals_path,
@@ -276,32 +323,32 @@ class GitHubCSVStore:
     def save_trade(self, trade):
         df, _ = self.load_trades()
         now = _now_ist()
-        entry = round(float(trade.get("entry") or 0), 2)
-        new_row = pd.DataFrame([{
+        entry = round(_safe_float(trade.get("entry"), 0.0), 2)
+        new_row = _normalize_df(pd.DataFrame([{
             "trade_id": f"TRD-{datetime.now(IST).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:4].upper()}",
             "created_at": now,
-            "symbol": trade.get("symbol", ""),
-            "direction": trade.get("direction", ""),
-            "option_symbol": trade.get("trading_symbol", ""),
-            "option_type": trade.get("option_type", ""),
-            "strike": trade.get("strike", ""),
-            "expiry": trade.get("expiry", ""),
+            "symbol": str(trade.get("symbol", "")),
+            "direction": str(trade.get("direction", "")),
+            "option_symbol": str(trade.get("trading_symbol", "")),
+            "option_type": str(trade.get("option_type", "")),
+            "strike": _safe_float(trade.get("strike"), np.nan),
+            "expiry": str(trade.get("expiry", "")),
             "security_id": str(trade.get("security_id") or ""),
             "entry": entry,
-            "stoploss": round(float(trade.get("stoploss") or 0), 2),
-            "target1": round(float(trade.get("target1") or 0), 2),
-            "target2": round(float(trade.get("target2") or 0), 2),
-            "quantity": int(trade.get("quantity") or 0),
-            "max_loss": round(float(trade.get("max_loss") or 0), 2),
-            "risk_reward": round(float(trade.get("risk_reward") or 0), 2),
+            "stoploss": round(_safe_float(trade.get("stoploss"), 0.0), 2),
+            "target1": round(_safe_float(trade.get("target1"), 0.0), 2),
+            "target2": round(_safe_float(trade.get("target2"), 0.0), 2),
+            "quantity": int(_safe_float(trade.get("quantity"), 0.0)),
+            "max_loss": round(_safe_float(trade.get("max_loss"), 0.0), 2),
+            "risk_reward": round(_safe_float(trade.get("risk_reward"), 0.0), 2),
             "status": "OPEN",
             "live_ltp": entry,
-            "exit_price": "",
+            "exit_price": np.nan,
             "exit_reason": "",
             "pnl": 0.0,
             "pnl_pct": 0.0,
             "updated_at": now,
-        }], columns=TRADE_COLUMNS)
+        }]), TRADE_COLUMNS)
 
         combined = pd.concat([new_row, df], ignore_index=True) if not df.empty else new_row
         return self.write_csv(
@@ -316,11 +363,11 @@ class GitHubCSVStore:
 
 
 def refresh_live_pnl(api, df: pd.DataFrame):
-    """Fetches live option LTPs and updates status (OPEN / SL_HIT / TP1_HIT / TP2_HIT) & P&L."""
     if df is None or df.empty:
         return df, 0
 
-    updated_df = df.copy()
+    cols = SIGNAL_COLUMNS if "signal_id" in df.columns else TRADE_COLUMNS
+    updated_df = _normalize_df(df, cols)
     open_mask = updated_df["status"].astype(str).str.upper().isin(["OPEN", "OPEN_PAPER"])
     open_rows = updated_df[open_mask]
 
@@ -350,20 +397,20 @@ def refresh_live_pnl(api, df: pd.DataFrame):
             continue
 
         quote = quotes.get(f"NFO_{raw_sid}") or quotes.get(f"NSE_{raw_sid}") or {}
-        ltp = float(
+        ltp = _safe_float(
             quote.get("last_price")
             or quote.get("ltp")
-            or quote.get("live_price")
-            or 0
+            or quote.get("live_price"),
+            0.0,
         )
         if ltp <= 0:
             continue
 
-        entry = float(updated_df.at[idx, "entry"] or 0)
-        sl = float(updated_df.at[idx, "stoploss"] or 0)
-        tp1 = float(updated_df.at[idx, "target1"] or 0)
-        tp2 = float(updated_df.at[idx, "target2"] or 0)
-        qty = float(updated_df.at[idx, "quantity"] or 0)
+        entry = _safe_float(updated_df.at[idx, "entry"], 0.0)
+        sl = _safe_float(updated_df.at[idx, "stoploss"], 0.0)
+        tp1 = _safe_float(updated_df.at[idx, "target1"], 0.0)
+        tp2 = _safe_float(updated_df.at[idx, "target2"], 0.0)
+        qty = _safe_float(updated_df.at[idx, "quantity"], 0.0)
 
         pnl = round((ltp - entry) * qty, 2)
         pnl_pct = round(((ltp - entry) / entry) * 100, 2) if entry > 0 else 0.0
@@ -392,15 +439,15 @@ def refresh_live_pnl(api, df: pd.DataFrame):
 
 
 def close_record_manually(df: pd.DataFrame, id_col: str, record_id: str, exit_price: float, exit_reason: str):
-    """Manually closes a signal or paper trade and calculates final P&L."""
-    updated_df = df.copy()
+    cols = SIGNAL_COLUMNS if id_col == "signal_id" else TRADE_COLUMNS
+    updated_df = _normalize_df(df, cols)
     mask = updated_df[id_col].astype(str) == str(record_id)
     if not mask.any():
         return updated_df, False
 
     idx = updated_df[mask].index[0]
-    entry = float(updated_df.at[idx, "entry"] or 0)
-    qty = float(updated_df.at[idx, "quantity"] or 0)
+    entry = _safe_float(updated_df.at[idx, "entry"], 0.0)
+    qty = _safe_float(updated_df.at[idx, "quantity"], 0.0)
     exit_val = round(float(exit_price), 2)
 
     pnl = round((exit_val - entry) * qty, 2)
@@ -408,8 +455,8 @@ def close_record_manually(df: pd.DataFrame, id_col: str, record_id: str, exit_pr
 
     updated_df.at[idx, "live_ltp"] = exit_val
     updated_df.at[idx, "exit_price"] = exit_val
-    updated_df.at[idx, "exit_reason"] = exit_reason
-    updated_df.at[idx, "status"] = exit_reason
+    updated_df.at[idx, "exit_reason"] = str(exit_reason)
+    updated_df.at[idx, "status"] = str(exit_reason)
     updated_df.at[idx, "pnl"] = pnl
     updated_df.at[idx, "pnl_pct"] = pnl_pct
     updated_df.at[idx, "updated_at"] = _now_ist()
@@ -417,7 +464,6 @@ def close_record_manually(df: pd.DataFrame, id_col: str, record_id: str, exit_pr
 
 
 def calculate_pnl_summary(df: pd.DataFrame):
-    """Computes P&L analytics metrics from signals/trades CSV."""
     if df is None or df.empty:
         return {
             "total": 0,
