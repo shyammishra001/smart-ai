@@ -1,8 +1,34 @@
 import math
+import re
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from indicators import add_indicators, score_setup
+
+EXCLUDE_INDICES = {
+    "NIFTY",
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY",
+    "NIFTYNXT50",
+    "SENSEX",
+    "BANKEX",
+    "INDIAVIX",
+}
+
+MONTH_REGEX = (
+    r"(?:"
+    r"\d{2}(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)"
+    r"|\d{1,2}(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\d{2,4}"
+    r"|(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\d{2,4}"
+    r"|\d{2}[1-9OND]\d{2}"
+    r"|\d{4}-\d{2}-\d{2}"
+    r")"
+)
+
+
+def normalize_col_name(col):
+    return re.sub(r"[\s\-]+", "_", str(col).upper().strip())
 
 
 def clean_col(df, names):
@@ -12,81 +38,177 @@ def clean_col(df, names):
     return None
 
 
+def clean_equity_symbol(val):
+    s = str(val).upper().strip()
+    if not s or s == "NAN":
+        return ""
+    s = re.sub(r"^(?:NSE|BSE|NFO)[:_\-\s]+", "", s)
+    s = re.sub(r"-(?:EQ|BE|BL|BZ|SM|ST|IL)$", "", s)
+    s = re.sub(r"\.(?:NS|BO)$", "", s)
+    return s.strip()
+
+
+def extract_underlying_candidates(raw_value):
+    s = str(raw_value).upper().strip()
+    if not s or s == "NAN":
+        return []
+
+    s = re.sub(r"^(?:NFO|NSE|BSE|BFO)[:_\-\s]+", "", s)
+    candidates = []
+
+    direct = clean_equity_symbol(s)
+    if direct:
+        candidates.append(direct)
+
+    if " " in s:
+        first = s.split()[0].strip("-_")
+        if first and first not in candidates:
+            candidates.append(first)
+
+    m = re.match(rf"^([A-Z0-9&\-]+?)[-_\s]*{MONTH_REGEX}", s)
+    if m:
+        base = m.group(1).strip("-_")
+        if base and base not in candidates:
+            candidates.append(base)
+
+    if "-" in s:
+        parts = s.split("-")
+        if len(parts) >= 2 and parts[0] and parts[0] not in candidates:
+            candidates.append(parts[0])
+        if len(parts) >= 3:
+            two = f"{parts[0]}-{parts[1]}"
+            if two not in candidates:
+                candidates.append(two)
+
+    return candidates
+
+
+def clean_security_id(val):
+    s = str(val).strip()
+    if not s or s.lower() == "nan":
+        return ""
+    if s.endswith(".0"):
+        s = s[:-2]
+    s = re.sub(r"^(?:NSE|BSE|NFO)_", "", s, flags=re.IGNORECASE)
+    return s.strip()
+
+
 def get_stock_universe(fno_df, equity_df):
     fno = fno_df.copy()
     equity = equity_df.copy()
 
-    fno.columns = [str(c).upper().strip() for c in fno.columns]
-    equity.columns = [str(c).upper().strip() for c in equity.columns]
+    fno.columns = [normalize_col_name(c) for c in fno.columns]
+    equity.columns = [normalize_col_name(c) for c in equity.columns]
 
-    symbol_col = clean_col(fno, [
-        "UNDERLYING_SYMBOL",
-        "UNDERLYING",
-        "SYMBOL",
-        "TRADING_SYMBOL",
+    eq_exch_col = clean_col(equity, [
+        "EXCH", "EXCHANGE", "EXCH_ID", "EXCHANGE_SEGMENT", "SEM_EXM_EXCH_ID",
     ])
+    if eq_exch_col:
+        nse_eq = equity[
+            equity[eq_exch_col].astype(str).str.upper().str.contains("NSE", na=False)
+        ]
+        if not nse_eq.empty:
+            equity = nse_eq
 
-    eq_symbol_col = clean_col(equity, [
-        "SYMBOL",
-        "TRADING_SYMBOL",
-        "UNDERLYING_SYMBOL",
-    ])
+    series_col = clean_col(equity, ["SERIES", "INSTRUMENT_TYPE", "SEM_SERIES"])
+    if series_col:
+        equity["_IS_EQ"] = (
+            equity[series_col].astype(str).str.upper().str.strip() == "EQ"
+        ).astype(int)
+        equity = equity.sort_values("_IS_EQ", ascending=False)
 
     id_col = clean_col(equity, [
         "SECURITY_ID",
         "SECURITYID",
+        "TOKEN",
+        "SCRIP_CODE",
+        "INSTRUMENT_TOKEN",
+        "SEM_SMST_SECURITY_ID",
     ])
 
-    if not symbol_col or not eq_symbol_col or not id_col:
+    eq_sym_cols = [
+        c for c in [
+            "TRADING_SYMBOL",
+            "SYMBOL",
+            "CUSTOM_SYMBOL",
+            "SEM_TRADING_SYMBOL",
+            "UNDERLYING_SYMBOL",
+            "SYMBOL_NAME",
+        ]
+        if c in equity.columns
+    ]
+
+    if not id_col or not eq_sym_cols:
         raise RuntimeError(
-            "Instrument CSV columns could not be identified. "
-            "Please inspect the downloaded instruments files."
+            f"Equity CSV columns mismatch. Found columns: {list(equity.columns)}"
         )
 
-    fno["UNDERLYING_CLEAN"] = (
-        fno[symbol_col]
-        .astype(str)
-        .str.upper()
-        .str.strip()
-        .str.replace("-EQ", "", regex=False)
-    )
+    eq_map = {}
+    for col in eq_sym_cols:
+        for sym_val, sec_val in zip(equity[col], equity[id_col]):
+            sym = clean_equity_symbol(sym_val)
+            sid = clean_security_id(sec_val)
+            if sym and sid and sym not in eq_map:
+                eq_map[sym] = sid
 
-    equity["UNDERLYING_CLEAN"] = (
-        equity[eq_symbol_col]
-        .astype(str)
-        .str.upper()
-        .str.strip()
-        .str.replace("-EQ", "", regex=False)
-    )
+    fno_exch_col = clean_col(fno, [
+        "EXCH", "EXCHANGE", "EXCH_ID", "EXCHANGE_SEGMENT", "SEM_EXM_EXCH_ID",
+    ])
+    if fno_exch_col:
+        nse_fno = fno[
+            fno[fno_exch_col].astype(str).str.upper().str.contains("NSE|NFO", na=False)
+        ]
+        if not nse_fno.empty:
+            fno = nse_fno
 
-    exclude = {
-        "NIFTY",
-        "BANKNIFTY",
-        "FINNIFTY",
-        "MIDCPNIFTY",
-        "NIFTYNXT50",
-    }
+    fno_sym_cols = [
+        c for c in [
+            "UNDERLYING_SYMBOL",
+            "UNDERLYING",
+            "UNDERLYING_NAME",
+            "TRADING_SYMBOL",
+            "SYMBOL",
+            "CUSTOM_SYMBOL",
+            "SEM_TRADING_SYMBOL",
+            "SM_SYMBOL_NAME",
+            "SYMBOL_NAME",
+            "NAME",
+        ]
+        if c in fno.columns
+    ]
 
-    names = sorted(
-        x for x in fno["UNDERLYING_CLEAN"].dropna().unique()
-        if x not in exclude and len(x) > 1
-    )
+    if not fno_sym_cols:
+        raise RuntimeError(
+            f"F&O CSV columns mismatch. Found columns: {list(fno.columns)}"
+        )
 
-    eq_map = (
-        equity.drop_duplicates("UNDERLYING_CLEAN")
-        .set_index("UNDERLYING_CLEAN")[id_col]
-        .astype(str)
-        .to_dict()
-    )
+    matched_names = set()
+    for col in fno_sym_cols:
+        for raw in fno[col].dropna().unique():
+            for cand in extract_underlying_candidates(raw):
+                if cand in eq_map and cand not in EXCLUDE_INDICES and len(cand) > 1:
+                    matched_names.add(cand)
+                    break
+        if len(matched_names) >= 50:
+            break
 
-    result = []
-    for name in names:
-        if name in eq_map:
-            result.append({
-                "symbol": name,
-                "equity_security_id": eq_map[name],
-                "scrip_code": f"NSE_{eq_map[name]}",
-            })
+    if not matched_names:
+        fno_sample = fno[fno_sym_cols[0]].dropna().astype(str).head(3).tolist()
+        eq_sample = equity[eq_sym_cols[0]].dropna().astype(str).head(3).tolist()
+        raise RuntimeError(
+            f"0 F&O stocks matched. "
+            f"F&O cols={list(fno.columns)[:8]} sample({fno_sym_cols[0]})={fno_sample} | "
+            f"Equity cols={list(equity.columns)[:8]} sample({eq_sym_cols[0]})={eq_sample}"
+        )
+
+    result = [
+        {
+            "symbol": name,
+            "equity_security_id": eq_map[name],
+            "scrip_code": f"NSE_{eq_map[name]}",
+        }
+        for name in sorted(matched_names)
+    ]
 
     return pd.DataFrame(result)
 
