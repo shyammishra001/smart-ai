@@ -327,7 +327,7 @@ def choose_option(api, setup):
             )
 
             candidates.append({
-                "score": score,
+                "option_score": score,
                 "strike": strike,
                 "expiry": expiry,
                 "option_type": "CE" if leg_key == "ce" else "PE",
@@ -345,7 +345,7 @@ def choose_option(api, setup):
         if not candidates:
             return None
 
-        return sorted(candidates, key=lambda x: x["score"])[0]
+        return sorted(candidates, key=lambda x: x["option_score"])[0]
 
     except Exception:
         return None
