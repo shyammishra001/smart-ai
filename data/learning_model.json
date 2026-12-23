@@ -1,28 +1,28 @@
 {
-  "updated_at": "2026-12-23 09:47:13",
-  "samples_learned": 31,
-  "overall_win_rate": 29.0,
+  "updated_at": "2026-12-23 09:50:18",
+  "samples_learned": 32,
+  "overall_win_rate": 28.1,
   "factor_weights": {
-    "EMA_TREND": 13.32,
-    "VWAP_ALIGN": 9.55,
+    "EMA_TREND": 13.1,
+    "VWAP_ALIGN": 9.39,
     "RSI_MOMO": 9.02,
-    "VOL_SURGE": 11.72,
-    "BREAKOUT_20": 12.05,
-    "MTF_15M": 12.24,
-    "ADX_TREND": 8.76
+    "VOL_SURGE": 11.5,
+    "BREAKOUT_20": 11.84,
+    "MTF_15M": 11.85,
+    "ADX_TREND": 8.44
   },
   "factor_stats": {
     "EMA_TREND": {
-      "trades": 31,
+      "trades": 32,
       "wins": 9,
-      "win_rate": 29.0,
-      "weight": 13.32
+      "win_rate": 28.1,
+      "weight": 13.1
     },
     "VWAP_ALIGN": {
-      "trades": 29,
+      "trades": 30,
       "wins": 7,
-      "win_rate": 24.1,
-      "weight": 9.55
+      "win_rate": 23.3,
+      "weight": 9.39
     },
     "RSI_MOMO": {
       "trades": 27,
@@ -31,28 +31,28 @@
       "weight": 9.02
     },
     "VOL_SURGE": {
-      "trades": 28,
+      "trades": 29,
       "wins": 9,
-      "win_rate": 32.1,
-      "weight": 11.72
+      "win_rate": 31.0,
+      "weight": 11.5
     },
     "BREAKOUT_20": {
-      "trades": 30,
+      "trades": 31,
       "wins": 9,
-      "win_rate": 30.0,
-      "weight": 12.05
+      "win_rate": 29.0,
+      "weight": 11.84
     },
     "MTF_15M": {
-      "trades": 15,
+      "trades": 16,
       "wins": 5,
-      "win_rate": 33.3,
-      "weight": 12.24
+      "win_rate": 31.2,
+      "weight": 11.85
     },
     "ADX_TREND": {
-      "trades": 13,
+      "trades": 14,
       "wins": 5,
-      "win_rate": 38.5,
-      "weight": 8.76
+      "win_rate": 35.7,
+      "weight": 8.44
     }
   },
   "symbol_stats": {
@@ -68,6 +68,13 @@
       "wins": 0,
       "win_rate": 0.0,
       "avg_pnl": 0.0,
+      "score_adj": -2.5
+    },
+    "CANBK": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": -1096.12,
       "score_adj": -2.5
     },
     "COFORGE": {
@@ -163,10 +170,10 @@
       "score_adj": -3.3
     },
     "BULLISH": {
-      "trades": 21,
+      "trades": 22,
       "wins": 9,
-      "win_rate": 42.9,
-      "score_adj": -0.6
+      "win_rate": 40.9,
+      "score_adj": -0.7
     }
   },
   "optimal_sl_pct": 0.22,
