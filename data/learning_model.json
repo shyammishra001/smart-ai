@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-23 09:25:42",
-  "samples_learned": 24,
-  "overall_win_rate": 25.0,
+  "updated_at": "2026-12-23 09:28:47",
+  "samples_learned": 25,
+  "overall_win_rate": 24.0,
   "factor_weights": {
-    "EMA_TREND": 12.6,
+    "EMA_TREND": 12.35,
     "VWAP_ALIGN": 9.1,
     "RSI_MOMO": 8.4,
-    "VOL_SURGE": 11.22,
-    "BREAKOUT_20": 11.44,
-    "MTF_15M": 10.96,
-    "ADX_TREND": 8.09
+    "VOL_SURGE": 10.96,
+    "BREAKOUT_20": 11.2,
+    "MTF_15M": 10.5,
+    "ADX_TREND": 7.67
   },
   "factor_stats": {
     "EMA_TREND": {
-      "trades": 24,
+      "trades": 25,
       "wins": 6,
-      "win_rate": 25.0,
-      "weight": 12.6
+      "win_rate": 24.0,
+      "weight": 12.35
     },
     "VWAP_ALIGN": {
-      "trades": 22,
+      "trades": 23,
       "wins": 4,
-      "win_rate": 18.2,
+      "win_rate": 17.4,
       "weight": 9.1
     },
     "RSI_MOMO": {
@@ -31,28 +31,28 @@
       "weight": 8.4
     },
     "VOL_SURGE": {
-      "trades": 21,
+      "trades": 22,
       "wins": 6,
-      "win_rate": 28.6,
-      "weight": 11.22
-    },
-    "BREAKOUT_20": {
-      "trades": 23,
-      "wins": 6,
-      "win_rate": 26.1,
-      "weight": 11.44
-    },
-    "MTF_15M": {
-      "trades": 9,
-      "wins": 2,
-      "win_rate": 22.2,
+      "win_rate": 27.3,
       "weight": 10.96
     },
-    "ADX_TREND": {
-      "trades": 7,
+    "BREAKOUT_20": {
+      "trades": 24,
+      "wins": 6,
+      "win_rate": 25.0,
+      "weight": 11.2
+    },
+    "MTF_15M": {
+      "trades": 10,
       "wins": 2,
-      "win_rate": 28.6,
-      "weight": 8.09
+      "win_rate": 20.0,
+      "weight": 10.5
+    },
+    "ADX_TREND": {
+      "trades": 8,
+      "wins": 2,
+      "win_rate": 25.0,
+      "weight": 7.67
     }
   },
   "symbol_stats": {
@@ -76,6 +76,13 @@
       "win_rate": 100.0,
       "avg_pnl": 543.12,
       "score_adj": 6.7
+    },
+    "CUB": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": -1062.88,
+      "score_adj": -2.5
     },
     "GODREJPROP": {
       "trades": 1,
@@ -121,10 +128,10 @@
       "score_adj": -3.2
     },
     "BULLISH": {
-      "trades": 15,
+      "trades": 16,
       "wins": 6,
-      "win_rate": 40.0,
-      "score_adj": -0.8
+      "win_rate": 37.5,
+      "score_adj": -1.0
     }
   },
   "optimal_sl_pct": 0.22,
