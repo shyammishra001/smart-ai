@@ -1,52 +1,52 @@
 {
-  "updated_at": "2026-12-23 09:16:27",
-  "samples_learned": 10,
-  "overall_win_rate": 60.0,
+  "updated_at": "2026-12-23 09:19:32",
+  "samples_learned": 18,
+  "overall_win_rate": 33.3,
   "factor_weights": {
-    "EMA_TREND": 19.8,
-    "VWAP_ALIGN": 14.0,
-    "RSI_MOMO": 13.2,
-    "VOL_SURGE": 19.77,
-    "BREAKOUT_20": 18.58,
-    "MTF_15M": 13.83,
+    "EMA_TREND": 14.56,
+    "VWAP_ALIGN": 10.08,
+    "RSI_MOMO": 9.71,
+    "VOL_SURGE": 13.34,
+    "BREAKOUT_20": 13.33,
+    "MTF_15M": 12.14,
     "ADX_TREND": 9.22
   },
   "factor_stats": {
     "EMA_TREND": {
-      "trades": 10,
+      "trades": 18,
       "wins": 6,
-      "win_rate": 60.0,
-      "weight": 19.8
+      "win_rate": 33.3,
+      "weight": 14.56
     },
     "VWAP_ALIGN": {
-      "trades": 8,
+      "trades": 16,
       "wins": 4,
-      "win_rate": 50.0,
-      "weight": 14.0
+      "win_rate": 25.0,
+      "weight": 10.08
     },
     "RSI_MOMO": {
-      "trades": 10,
+      "trades": 18,
       "wins": 6,
-      "win_rate": 60.0,
-      "weight": 13.2
+      "win_rate": 33.3,
+      "weight": 9.71
     },
     "VOL_SURGE": {
-      "trades": 7,
+      "trades": 15,
       "wins": 6,
-      "win_rate": 85.7,
-      "weight": 19.77
+      "win_rate": 40.0,
+      "weight": 13.34
     },
     "BREAKOUT_20": {
-      "trades": 9,
+      "trades": 17,
       "wins": 6,
-      "win_rate": 66.7,
-      "weight": 18.58
+      "win_rate": 35.3,
+      "weight": 13.33
     },
     "MTF_15M": {
-      "trades": 5,
+      "trades": 7,
       "wins": 2,
-      "win_rate": 40.0,
-      "weight": 13.83
+      "win_rate": 28.6,
+      "weight": 12.14
     },
     "ADX_TREND": {
       "trades": 5,
@@ -76,20 +76,41 @@
       "win_rate": 100.0,
       "avg_pnl": 543.12,
       "score_adj": 6.7
+    },
+    "GODREJPROP": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": -156.25,
+      "score_adj": -2.5
+    },
+    "HINDPETRO": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": -187.0,
+      "score_adj": -2.5
+    },
+    "ICICILIFE": {
+      "trades": 6,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": -414.0,
+      "score_adj": -6.7
     }
   },
   "direction_stats": {
     "BEARISH": {
-      "trades": 3,
+      "trades": 9,
       "wins": 0,
       "win_rate": 0.0,
-      "score_adj": -1.9
+      "score_adj": -3.2
     },
     "BULLISH": {
-      "trades": 7,
+      "trades": 9,
       "wins": 6,
-      "win_rate": 85.7,
-      "score_adj": 2.1
+      "win_rate": 66.7,
+      "score_adj": 1.1
     }
   },
   "optimal_sl_pct": 0.22,
