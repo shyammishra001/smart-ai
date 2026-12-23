@@ -1,46 +1,46 @@
 {
-  "updated_at": "2026-12-23 10:08:43",
-  "samples_learned": 33,
-  "overall_win_rate": 27.3,
+  "updated_at": "2026-12-23 13:55:40",
+  "samples_learned": 36,
+  "overall_win_rate": 25.0,
   "factor_weights": {
-    "EMA_TREND": 12.89,
-    "VWAP_ALIGN": 9.24,
-    "RSI_MOMO": 8.85,
-    "VOL_SURGE": 11.29,
-    "BREAKOUT_20": 11.64,
+    "EMA_TREND": 12.33,
+    "VWAP_ALIGN": 9.1,
+    "RSI_MOMO": 8.4,
+    "VOL_SURGE": 10.74,
+    "BREAKOUT_20": 11.12,
     "MTF_15M": 11.85,
     "ADX_TREND": 8.44
   },
   "factor_stats": {
     "EMA_TREND": {
+      "trades": 36,
+      "wins": 9,
+      "win_rate": 25.0,
+      "weight": 12.33
+    },
+    "VWAP_ALIGN": {
+      "trades": 34,
+      "wins": 7,
+      "win_rate": 20.6,
+      "weight": 9.1
+    },
+    "RSI_MOMO": {
+      "trades": 31,
+      "wins": 8,
+      "win_rate": 25.8,
+      "weight": 8.4
+    },
+    "VOL_SURGE": {
       "trades": 33,
       "wins": 9,
       "win_rate": 27.3,
-      "weight": 12.89
-    },
-    "VWAP_ALIGN": {
-      "trades": 31,
-      "wins": 7,
-      "win_rate": 22.6,
-      "weight": 9.24
-    },
-    "RSI_MOMO": {
-      "trades": 28,
-      "wins": 8,
-      "win_rate": 28.6,
-      "weight": 8.85
-    },
-    "VOL_SURGE": {
-      "trades": 30,
-      "wins": 9,
-      "win_rate": 30.0,
-      "weight": 11.29
+      "weight": 10.74
     },
     "BREAKOUT_20": {
-      "trades": 32,
+      "trades": 35,
       "wins": 9,
-      "win_rate": 28.1,
-      "weight": 11.64
+      "win_rate": 25.7,
+      "weight": 11.12
     },
     "MTF_15M": {
       "trades": 16,
@@ -64,11 +64,11 @@
       "score_adj": -5.0
     },
     "BAJAJ-AUTO": {
-      "trades": 1,
+      "trades": 4,
       "wins": 0,
       "win_rate": 0.0,
-      "avg_pnl": 0.0,
-      "score_adj": -2.5
+      "avg_pnl": -216.15,
+      "score_adj": -5.7
     },
     "CANBK": {
       "trades": 1,
@@ -177,10 +177,10 @@
       "score_adj": -3.3
     },
     "BULLISH": {
-      "trades": 23,
+      "trades": 26,
       "wins": 9,
-      "win_rate": 39.1,
-      "score_adj": -0.9
+      "win_rate": 34.6,
+      "score_adj": -1.3
     }
   },
   "optimal_sl_pct": 0.22,
