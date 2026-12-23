@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-23 09:31:52",
-  "samples_learned": 27,
-  "overall_win_rate": 22.2,
+  "updated_at": "2026-12-23 09:34:57",
+  "samples_learned": 29,
+  "overall_win_rate": 24.1,
   "factor_weights": {
-    "EMA_TREND": 11.9,
+    "EMA_TREND": 12.27,
     "VWAP_ALIGN": 9.1,
     "RSI_MOMO": 8.23,
-    "VOL_SURGE": 10.5,
-    "BREAKOUT_20": 10.77,
-    "MTF_15M": 10.1,
-    "ADX_TREND": 7.31
+    "VOL_SURGE": 10.8,
+    "BREAKOUT_20": 11.1,
+    "MTF_15M": 10.68,
+    "ADX_TREND": 7.67
   },
   "factor_stats": {
     "EMA_TREND": {
-      "trades": 27,
-      "wins": 6,
-      "win_rate": 22.2,
-      "weight": 11.9
+      "trades": 29,
+      "wins": 7,
+      "win_rate": 24.1,
+      "weight": 12.27
     },
     "VWAP_ALIGN": {
-      "trades": 25,
-      "wins": 4,
-      "win_rate": 16.0,
+      "trades": 27,
+      "wins": 5,
+      "win_rate": 18.5,
       "weight": 9.1
     },
     "RSI_MOMO": {
@@ -31,28 +31,28 @@
       "weight": 8.23
     },
     "VOL_SURGE": {
-      "trades": 24,
-      "wins": 6,
-      "win_rate": 25.0,
-      "weight": 10.5
+      "trades": 26,
+      "wins": 7,
+      "win_rate": 26.9,
+      "weight": 10.8
     },
     "BREAKOUT_20": {
-      "trades": 26,
-      "wins": 6,
-      "win_rate": 23.1,
-      "weight": 10.77
+      "trades": 28,
+      "wins": 7,
+      "win_rate": 25.0,
+      "weight": 11.1
     },
     "MTF_15M": {
-      "trades": 11,
-      "wins": 2,
-      "win_rate": 18.2,
-      "weight": 10.1
+      "trades": 13,
+      "wins": 3,
+      "win_rate": 23.1,
+      "weight": 10.68
     },
     "ADX_TREND": {
-      "trades": 9,
-      "wins": 2,
-      "win_rate": 22.2,
-      "weight": 7.31
+      "trades": 11,
+      "wins": 3,
+      "win_rate": 27.3,
+      "weight": 7.67
     }
   },
   "symbol_stats": {
@@ -126,6 +126,20 @@
       "avg_pnl": -1505.12,
       "score_adj": -2.5
     },
+    "JIOFIN": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": -1192.8,
+      "score_adj": -2.5
+    },
+    "KALYANKJIL": {
+      "trades": 1,
+      "wins": 1,
+      "win_rate": 100.0,
+      "avg_pnl": 1483.35,
+      "score_adj": 2.5
+    },
     "KAYNES": {
       "trades": 1,
       "wins": 0,
@@ -142,10 +156,10 @@
       "score_adj": -3.3
     },
     "BULLISH": {
-      "trades": 17,
-      "wins": 6,
-      "win_rate": 35.3,
-      "score_adj": -1.1
+      "trades": 19,
+      "wins": 7,
+      "win_rate": 36.8,
+      "score_adj": -1.0
     }
   },
   "optimal_sl_pct": 0.22,
