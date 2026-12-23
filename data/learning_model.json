@@ -1,46 +1,46 @@
 {
-  "updated_at": "2026-12-23 09:22:37",
-  "samples_learned": 20,
-  "overall_win_rate": 30.0,
+  "updated_at": "2026-12-23 09:25:42",
+  "samples_learned": 24,
+  "overall_win_rate": 25.0,
   "factor_weights": {
-    "EMA_TREND": 13.8,
-    "VWAP_ALIGN": 9.55,
-    "RSI_MOMO": 9.2,
-    "VOL_SURGE": 12.5,
-    "BREAKOUT_20": 12.59,
+    "EMA_TREND": 12.6,
+    "VWAP_ALIGN": 9.1,
+    "RSI_MOMO": 8.4,
+    "VOL_SURGE": 11.22,
+    "BREAKOUT_20": 11.44,
     "MTF_15M": 10.96,
     "ADX_TREND": 8.09
   },
   "factor_stats": {
     "EMA_TREND": {
-      "trades": 20,
+      "trades": 24,
       "wins": 6,
-      "win_rate": 30.0,
-      "weight": 13.8
+      "win_rate": 25.0,
+      "weight": 12.6
     },
     "VWAP_ALIGN": {
-      "trades": 18,
+      "trades": 22,
       "wins": 4,
-      "win_rate": 22.2,
-      "weight": 9.55
+      "win_rate": 18.2,
+      "weight": 9.1
     },
     "RSI_MOMO": {
-      "trades": 20,
+      "trades": 24,
       "wins": 6,
-      "win_rate": 30.0,
-      "weight": 9.2
+      "win_rate": 25.0,
+      "weight": 8.4
     },
     "VOL_SURGE": {
-      "trades": 17,
+      "trades": 21,
       "wins": 6,
-      "win_rate": 35.3,
-      "weight": 12.5
+      "win_rate": 28.6,
+      "weight": 11.22
     },
     "BREAKOUT_20": {
-      "trades": 19,
+      "trades": 23,
       "wins": 6,
-      "win_rate": 31.6,
-      "weight": 12.59
+      "win_rate": 26.1,
+      "weight": 11.44
     },
     "MTF_15M": {
       "trades": 9,
@@ -84,6 +84,13 @@
       "avg_pnl": -156.25,
       "score_adj": -2.5
     },
+    "HDFCLIFE": {
+      "trades": 4,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": -275.1,
+      "score_adj": -5.7
+    },
     "HINDPETRO": {
       "trades": 1,
       "wins": 0,
@@ -114,10 +121,10 @@
       "score_adj": -3.2
     },
     "BULLISH": {
-      "trades": 11,
+      "trades": 15,
       "wins": 6,
-      "win_rate": 54.5,
-      "score_adj": 0.3
+      "win_rate": 40.0,
+      "score_adj": -0.8
     }
   },
   "optimal_sl_pct": 0.22,
