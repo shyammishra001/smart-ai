@@ -1,58 +1,58 @@
 {
-  "updated_at": "2026-12-23 09:19:32",
-  "samples_learned": 18,
-  "overall_win_rate": 33.3,
+  "updated_at": "2026-12-23 09:22:37",
+  "samples_learned": 20,
+  "overall_win_rate": 30.0,
   "factor_weights": {
-    "EMA_TREND": 14.56,
-    "VWAP_ALIGN": 10.08,
-    "RSI_MOMO": 9.71,
-    "VOL_SURGE": 13.34,
-    "BREAKOUT_20": 13.33,
-    "MTF_15M": 12.14,
-    "ADX_TREND": 9.22
+    "EMA_TREND": 13.8,
+    "VWAP_ALIGN": 9.55,
+    "RSI_MOMO": 9.2,
+    "VOL_SURGE": 12.5,
+    "BREAKOUT_20": 12.59,
+    "MTF_15M": 10.96,
+    "ADX_TREND": 8.09
   },
   "factor_stats": {
     "EMA_TREND": {
-      "trades": 18,
+      "trades": 20,
       "wins": 6,
-      "win_rate": 33.3,
-      "weight": 14.56
+      "win_rate": 30.0,
+      "weight": 13.8
     },
     "VWAP_ALIGN": {
-      "trades": 16,
+      "trades": 18,
       "wins": 4,
-      "win_rate": 25.0,
-      "weight": 10.08
+      "win_rate": 22.2,
+      "weight": 9.55
     },
     "RSI_MOMO": {
-      "trades": 18,
+      "trades": 20,
       "wins": 6,
-      "win_rate": 33.3,
-      "weight": 9.71
+      "win_rate": 30.0,
+      "weight": 9.2
     },
     "VOL_SURGE": {
-      "trades": 15,
-      "wins": 6,
-      "win_rate": 40.0,
-      "weight": 13.34
-    },
-    "BREAKOUT_20": {
       "trades": 17,
       "wins": 6,
       "win_rate": 35.3,
-      "weight": 13.33
+      "weight": 12.5
+    },
+    "BREAKOUT_20": {
+      "trades": 19,
+      "wins": 6,
+      "win_rate": 31.6,
+      "weight": 12.59
     },
     "MTF_15M": {
+      "trades": 9,
+      "wins": 2,
+      "win_rate": 22.2,
+      "weight": 10.96
+    },
+    "ADX_TREND": {
       "trades": 7,
       "wins": 2,
       "win_rate": 28.6,
-      "weight": 12.14
-    },
-    "ADX_TREND": {
-      "trades": 5,
-      "wins": 2,
-      "win_rate": 40.0,
-      "weight": 9.22
+      "weight": 8.09
     }
   },
   "symbol_stats": {
@@ -97,6 +97,13 @@
       "win_rate": 0.0,
       "avg_pnl": -414.0,
       "score_adj": -6.7
+    },
+    "INFY": {
+      "trades": 2,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": -410.38,
+      "score_adj": -4.0
     }
   },
   "direction_stats": {
@@ -107,10 +114,10 @@
       "score_adj": -3.2
     },
     "BULLISH": {
-      "trades": 9,
+      "trades": 11,
       "wins": 6,
-      "win_rate": 66.7,
-      "score_adj": 1.1
+      "win_rate": 54.5,
+      "score_adj": 0.3
     }
   },
   "optimal_sl_pct": 0.22,
