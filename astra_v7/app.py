@@ -4,12 +4,18 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+
 from audit import report, audit_signals
 from config import IST, ENTRY_START, ENTRY_END, WATCH_START
 from engine import detect
 from market import Market, universe_and_contracts
 from options import select_contract
 from ml_validation import validate
+from research import (
+    render_auto_audit,
+    render_auto_ml,
+    render_historical_replay,
+)
 
 
 st.set_page_config(
