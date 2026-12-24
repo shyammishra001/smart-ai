@@ -1,4 +1,6 @@
 import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
@@ -19,6 +21,19 @@ from scanner import (
     get_stock_universe,
     scan_stocks,
 )
+
+try:
+    from research import (
+        render_auto_audit,
+        render_auto_ml,
+        render_historical_replay,
+    )
+
+    HAS_RESEARCH_V71 = True
+except Exception:
+    HAS_RESEARCH_V71 = False
+
+IST = ZoneInfo("Asia/Kolkata")
 
 load_dotenv()
 
@@ -65,6 +80,13 @@ def cached_initial_load(_store: GitHubCSVStore):
     return signals_df, sig_msg, trades_df, trd_msg, last_scan, learning_model
 
 
+def is_market_open_ist(now_ist: datetime) -> bool:
+    if now_ist.weekday() >= 5:
+        return False
+    mins = now_ist.hour * 60 + now_ist.minute
+    return (9 * 60 + 15) <= mins <= (15 * 60 + 30)
+
+
 # Session State Initialization
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -76,6 +98,8 @@ if "last_scanned_at" not in st.session_state:
     st.session_state.last_scanned_at = ""
 if "scan_stats" not in st.session_state:
     st.session_state.scan_stats = None
+if "after_hours_v71" not in st.session_state:
+    st.session_state.after_hours_v71 = False
 
 
 def render_login_page():
@@ -144,7 +168,11 @@ default_risk = float(get_secret("RISK_PER_TRADE", "150") or "150")
 max_workers = int(get_secret("MAX_WORKERS", "8") or "8")
 top_n = int(get_secret("MAX_TOP_RESULTS", "5") or "5")
 
-st.title("📊 NSE F&O Top 5 Paper Scanner")
+now_ist = datetime.now(IST)
+market_open = is_market_open_ist(now_ist)
+st.session_state.after_hours_v71 = not market_open
+
+st.title("📊 NSE F&O Top 5 Paper Scanner (V7.1)")
 st.caption("Fast Incremental Cache + Background Auto-Learning Engine | Paper Research Only")
 
 with st.sidebar:
@@ -229,15 +257,25 @@ def show_trade(trade, rank):
             st.warning(msg)
 
 
-tab_scan, tab_signals, tab_journal, tab_ai = st.tabs([
+tab_names = [
     "⚡ Live Scanner",
     "📈 Signals CSV & P&L",
     "📒 Paper Trade Journal",
     "🧠 AI Learning & Accuracy",
-])
+]
+if HAS_RESEARCH_V71:
+    tab_names.extend(["📊 Auto Audit (V7.1)", "🔬 Auto ML (V7.1)", "🌙 Replay (V7.1)"])
+
+tabs = st.tabs(tab_names)
+tab_scan, tab_signals, tab_journal, tab_ai = tabs[:4]
 
 
 with tab_scan:
+    if now_ist.weekday() >= 5:
+        st.info("Weekend research mode active. Live entries are disabled; cached scan & historical tabs are available.")
+    elif not market_open:
+        st.info("🌙 Live market scanning is currently closed. Cached scan, Signals CSV, and Research tabs are available.")
+
     if scan_button:
         api = INDStocksAPI(st.session_state.ind_token)
 
@@ -275,7 +313,6 @@ with tab_scan:
                     f"Strong setups: {len(setups)}"
                 )
 
-                # Save merged candle cache so next scan is even faster
                 store.save_candles_cache(updated_cache)
 
             if setups.empty:
@@ -527,3 +564,12 @@ with tab_ai:
             hide_index=True,
             use_container_width=True,
         )
+
+if HAS_RESEARCH_V71:
+    tab_audit, tab_ml, tab_replay = tabs[4:]
+    with tab_audit:
+        render_auto_audit()
+    with tab_ml:
+        render_auto_ml(st.session_state.ind_token)
+    with tab_replay:
+        render_historical_replay()
