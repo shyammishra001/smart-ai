@@ -24,7 +24,13 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("📡 ASTRA AI V7")
+st.title("📡 ASTRA AI V7.1")
+
+st.caption(
+    "Live Scanner | Historical Replay | "
+    "Automatic ML Dataset | Walk-Forward Validation"
+)
+
 st.caption(
     "Pre-Movement Research Scanner | Paper Plans Only"
 )
@@ -100,10 +106,15 @@ if run:
         st.warning("Weekend: live scan disabled.")
 
     elif not WATCH_START <= now.time() < ENTRY_END:
-        st.warning(
-            "Outside research scan window. "
-            "No new paper signals."
-        )
+
+    st.info(
+        "🌙 Live market scanning is currently closed. "
+        "Historical Research and ML Validation "
+        "are available below."
+    )
+
+    st.session_state["after_hours_v71"] = True
+
 
     else:
         try:
