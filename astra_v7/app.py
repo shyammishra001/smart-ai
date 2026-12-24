@@ -247,13 +247,21 @@ if run:
             st.error(f"Scan failed: {type(exc).__name__}")
 
 
-with radar:
-    rows = st.session_state.get("radar_v7", [])
+with audit_tab:
 
-    st.caption(
-        "WATCH = preparation detected. "
-        "PAPER_TRIGGER = experimental confirmation."
-    )
+    render_auto_audit()
+
+
+with ml_tab:
+
+    render_auto_ml(token)
+
+
+with radar:
+
+    st.divider()
+
+    render_historical_replay()
 
     if rows:
         d = pd.DataFrame(rows)
@@ -340,70 +348,3 @@ with plans_tab:
         )
 
 
-with audit_tab:
-    old_path = ROOT.parent / "data/signals_log.csv"
-
-    uploaded = st.file_uploader(
-        "Upload historical signals CSV",
-        type=["csv"],
-    )
-
-    if uploaded is not None or old_path.exists():
-        try:
-            source = uploaded if uploaded is not None else old_path
-
-            df = pd.read_csv(source)
-
-            stats = report(df)
-
-            st.json(stats)
-
-            audited = audit_signals(df)
-
-            st.dataframe(
-                audited,
-                hide_index=True,
-                use_container_width=True,
-            )
-
-            st.download_button(
-                "Download audit report",
-                audited.to_csv(index=False).encode("utf-8"),
-                "audit_report.csv",
-                "text/csv",
-            )
-
-        except Exception as exc:
-            st.error(f"Audit failed: {exc}")
-
-    else:
-        st.info("Upload your old signals_log.csv.")
-
-
-with ml_tab:
-    st.subheader("Walk-forward ML validation")
-
-    st.info(
-        "Old score-based accuracy is not used. "
-        "Upload independently labelled historical samples."
-    )
-
-    samples = st.file_uploader(
-        "Historical feature and outcome CSV",
-        type=["csv"],
-        key="ml_samples",
-    )
-
-    if samples is not None:
-        try:
-            df = pd.read_csv(samples)
-
-            st.json(validate(df))
-
-        except Exception as exc:
-            st.error(f"Validation failed: {exc}")
-
-    st.caption(
-        "Validation is separate from live ranking. "
-        "No unvalidated ML model is deployed."
-    )
