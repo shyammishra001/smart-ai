@@ -4,18 +4,12 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-
 from audit import report, audit_signals
 from config import IST, ENTRY_START, ENTRY_END, WATCH_START
 from engine import detect
 from market import Market, universe_and_contracts
 from options import select_contract
 from ml_validation import validate
-from research import (
-    render_auto_audit,
-    render_auto_ml,
-    render_historical_replay,
-)
 
 
 st.set_page_config(
@@ -24,13 +18,7 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("📡 ASTRA AI V7.1")
-
-st.caption(
-    "Live Scanner | Historical Replay | "
-    "Automatic ML Dataset | Walk-Forward Validation"
-)
-
+st.title("📡 ASTRA AI V7")
 st.caption(
     "Pre-Movement Research Scanner | Paper Plans Only"
 )
@@ -106,24 +94,10 @@ if run:
         st.warning("Weekend: live scan disabled.")
 
     elif not WATCH_START <= now.time() < ENTRY_END:
-
-    st.info(
-        "🌙 Live market scanning is currently closed. "
-        "Historical Research and ML Validation "
-        "are available below."
-    )
-
-    st.session_state["after_hours_v71"] = True
-    elif now.weekday() >= 5:
-
-    st.info(
-        "Weekend research mode active. "
-        "Use historical replay and ML validation."
-    )
-
-    st.session_state["after_hours_v71"] = True
-
-
+        st.warning(
+            "Outside research scan window. "
+            "No new paper signals."
+        )
 
     else:
         try:
@@ -355,17 +329,69 @@ with plans_tab:
 
 
 with audit_tab:
+    old_path = ROOT.parent / "data/signals_log.csv"
 
-    render_auto_audit()
+    uploaded = st.file_uploader(
+        "Upload historical signals CSV",
+        type=["csv"],
+    )
+
+    if uploaded is not None or old_path.exists():
+        try:
+            source = uploaded if uploaded is not None else old_path
+
+            df = pd.read_csv(source)
+
+            stats = report(df)
+
+            st.json(stats)
+
+            audited = audit_signals(df)
+
+            st.dataframe(
+                audited,
+                hide_index=True,
+                use_container_width=True,
+            )
+
+            st.download_button(
+                "Download audit report",
+                audited.to_csv(index=False).encode("utf-8"),
+                "audit_report.csv",
+                "text/csv",
+            )
+
+        except Exception as exc:
+            st.error(f"Audit failed: {exc}")
+
+    else:
+        st.info("Upload your old signals_log.csv.")
 
 
 with ml_tab:
+    st.subheader("Walk-forward ML validation")
 
-    render_auto_ml(token)
+    st.info(
+        "Old score-based accuracy is not used. "
+        "Upload independently labelled historical samples."
+    )
 
+    samples = st.file_uploader(
+        "Historical feature and outcome CSV",
+        type=["csv"],
+        key="ml_samples",
+    )
 
-with radar:
+    if samples is not None:
+        try:
+            df = pd.read_csv(samples)
 
-    st.divider()
+            st.json(validate(df))
 
-    render_historical_replay()
+        except Exception as exc:
+            st.error(f"Validation failed: {exc}")
+
+    st.caption(
+        "Validation is separate from live ranking. "
+        "No unvalidated ML model is deployed."
+    )
