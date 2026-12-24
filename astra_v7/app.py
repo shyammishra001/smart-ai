@@ -10,7 +10,7 @@ from engine import detect
 from market import Market, universe_and_contracts
 from options import select_contract
 from ml_validation import validate
-
+from research import ( render_auto_audit, render_auto_ml, render_historical_replay,)
 
 st.set_page_config(
     page_title="ASTRA AI V7",
@@ -18,11 +18,12 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("📡 ASTRA AI V7")
-st.caption(
-    "Pre-Movement Research Scanner | Paper Plans Only"
-)
+st.title("📡 ASTRA AI V7.1")
 
+st.caption(
+    "Live Scanner | Historical Replay | "
+    "Automatic ML Dataset | Walk-Forward Validation"
+)
 st.warning(
     "Experimental strategy. No verified prediction accuracy. "
     "No real orders are placed."
@@ -91,13 +92,24 @@ if run:
         st.error("Access token required.")
 
     elif now.weekday() >= 5:
-        st.warning("Weekend: live scan disabled.")
 
-    elif not WATCH_START <= now.time() < ENTRY_END:
-        st.warning(
-            "Outside research scan window. "
-            "No new paper signals."
-        )
+    st.info(
+        "Weekend research mode active. "
+        "Use historical replay and ML validation."
+    )
+
+    st.session_state["after_hours_v71"] = True
+
+   elif not WATCH_START <= now.time() < ENTRY_END:
+
+    st.info(
+        "🌙 Live market scanning is currently closed. "
+        "Historical Research and ML Validation "
+        "are available below."
+    )
+
+    st.session_state["after_hours_v71"] = True
+
 
     else:
         try:
