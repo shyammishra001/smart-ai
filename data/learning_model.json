@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-24 15:25:43",
-  "samples_learned": 44,
-  "overall_win_rate": 20.5,
+  "updated_at": "2026-12-24 15:34:56",
+  "samples_learned": 45,
+  "overall_win_rate": 20.0,
   "factor_weights": {
     "EMA_TREND": 11.7,
     "VWAP_ALIGN": 9.1,
     "RSI_MOMO": 7.8,
     "VOL_SURGE": 9.75,
     "BREAKOUT_20": 10.4,
-    "MTF_15M": 10.89,
-    "ADX_TREND": 7.67
+    "MTF_15M": 10.62,
+    "ADX_TREND": 7.45
   },
   "factor_stats": {
     "EMA_TREND": {
-      "trades": 44,
+      "trades": 45,
       "wins": 9,
-      "win_rate": 20.5,
+      "win_rate": 20.0,
       "weight": 11.7
     },
     "VWAP_ALIGN": {
@@ -25,34 +25,34 @@
       "weight": 9.1
     },
     "RSI_MOMO": {
-      "trades": 39,
+      "trades": 40,
       "wins": 8,
-      "win_rate": 20.5,
+      "win_rate": 20.0,
       "weight": 7.8
     },
     "VOL_SURGE": {
-      "trades": 41,
+      "trades": 42,
       "wins": 9,
-      "win_rate": 22.0,
+      "win_rate": 21.4,
       "weight": 9.75
     },
     "BREAKOUT_20": {
-      "trades": 41,
+      "trades": 42,
       "wins": 9,
-      "win_rate": 22.0,
+      "win_rate": 21.4,
       "weight": 10.4
     },
     "MTF_15M": {
-      "trades": 19,
+      "trades": 20,
       "wins": 5,
-      "win_rate": 26.3,
-      "weight": 10.89
+      "win_rate": 25.0,
+      "weight": 10.62
     },
     "ADX_TREND": {
-      "trades": 17,
+      "trades": 18,
       "wins": 5,
-      "win_rate": 29.4,
-      "weight": 7.67
+      "win_rate": 27.8,
+      "weight": 7.45
     }
   },
   "symbol_stats": {
@@ -188,14 +188,21 @@
       "win_rate": 66.7,
       "avg_pnl": -2.04,
       "score_adj": 1.7
+    },
+    "SYRMA": {
+      "trades": 1,
+      "wins": 0,
+      "win_rate": 0.0,
+      "avg_pnl": -889.6,
+      "score_adj": -2.5
     }
   },
   "direction_stats": {
     "BEARISH": {
-      "trades": 12,
+      "trades": 13,
       "wins": 0,
       "win_rate": 0.0,
-      "score_adj": -3.5
+      "score_adj": -3.6
     },
     "BULLISH": {
       "trades": 32,
