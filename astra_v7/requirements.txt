@@ -1,0 +1,8 @@
+streamlit>=1.40
+pandas>=2.2
+numpy>=2.0
+requests>=2.32
+python-dotenv>=1.0
+scikit-learn>=1.5
+pytest>=8.0
+tzdata
