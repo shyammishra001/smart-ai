@@ -3,5 +3,5 @@
   "paper_mode": true,
   "paper_min_score": 35.0,
   "auto_trade": true,
-  "trade_segment": "FO"
+  "trade_segment": "EQ"
 }
