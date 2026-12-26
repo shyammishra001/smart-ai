@@ -21,8 +21,8 @@
     "1y"
   ],
   "last_update": "20:02:15 IST",
-  "last_github_sync": "20:02:24 IST",
-  "last_message": "Smart Delta चेक शुरू (1y) — जो डेटा पहले से पूरा है उसे SKIP करके सिर्फ़ आगे का नया डेटा लाएंगे...",
+  "last_github_sync": "20:02:38 IST",
+  "last_message": "✅ पूरा हुआ (1y)! ⏭️ Skipped: 2 | ⬇️ Synced: 134 | 🆕 नई कैंडल्स: 160676।",
   "smart_delta": true,
   "skipped_stocks": 2,
   "downloaded_stocks": 134,
