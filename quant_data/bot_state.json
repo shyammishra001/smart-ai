@@ -1,0 +1,6 @@
+{
+  "capital": 250000.0,
+  "paper_mode": true,
+  "paper_min_score": 35.0,
+  "auto_trade": true
+}
