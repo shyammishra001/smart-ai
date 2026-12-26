@@ -669,6 +669,13 @@
   ],
   "GAIL": [
     {
+      "date": "2026-08-31",
+      "change_pct": 3.74,
+      "prev_day_pct": -0.78,
+      "close": 177.5,
+      "reason_hi": "GAIL shares surged due to optimism that easing West Asian tensions could normalize shipping routes and improve LNG supplies, overshadowing weak quarterly earnings. \n\n**Lesson for traders:** Market sentiment often prioritizes future macro-economic tailwinds over current poor financial results, so always look at the broa"
+    },
+    {
       "date": "2026-11-02",
       "change_pct": 5.41,
       "prev_day_pct": 1.66,
@@ -685,6 +692,13 @@
   ],
   "PFC": [
     {
+      "date": "2026-08-31",
+      "change_pct": -4.46,
+      "prev_day_pct": -1.08,
+      "close": 336.3,
+      "reason_hi": "PFC shares fell because CLSA downgraded the stock’s target price and lowered its profit estimates following mixed Q1FY27 results. \n\n**Lesson for traders:** Always monitor analyst reports and earnings revisions closely, as institutional downgrades can trigger significant selling pressure even if the company remains fund"
+    },
+    {
       "date": "2026-11-30",
       "change_pct": 3.52,
       "prev_day_pct": -1.0,
@@ -693,6 +707,13 @@
     }
   ],
   "PNB": [
+    {
+      "date": "2026-11-19",
+      "change_pct": 3.53,
+      "prev_day_pct": -0.29,
+      "close": 154.85,
+      "reason_hi": "PNB shares rose due to the bank's strong outlook, specifically its reiterated target of 12-13% loan growth for the 2026-27 fiscal year driven by retail demand. \n\n**Lesson for traders:** Positive management guidance regarding future growth targets can act as a powerful catalyst to sustain momentum and drive stocks towar"
+    },
     {
       "date": "2026-11-23",
       "change_pct": -3.59,
@@ -716,6 +737,13 @@
     }
   ],
   "BANKBARODA": [
+    {
+      "date": "2026-11-19",
+      "change_pct": 4.15,
+      "prev_day_pct": -0.15,
+      "close": 285.9,
+      "reason_hi": "Bank of Baroda stock surged because the company reported record-breaking quarterly net and operating profits for Q2 FY2027. A key lesson for traders is that strong fundamental earnings reports often act as powerful catalysts for immediate and sustained price momentum."
+    },
     {
       "date": "2026-11-23",
       "change_pct": -3.97,
@@ -747,6 +775,13 @@
   ],
   "CANBK": [
     {
+      "date": "2026-11-05",
+      "change_pct": 3.87,
+      "prev_day_pct": 0.7,
+      "close": 122.9,
+      "reason_hi": "Canara Bank shares rose due to strong Q1 financial results—highlighted by higher profits and improved asset quality—alongside the positive news that GTL had settled all its outstanding dues and disputes with the bank.\n\n**Lesson for traders:** Positive corporate developments, such as the resolution of long-standing bad"
+    },
+    {
       "date": "2026-11-09",
       "change_pct": 4.21,
       "prev_day_pct": 0.02,
@@ -777,6 +812,13 @@
   ],
   "FEDERALBNK": [
     {
+      "date": "2026-11-11",
+      "change_pct": 5.09,
+      "prev_day_pct": 1.18,
+      "close": 361.6,
+      "reason_hi": "Federal Bank shares surged because the company reported strong growth in both net profit and net interest income for Q3FY26. \n\n**Trader’s Lesson:** Positive earnings surprises often act as a powerful catalyst for immediate price breakouts, making it essential to track quarterly result calendars for high-momentum opport"
+    },
+    {
       "date": "2026-11-23",
       "change_pct": -3.67,
       "prev_day_pct": 2.47,
@@ -799,6 +841,13 @@
     }
   ],
   "AUBANK": [
+    {
+      "date": "2026-10-28",
+      "change_pct": 3.67,
+      "prev_day_pct": -2.42,
+      "close": 879.1,
+      "reason_hi": "AU Small Finance Bank shares rose following the RBI's approval for ICICI Prudential AMC to acquire a significant stake, signaling strong institutional confidence in the bank's fundamentals. The lesson for traders is that regulatory approvals for major stake acquisitions often act as a powerful catalyst for positive pri"
+    },
     {
       "date": "2026-11-05",
       "change_pct": 4.05,
@@ -823,6 +872,13 @@
   ],
   "RBLBANK": [
     {
+      "date": "2026-10-23",
+      "change_pct": -4.25,
+      "prev_day_pct": 0.61,
+      "close": 345.65,
+      "reason_hi": "RBLBANK’s decline was driven by technical retracement and short-term profit booking following a period of consolidation, rather than any specific corporate news. The lesson for traders is that stocks often undergo \"healthy\" pullbacks after failing to gain momentum, so avoid overreacting to price drops that lack fundame"
+    },
+    {
       "date": "2026-11-04",
       "change_pct": 4.15,
       "prev_day_pct": -0.57,
@@ -838,6 +894,13 @@
     }
   ],
   "LICHSGFIN": [
+    {
+      "date": "2026-10-14",
+      "change_pct": -5.14,
+      "prev_day_pct": -0.7,
+      "close": 535.0,
+      "reason_hi": "LIC Housing Finance shares fell due to disappointing Q2 results, where profit growth remained stagnant at just 1.88% alongside weak loan disbursements. The key lesson for traders is to avoid holding stocks through earnings announcements if you are not prepared for volatility triggered by missed growth expectations."
+    },
     {
       "date": "2026-10-30",
       "change_pct": -3.95,
@@ -868,6 +931,13 @@
     }
   ],
   "SHRIRAMFIN": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 6.08,
+      "prev_day_pct": 2.71,
+      "close": 964.0,
+      "reason_hi": "The stock surged 6.08% on November 5, 2026, driven by positive market sentiment and astrological factors highlighted by AstroTradeLab. A key lesson for traders is to distinguish between technical market trends and speculative indicators, ensuring you rely on verified financial data rather than external theories for you"
+    },
     {
       "date": "2026-11-12",
       "change_pct": 3.58,
@@ -2132,6 +2202,13 @@
   ],
   "RECLTD": [
     {
+      "date": "2026-10-27",
+      "change_pct": -3.92,
+      "prev_day_pct": 1.45,
+      "close": 286.5,
+      "reason_hi": "RECLTD shares fell due to persistent technical weakness and heavy selling pressure, evidenced by trading volumes significantly higher than the 20-day average. The key lesson for traders is to avoid \"catching a falling knife\" when a stock shows sustained downward momentum and high-volume distribution."
+    },
+    {
       "date": "2026-10-30",
       "change_pct": -3.56,
       "prev_day_pct": 2.12,
@@ -2140,6 +2217,13 @@
     }
   ],
   "BHEL": [
+    {
+      "date": "2026-11-04",
+      "change_pct": 5.96,
+      "prev_day_pct": 1.28,
+      "close": 423.85,
+      "reason_hi": "BHEL shares surged after the company secured four major project orders from Adani Power valued between ₹20,000 crore and ₹28,000 crore. \n\n**Lesson for traders:** Large-scale contract wins are powerful catalysts that can trigger significant momentum, but always verify if the order size is large enough to materially impa"
+    },
     {
       "date": "2026-11-23",
       "change_pct": -4.14,
@@ -2150,6 +2234,13 @@
   ],
   "SAIL": [
     {
+      "date": "2026-11-16",
+      "change_pct": -4.23,
+      "prev_day_pct": -0.84,
+      "close": 168.75,
+      "reason_hi": "SAIL shares fell because the government announced a stake sale of up to 289 million shares at a discounted floor price. \n\n**Lesson for traders:** Be cautious when the government announces \"OFS\" (Offer for Sale) events, as the influx of supply at a discounted price often triggers immediate selling pressure to align the"
+    },
+    {
       "date": "2026-11-18",
       "change_pct": -4.27,
       "prev_day_pct": 1.52,
@@ -2158,6 +2249,13 @@
     }
   ],
   "IDFCFIRSTB": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 4.11,
+      "prev_day_pct": 2.09,
+      "close": 77.8,
+      "reason_hi": "IDFC First Bank shares surged because the company reported strong Q4 FY26 results, highlighted by a significant rise in total income to Rs 121.83 billion and a notable reduction in loan provisions. A key lesson for traders is that improving asset quality—evidenced by lower provisions—is often a stronger catalyst for st"
+    },
     {
       "date": "2026-11-19",
       "change_pct": 4.37,
@@ -2168,6 +2266,13 @@
   ],
   "BANDHANBNK": [
     {
+      "date": "2026-10-29",
+      "change_pct": 4.17,
+      "prev_day_pct": 2.27,
+      "close": 161.84,
+      "reason_hi": "Bandhan Bank shares surged because the company reported a five-fold increase in quarterly net profit, driven by lower provisions and better asset quality. \n\n**Lesson for traders:** Strong earnings reports often trigger immediate price momentum, but always verify if the profit growth is driven by sustainable operational"
+    },
+    {
       "date": "2026-10-30",
       "change_pct": -4.64,
       "prev_day_pct": 4.17,
@@ -2177,6 +2282,13 @@
   ],
   "MUTHOOTFIN": [
     {
+      "date": "2026-11-05",
+      "change_pct": 4.77,
+      "prev_day_pct": 7.18,
+      "close": 2839.0,
+      "reason_hi": "Muthoot Finance shares surged due to strong second-quarter financial results and a positive outlook driven by rising gold prices. \n\n**Lesson for traders:** Strong earnings reports combined with favorable macroeconomic trends (like rising gold prices) often act as powerful catalysts for breaking through 52-week highs."
+    },
+    {
       "date": "2026-11-18",
       "change_pct": -3.97,
       "prev_day_pct": -1.01,
@@ -2185,6 +2297,13 @@
     }
   ],
   "M&MFIN": [
+    {
+      "date": "2026-10-27",
+      "change_pct": -6.59,
+      "prev_day_pct": 0.85,
+      "close": 260.85,
+      "reason_hi": "The stock fell primarily due to a sharp market reaction following its September quarter earnings report, despite the company posting strong growth. \n\n**Lesson for traders:** A company’s strong financial performance does not guarantee a stock price increase if the market has already \"priced in\" those expectations or if"
+    },
     {
       "date": "2026-11-05",
       "change_pct": 5.52,
@@ -2353,6 +2472,15 @@
       "prev_day_pct": 2.65,
       "close": 1766.9,
       "reason_hi": "The stock surged due to positive market sentiment and strong buying momentum following a previous day of gains. A key lesson for traders is that stocks often exhibit \"momentum follow-through,\" where a breakout on high volume tends to attract further buying interest in the short term."
+    }
+  ],
+  "IRCTC": [
+    {
+      "date": "2026-09-18",
+      "change_pct": 4.32,
+      "prev_day_pct": 0.89,
+      "close": 476.75,
+      "reason_hi": "IRCTC shares surged because the company announced a waiver of convenience fees on flight bookings for its upcoming 24th Foundation Day. A key lesson for traders is that promotional news often triggers short-term sentiment-driven rallies, even if the impact on long-term profitability is limited."
     }
   ]
 }
