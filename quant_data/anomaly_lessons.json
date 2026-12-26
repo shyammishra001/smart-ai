@@ -208,6 +208,13 @@
   ],
   "ADANIENT": [
     {
+      "date": "2026-11-04",
+      "change_pct": 4.47,
+      "prev_day_pct": -0.84,
+      "close": 2709.2,
+      "reason_hi": "There is no specific public news or fundamental catalyst identified for the price movement of ADANIENT on November 4, 2026. \n\n**Lesson for traders:** Avoid chasing price spikes that lack clear news or volume-backed catalysts, as they are often driven by technical noise or market speculation rather than sustainable valu"
+    },
+    {
       "date": "2026-12-21",
       "change_pct": -5.03,
       "prev_day_pct": -0.66,
@@ -216,6 +223,13 @@
     }
   ],
   "HCLTECH": [
+    {
+      "date": "2026-11-26",
+      "change_pct": 6.42,
+      "prev_day_pct": 1.15,
+      "close": 1468.6,
+      "reason_hi": "HCL Technologies surged due to a bullish \"Outperform\" rating from Bernstein and a broader recovery in the IT sector fueled by renewed foreign investment. \n\n**Lesson for traders:** Analyst upgrades from reputable firms can act as powerful catalysts, often triggering strong momentum when they align with positive sector-w"
+    },
     {
       "date": "2026-12-04",
       "change_pct": 4.37,
@@ -240,6 +254,13 @@
   ],
   "WIPRO": [
     {
+      "date": "2026-10-30",
+      "change_pct": 4.32,
+      "prev_day_pct": 3.04,
+      "close": 198.31,
+      "reason_hi": "Wipro’s share price rose due to positive investor sentiment following strong Q2 financial results, highlighted by a 16.5% operating margin and $2,595 million in bookings. A key lesson for traders is that consistent growth in quarterly bookings and margins often acts as a powerful catalyst for sustained bullish momentum"
+    },
+    {
       "date": "2026-11-26",
       "change_pct": 3.96,
       "prev_day_pct": 0.0,
@@ -258,6 +279,13 @@
   ],
   "INDUSINDBK": [
     {
+      "date": "2026-11-23",
+      "change_pct": -3.99,
+      "prev_day_pct": 8.59,
+      "close": 963.0,
+      "reason_hi": "IndusInd Bank shares fell after the bank terminated its former CEO and invoked clawback provisions following an internal probe into a 2025 derivatives accounting scandal. \n\n**Lesson for traders:** Always prioritize fundamental transparency, as leadership instability and accounting irregularities often trigger sharp, ne"
+    },
+    {
       "date": "2026-12-09",
       "change_pct": 4.32,
       "prev_day_pct": 0.59,
@@ -266,6 +294,13 @@
     }
   ],
   "TECHM": [
+    {
+      "date": "2026-10-16",
+      "change_pct": 8.48,
+      "prev_day_pct": 4.75,
+      "close": 895.0,
+      "reason_hi": "Tech Mahindra shares surged because the company reported a strong 8.2% quarter-on-quarter increase in net profit for Q2 FY27. A key lesson for traders is that positive earnings surprises often trigger significant momentum, making it essential to monitor quarterly results for potential breakout opportunities."
+    },
     {
       "date": "2026-11-30",
       "change_pct": 4.8,
@@ -289,6 +324,13 @@
     }
   ],
   "DRREDDY": [
+    {
+      "date": "2026-10-26",
+      "change_pct": 6.62,
+      "prev_day_pct": -0.77,
+      "close": 1310.9,
+      "reason_hi": "Dr. Reddy's stock rose significantly as investors reacted positively to the company's recent DCGI approval for its new cancer treatment, Zytorvi. \n\n**Trader's Lesson:** Regulatory approvals for new drugs often act as major catalysts that can trigger sustained upward momentum, making it essential to track a pharmaceutic"
+    },
     {
       "date": "2026-12-07",
       "change_pct": 3.86,
@@ -322,6 +364,13 @@
   ],
   "BPCL": [
     {
+      "date": "2026-11-05",
+      "change_pct": 4.07,
+      "prev_day_pct": 2.63,
+      "close": 317.1,
+      "reason_hi": "BPCL shares surged because the Union Budget 2026 provided policy relief by ruling out excise duty hikes on fuel, easing concerns for oil marketing companies. A key lesson for traders is to monitor government policy announcements closely, as they can rapidly shift sentiment for regulated sectors like energy."
+    },
+    {
       "date": "2026-12-02",
       "change_pct": -3.85,
       "prev_day_pct": -2.86,
@@ -330,6 +379,13 @@
     }
   ],
   "DIVISLAB": [
+    {
+      "date": "2026-11-25",
+      "change_pct": 4.58,
+      "prev_day_pct": 0.2,
+      "close": 11716.5,
+      "reason_hi": "Divi's Laboratories surged after reporting a 35% year-on-year revenue growth for Q2 FY27, bolstered by strong performance in its custom synthesis and peptides segments. A key lesson for traders is that robust earnings growth in specialized business units often acts as a powerful catalyst for institutional buying and po"
+    },
     {
       "date": "2026-11-30",
       "change_pct": 5.18,
@@ -1199,6 +1255,96 @@
       "prev_day_pct": -1.6,
       "close": 163.0,
       "reason_hi": "Tata Steel's stock dropped because investors reacted negatively to the company's agreement to acquire a promoter stake in APL Apollo. A key lesson for traders is that market sentiment often turns bearish when a company announces an acquisition that raises concerns about capital allocation or dilution."
+    }
+  ],
+  "ADANIPORTS": [
+    {
+      "date": "2026-10-29",
+      "change_pct": 6.29,
+      "prev_day_pct": 0.39,
+      "close": 1872.0,
+      "reason_hi": "Adani Ports stock rose because the company increased its full-year guidance and reported strong EBITDA margin growth in its international operations following its earnings announcement. A key lesson for traders is that upward revisions to future guidance often carry more weight with investors than current earnings resu"
+    }
+  ],
+  "ASIANPAINT": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 4.36,
+      "prev_day_pct": -0.8,
+      "close": 2523.8,
+      "reason_hi": "Asian Paints shares rose on November 5 primarily due to a positive market reaction to the resignation of the Birla Opus CEO, which eased competitive pressure concerns, alongside a decline in crude oil prices. \n\n**Lesson for traders:** Monitor leadership changes and raw material costs closely, as they can trigger signif"
+    }
+  ],
+  "ULTRACEMCO": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 3.67,
+      "prev_day_pct": 0.99,
+      "close": 12250.0,
+      "reason_hi": "UltraTech Cement’s stock movement was driven entirely by market forces, as the company confirmed there were no specific corporate events or news behind the price change. The lesson for traders is that price volatility often occurs due to broader market sentiment or technical factors rather than company-specific develop"
+    }
+  ],
+  "TITAN": [
+    {
+      "date": "2026-11-18",
+      "change_pct": -5.3,
+      "prev_day_pct": -0.04,
+      "close": 4648.1,
+      "reason_hi": "Titan Company shares fell due to a sharp correction in precious metal prices, which triggered a broader sell-off across the jewellery sector. The lesson for traders is to monitor commodity price trends, as they directly impact the profit margins and market sentiment for retail jewellery stocks."
+    }
+  ],
+  "BAJAJFINSV": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 4.47,
+      "prev_day_pct": 2.24,
+      "close": 1835.0,
+      "reason_hi": "Bajaj Finserv shares rose due to strong profit growth and robust performance in its lending business following a positive earnings report. A key lesson for traders is that stocks often sustain momentum when earnings results exceed market expectations."
+    }
+  ],
+  "JSWSTEEL": [
+    {
+      "date": "2026-11-02",
+      "change_pct": 5.13,
+      "prev_day_pct": -0.75,
+      "close": 1309.9,
+      "reason_hi": "JSW Steel shares surged due to strong investor sentiment and sector-wide momentum that saw the stock outperform its peers. A key lesson for traders is to monitor sector trends, as stocks often experience amplified gains when they show leadership within a rallying industry."
+    }
+  ],
+  "COALINDIA": [
+    {
+      "date": "2026-11-02",
+      "change_pct": 4.88,
+      "prev_day_pct": -1.04,
+      "close": 408.0,
+      "reason_hi": "Coal India shares surged because the company reported a strong 19% year-on-year increase in coal production and offtake for October 2026. \n\n**Lesson for traders:** Positive operational data often acts as a powerful catalyst for price breakouts, making it essential to track a company's monthly production reports."
+    }
+  ],
+  "ONGC": [
+    {
+      "date": "2026-11-12",
+      "change_pct": -4.39,
+      "prev_day_pct": 0.56,
+      "close": 224.5,
+      "reason_hi": "ONGC shares fell due to negative market sentiment and investor apprehension following recent sector-specific developments. A key lesson for traders is to avoid \"catching a falling knife\" during a gap-down opening, as initial momentum often leads to further intraday declines."
+    }
+  ],
+  "BRITANNIA": [
+    {
+      "date": "2026-11-25",
+      "change_pct": 5.08,
+      "prev_day_pct": -1.41,
+      "close": 5076.2,
+      "reason_hi": "Britannia Industries shares surged because the company reported strong financial results for the second quarter of fiscal year 2026. A key lesson for traders is that positive earnings surprises often act as a powerful catalyst for immediate price appreciation, making it essential to monitor scheduled corporate result a"
+    }
+  ],
+  "EICHERMOT": [
+    {
+      "date": "2026-11-19",
+      "change_pct": 4.66,
+      "prev_day_pct": -1.64,
+      "close": 8058.5,
+      "reason_hi": "Eicher Motors surged due to a broad-based rally in the automobile sector that lifted the entire index. A key lesson for traders is that individual stocks often move in tandem with their sector, making it essential to monitor industry-wide trends rather than just company-specific news."
     }
   ]
 }
