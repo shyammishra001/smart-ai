@@ -946,6 +946,13 @@
   ],
   "MPHASIS": [
     {
+      "date": "2026-12-07",
+      "change_pct": 4.73,
+      "prev_day_pct": -0.5,
+      "close": 2480.0,
+      "reason_hi": "The stock rose due to renewed investor interest in India’s IT services sector, bolstered by Mphasis' strong positioning in digital transformation and BFSI technology. A key lesson for traders is that sector-wide sentiment often acts as a powerful catalyst, amplifying the impact of a company's specific market strengths."
+    },
+    {
       "date": "2026-12-15",
       "change_pct": 4.33,
       "prev_day_pct": 0.79,
@@ -978,6 +985,13 @@
   ],
   "TATAELXSI": [
     {
+      "date": "2026-12-08",
+      "change_pct": -3.54,
+      "prev_day_pct": 6.85,
+      "close": 3927.0,
+      "reason_hi": "Tata Elxsi shares fell due to a broader market correction and profit-booking following a sharp rally in the previous session. The key lesson for traders is to avoid \"chasing\" stocks after a massive single-day spike, as they are often prone to immediate pullbacks."
+    },
+    {
       "date": "2026-12-09",
       "change_pct": 6.44,
       "prev_day_pct": -3.54,
@@ -1002,6 +1016,13 @@
     }
   ],
   "PAYTM": [
+    {
+      "date": "2026-11-30",
+      "change_pct": 5.56,
+      "prev_day_pct": -1.53,
+      "close": 1838.7,
+      "reason_hi": "Paytm shares surged due to improved profitability, optimism surrounding potential UPI transaction charges, and increased institutional investor participation. \n\n**Lesson for traders:** Market sentiment often shifts from bearish to bullish when a company demonstrates a clear path to sustainable profitability and gains b"
+    },
     {
       "date": "2026-12-02",
       "change_pct": -3.8,
