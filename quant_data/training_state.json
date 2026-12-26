@@ -6,17 +6,17 @@
   "calls_per_sec": 4.0,
   "learn_reasons": true,
   "backup_candles_github": true,
-  "current_symbol": "AXISBANK,HINDUNILVR+3",
+  "current_symbol": "TATAMOTORS,M&M+3",
   "current_tf": "1wk",
-  "done_stocks": 10,
+  "done_stocks": 20,
   "total_stocks": 136,
-  "candles_learned": 206779,
-  "anomalies_learned": 83,
+  "candles_learned": 212051,
+  "anomalies_learned": 84,
   "github_candle_files": 132,
   "completed_stages": [
     "1w"
   ],
-  "last_update": "16:18:30 IST",
-  "last_github_sync": "16:18:36 IST",
+  "last_update": "16:18:53 IST",
+  "last_github_sync": "16:18:59 IST",
   "last_message": "✅ SWIGGY (YAHOO NSE) के सभी 7 TF (2873 पैटर्न) ट्रेन और GitHub quant_data/candles/SWIGGY.json में सेव हो गए!"
 }
