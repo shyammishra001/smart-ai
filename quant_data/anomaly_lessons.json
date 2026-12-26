@@ -73,6 +73,13 @@
   ],
   "TCS": [
     {
+      "date": "2026-11-23",
+      "change_pct": 3.53,
+      "prev_day_pct": 1.43,
+      "close": 2460.0,
+      "reason_hi": "TCS shares rose due to broad-based buying interest across the entire IT sector, which saw the Nifty IT index climb significantly. \n\n**Lesson for traders:** Monitoring sector-wide trends is crucial, as individual stocks often move in tandem with their broader industry index."
+    },
+    {
       "date": "2026-11-26",
       "change_pct": 4.89,
       "prev_day_pct": 0.0,
@@ -96,6 +103,13 @@
   ],
   "ICICIBANK": [
     {
+      "date": "2026-11-06",
+      "change_pct": 4.75,
+      "prev_day_pct": 5.33,
+      "close": 1571.2,
+      "reason_hi": "ICICIBANK shares surged due to strong buying interest, renewed foreign institutional investment, and positive sentiment across the banking sector. A key lesson for traders is that institutional capital flows are often the primary catalyst for sustained, high-momentum rallies."
+    },
+    {
       "date": "2026-11-30",
       "change_pct": 5.75,
       "prev_day_pct": -1.09,
@@ -104,6 +118,13 @@
     }
   ],
   "INFY": [
+    {
+      "date": "2026-10-16",
+      "change_pct": 4.61,
+      "prev_day_pct": 2.02,
+      "close": 1161.2,
+      "reason_hi": "Infosys shares surged due to the company's positive quarterly financial results, which exceeded market expectations. A key lesson for traders is that strong earnings reports often act as a primary catalyst for significant price breakouts, regardless of broader market sentiment."
+    },
     {
       "date": "2026-11-26",
       "change_pct": 4.69,
@@ -136,6 +157,13 @@
     }
   ],
   "BHARTIARTL": [
+    {
+      "date": "2026-11-03",
+      "change_pct": 3.77,
+      "prev_day_pct": 0.82,
+      "close": 2065.0,
+      "reason_hi": "Bharti Airtel shares rose because the board approved the acquisition of an additional 5% stake in its infrastructure arm, Indus Towers. A key lesson for traders is that news of strategic consolidation or increased ownership in core subsidiaries often signals management's confidence, frequently acting as a positive cata"
+    },
     {
       "date": "2026-11-30",
       "change_pct": 3.79,
@@ -1072,6 +1100,105 @@
       "prev_day_pct": 1.0,
       "close": 1890.0,
       "reason_hi": "एक महत्वपूर्ण पनडुब्बी परियोजना सहित प्रमुख रक्षा अनुबंधों को अंतिम रूप दिए जाने की उम्मीद को लेकर निवेशकों की मजबूत आशावाद के कारण मझगांव डॉक के शेयरों में तेजी आई। \n\n**व्यापारियों के लिए सबक:** बाजार की धारणा अक्सर बड़े पैमाने पर सरकारी आदेशों की प्रत्याशा के आधार पर बदलती है, इसलिए परियोजना पाइपलाइन से संबंधित समाचारों पर नज़र रखें"
+    }
+  ],
+  "RELIANCE": [
+    {
+      "date": "2026-11-02",
+      "change_pct": 11.6,
+      "prev_day_pct": -0.21,
+      "close": 1300.0,
+      "reason_hi": "Reliance Industries shares surged due to the company reporting record-breaking Q2FY27 consolidated profits. A key lesson for traders is that strong fundamental earnings reports often act as powerful catalysts for significant, high-volume price breakouts."
+    }
+  ],
+  "HDFCBANK": [
+    {
+      "date": "2026-11-06",
+      "change_pct": 3.72,
+      "prev_day_pct": 3.16,
+      "close": 788.25,
+      "reason_hi": "HDFC Bank shares surged due to high trading volumes and the official appointment of Anup Bagchi as the new Managing Director and CEO. A key lesson for traders is that significant leadership changes, when paired with strong market participation, often act as a powerful catalyst for sustained bullish momentum."
+    }
+  ],
+  "ITC": [
+    {
+      "date": "2026-11-16",
+      "change_pct": 3.54,
+      "prev_day_pct": 0.33,
+      "close": 295.1,
+      "reason_hi": "ITC shares surged because investors reacted positively to the strong growth outlook for its personal care brands, Savlon and Nimyle, which are projected to double consumer spending to over Rs 2,000 crore. \n\n**Lesson for traders:** Positive long-term growth projections for specific business segments can act as a powerfu"
+    }
+  ],
+  "LT": [
+    {
+      "date": "2026-10-28",
+      "change_pct": 3.72,
+      "prev_day_pct": -0.4,
+      "close": 3801.3,
+      "reason_hi": "Larsen & Toubro shares surged because the company reported a strong 32.5% year-on-year increase in net profit for the September quarter, fueled by robust revenue growth. \n\n**Lesson for traders:** Positive earnings surprises often act as a powerful catalyst for price breakouts, making it essential to monitor quarterly r"
+    }
+  ],
+  "KOTAKBANK": [
+    {
+      "date": "2026-10-29",
+      "change_pct": 4.32,
+      "prev_day_pct": -0.56,
+      "close": 459.0,
+      "reason_hi": "Kotak Mahindra Bank shares surged following strong Q2 FY27 earnings, highlighted by a robust 24.7% year-on-year growth in net advances. \n\n**Lesson for traders:** Positive earnings surprises and strong loan growth are powerful catalysts that can quickly reverse a stock's recent downward momentum."
+    }
+  ],
+  "AXISBANK": [
+    {
+      "date": "2026-11-23",
+      "change_pct": -3.97,
+      "prev_day_pct": 4.72,
+      "close": 1388.6,
+      "reason_hi": "The exact reason for the decline remains unclear, though it is likely attributed to profit booking following the stock's recent gains. The key lesson for traders is to avoid chasing rallies, as even strong financial results can trigger a \"sell the news\" reaction if the market is overextended."
+    }
+  ],
+  "HINDUNILVR": [
+    {
+      "date": "2026-11-25",
+      "change_pct": 6.08,
+      "prev_day_pct": -1.63,
+      "close": 2141.8,
+      "reason_hi": "Hindustan Unilever shares surged primarily due to the announcement of a ₹19 per share interim dividend and positive analyst upgrades. A key lesson for traders is that dividend announcements and bullish brokerage sentiment can act as strong catalysts to reverse a stock's downward momentum."
+    }
+  ],
+  "BAJFINANCE": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 7.65,
+      "prev_day_pct": 2.47,
+      "close": 1070.0,
+      "reason_hi": "Bajaj Finance shares surged following the successful completion of a Rs 11,700 crore qualified institutional placement (QIP), which bolstered investor confidence in the company's capital position. \n\n**Lesson for traders:** Significant capital raises often trigger short-term volatility, but strong institutional backing"
+    }
+  ],
+  "MARUTI": [
+    {
+      "date": "2026-11-19",
+      "change_pct": 7.58,
+      "prev_day_pct": 0.06,
+      "close": 13589.0,
+      "reason_hi": "Maruti Suzuki’s stock surged due to a broader rally in the auto sector fueled by falling crude oil prices, which lowered input and operational costs. The lesson for traders is to monitor commodity prices like crude oil, as they often act as a significant tailwind for automotive profit margins."
+    }
+  ],
+  "M&M": [
+    {
+      "date": "2026-11-19",
+      "change_pct": 4.46,
+      "prev_day_pct": -1.17,
+      "close": 3509.0,
+      "reason_hi": "M&M shares surged as analysts highlighted the company's strong positioning to benefit from India’s rapid economic growth and rising financialization of savings. \n\n**Lesson for traders:** Macroeconomic tailwinds and structural growth trends can act as powerful catalysts that drive significant price momentum, even after"
+    }
+  ],
+  "TATASTEEL": [
+    {
+      "date": "2026-11-23",
+      "change_pct": -8.43,
+      "prev_day_pct": -1.6,
+      "close": 163.0,
+      "reason_hi": "Tata Steel's stock dropped because investors reacted negatively to the company's agreement to acquire a promoter stake in APL Apollo. A key lesson for traders is that market sentiment often turns bearish when a company announces an acquisition that raises concerns about capital allocation or dilution."
     }
   ]
 }
