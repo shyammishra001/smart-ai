@@ -6,13 +6,13 @@
   "calls_per_sec": 5.0,
   "learn_reasons": false,
   "backup_candles_github": true,
-  "current_symbol": "ULTRACEMCO,TITAN+3",
+  "current_symbol": "VBL,SIEMENS+3",
   "current_tf": "1wk",
-  "done_stocks": 30,
+  "done_stocks": 60,
   "total_stocks": 136,
-  "candles_learned": 1584660,
+  "candles_learned": 1623020,
   "anomalies_learned": 507,
-  "github_candle_files": 133,
+  "github_candle_files": 134,
   "completed_stages": [
     "1w",
     "1m",
@@ -20,11 +20,11 @@
     "6m",
     "1y"
   ],
-  "last_update": "19:56:53 IST",
-  "last_github_sync": "19:56:59 IST",
+  "last_update": "19:58:18 IST",
+  "last_github_sync": "19:58:26 IST",
   "last_message": "Smart Delta चेक शुरू (1y) — जो डेटा पहले से पूरा है उसे SKIP करके सिर्फ़ आगे का नया डेटा लाएंगे...",
   "smart_delta": true,
-  "skipped_stocks": 0,
-  "downloaded_stocks": 30,
-  "new_candles_added": 35641
+  "skipped_stocks": 1,
+  "downloaded_stocks": 59,
+  "new_candles_added": 70053
 }
