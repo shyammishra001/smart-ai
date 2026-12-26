@@ -507,6 +507,13 @@
   ],
   "LUPIN": [
     {
+      "date": "2026-12-18",
+      "change_pct": 3.76,
+      "prev_day_pct": 2.38,
+      "close": 2285.0,
+      "reason_hi": "Lupin’s stock surged because the company received FDA approval for its Sitagliptin tablets, triggering a positive market reaction for the second consecutive day. A key lesson for traders is that regulatory approvals are major catalysts that often create sustained momentum, making them high-impact events to monitor."
+    },
+    {
       "date": "2026-12-21",
       "change_pct": -5.09,
       "prev_day_pct": 3.76,
@@ -534,6 +541,13 @@
   ],
   "TVSMOTOR": [
     {
+      "date": "2026-12-01",
+      "change_pct": -5.26,
+      "prev_day_pct": 1.93,
+      "close": 4371.0,
+      "reason_hi": "TVS Motor fell due to a broad market correction and sustained selling pressure from Foreign Institutional Investors (FIIs) that impacted high-valuation stocks. \n\n**Lesson for traders:** When the broader market enters a correction phase, even fundamentally strong stocks with high valuations are susceptible to sharp decl"
+    },
+    {
       "date": "2026-12-11",
       "change_pct": 3.7,
       "prev_day_pct": -1.91,
@@ -543,6 +557,13 @@
   ],
   "BHARATFORG": [
     {
+      "date": "2026-12-08",
+      "change_pct": 6.8,
+      "prev_day_pct": 2.11,
+      "close": 1967.2,
+      "reason_hi": "Bharat Forge shares surged due to a strong momentum-driven rally reported by business news outlets. A key lesson for traders is that stocks often sustain their upward trajectory when they successfully defend their opening price, signaling strong buyer conviction."
+    },
+    {
       "date": "2026-12-09",
       "change_pct": -4.0,
       "prev_day_pct": 6.8,
@@ -551,6 +572,13 @@
     }
   ],
   "MOTHERSON": [
+    {
+      "date": "2026-11-30",
+      "change_pct": 7.08,
+      "prev_day_pct": -1.89,
+      "close": 172.93,
+      "reason_hi": "Motherson Sumi Wiring shares surged after brokerage firm Nuvama issued a positive report, maintaining a \"Buy\" rating with a target price of ₹57. \n\n**Lesson for traders:** Pay close attention to analyst upgrades and target price revisions, as they often act as immediate catalysts for significant price momentum."
+    },
     {
       "date": "2026-12-01",
       "change_pct": -3.88,
@@ -570,6 +598,13 @@
   ],
   "BOSCHLTD": [
     {
+      "date": "2026-12-23",
+      "change_pct": 19.48,
+      "prev_day_pct": -3.3,
+      "close": 3270.0,
+      "reason_hi": "Bosch shares surged because the company announced December 23 as the record date for a 1:5 stock split and a 3:1 bonus issue. \n\n**Lesson for traders:** Corporate actions like stock splits and bonus issues often trigger short-term buying momentum, but always verify the record date to understand when the price adjustment"
+    },
+    {
       "date": "2026-12-24",
       "change_pct": -11.31,
       "prev_day_pct": 19.48,
@@ -587,6 +622,13 @@
     }
   ],
   "VOLTAS": [
+    {
+      "date": "2026-12-08",
+      "change_pct": 3.83,
+      "prev_day_pct": 0.86,
+      "close": 1251.0,
+      "reason_hi": "Voltas shares rose because the company announced plans to increase prices for its room air conditioners starting in January. \n\n**Lesson for traders:** Market sentiment often reacts positively to news of price hikes, as investors view them as a sign of strong pricing power and potential margin expansion."
+    },
     {
       "date": "2026-12-24",
       "change_pct": -4.4,
@@ -606,6 +648,13 @@
   ],
   "DIXON": [
     {
+      "date": "2026-12-07",
+      "change_pct": 5.41,
+      "prev_day_pct": -3.14,
+      "close": 13477.0,
+      "reason_hi": "Dixon Technologies shares rose after the Inter-Ministerial Committee approved the company's proposed joint venture with Vivo Mobile India. \n\n**Lesson for traders:** Regulatory approvals for strategic partnerships are major catalysts that can quickly reverse a stock's recent downward momentum."
+    },
+    {
       "date": "2026-12-09",
       "change_pct": -5.64,
       "prev_day_pct": 1.4,
@@ -614,6 +663,13 @@
     }
   ],
   "CROMPTON": [
+    {
+      "date": "2026-12-11",
+      "change_pct": 4.97,
+      "prev_day_pct": -0.42,
+      "close": 202.72,
+      "reason_hi": "There is no specific public reason cited for the stock's surge on December 11, 2026. A key lesson for traders is to avoid chasing price spikes that lack clear fundamental or news-based catalysts, as these moves are often driven by technical volatility or speculative volume."
+    },
     {
       "date": "2026-12-21",
       "change_pct": 4.22,
