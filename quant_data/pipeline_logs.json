@@ -1,6 +1,6 @@
 [
   {
-    "time": "20:39:03 IST",
+    "time": "20:45:29 IST",
     "symbol": "BOSCHLTD",
     "strike": "BOSCHLTD 2900 PE",
     "score": 85.0,
@@ -12,11 +12,11 @@
     "news_note": "पॉजिटिव खबर (+3/-2)"
   },
   {
-    "time": "20:39:03 IST",
+    "time": "20:45:29 IST",
     "symbol": "LICHSGFIN",
     "strike": "LICHSGFIN 570 CE",
     "score": 73.0,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "PASS (BULLISH)",
     "stage3_tech": "FAIL (Vol 2.27x, RSI 39.9)",
     "stage4_risk": "PASS (RR 1:2.0, ₹49335.0)",
@@ -24,7 +24,7 @@
     "news_note": "पॉजिटिव खबर (+4/-1)"
   },
   {
-    "time": "20:39:03 IST",
+    "time": "20:45:29 IST",
     "symbol": "PAYTM",
     "strike": "PAYTM NO TRADE",
     "score": 60.9,
@@ -36,11 +36,11 @@
     "news_note": "नेगेटिव खबर (+6/-8)"
   },
   {
-    "time": "20:39:03 IST",
+    "time": "20:45:29 IST",
     "symbol": "VOLTAS",
     "strike": "VOLTAS 1150 PE",
     "score": 57.5,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "FAIL (Vol 0.65x, RSI 35.0)",
     "stage4_risk": "PASS (RR 1:1.99, ₹49262.5)",
@@ -48,11 +48,11 @@
     "news_note": "पॉजिटिव खबर (+4/-2)"
   },
   {
-    "time": "20:39:03 IST",
+    "time": "20:45:29 IST",
     "symbol": "COLPAL",
     "strike": "COLPAL 1600 PE",
     "score": 57.1,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
     "stage4_risk": "PASS (RR 1:1.99, ₹49937.5)",
@@ -60,11 +60,11 @@
     "news_note": "पॉजिटिव खबर (+1/-0)"
   },
   {
-    "time": "20:39:03 IST",
+    "time": "20:45:29 IST",
     "symbol": "SHREECEM",
     "strike": "SHREECEM 22000 PE",
     "score": 56.8,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (Vol 1.86x, RSI 15.9)",
     "stage4_risk": "PASS (RR 1:2.0, ₹27495.0)",
@@ -72,23 +72,23 @@
     "news_note": "सामान्य खबर"
   },
   {
-    "time": "20:39:05 IST",
+    "time": "20:45:29 IST",
     "symbol": "M&MFIN",
     "strike": "M&MFIN NO TRADE",
     "score": 53.1,
     "stage1_find": "NO_TRADE (NO_TRADE)",
     "stage2_news": "BLOCK (BULLISH)",
-    "stage3_tech": "FAIL (Vol 2.77x, RSI 20.2)",
+    "stage3_tech": "PASS",
     "stage4_risk": "PASS (RR 1:1.94, ₹49920.0)",
     "decision": "BOUGHT",
     "news_note": "पॉजिटिव खबर (+4/-1)"
   },
   {
-    "time": "20:39:04 IST",
+    "time": "20:45:29 IST",
     "symbol": "INDIGO",
     "strike": "INDIGO 5300 PE",
     "score": 51.3,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
     "stage4_risk": "PASS (RR 1:2.0, ₹46375.0)",
@@ -96,11 +96,11 @@
     "news_note": "पॉजिटिव खबर (+4/-1)"
   },
   {
-    "time": "20:39:05 IST",
+    "time": "20:45:29 IST",
     "symbol": "BEL",
     "strike": "BEL 410 PE",
     "score": 55.1,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
     "stage4_risk": "PASS (RR 1:1.96, ₹49955.0)",
@@ -108,11 +108,11 @@
     "news_note": "पॉजिटिव खबर (+11/-3)"
   },
   {
-    "time": "20:39:05 IST",
+    "time": "20:45:29 IST",
     "symbol": "LODHA",
     "strike": "LODHA 1200 PE",
     "score": 54.8,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (Vol 0.73x, RSI 40.4)",
     "stage4_risk": "PASS (RR 1:2.0, ₹49005.0)",
@@ -120,11 +120,11 @@
     "news_note": "सामान्य खबर"
   },
   {
-    "time": "20:39:05 IST",
+    "time": "20:45:29 IST",
     "symbol": "GODREJCP",
     "strike": "GODREJCP 850 PE",
     "score": 52.0,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "FAIL (Vol 0.55x, RSI 13.1)",
     "stage4_risk": "PASS (RR 1:1.98, ₹49820.0)",
@@ -132,11 +132,11 @@
     "news_note": "पॉजिटिव खबर (+4/-3)"
   },
   {
-    "time": "20:39:05 IST",
+    "time": "20:45:29 IST",
     "symbol": "MPHASIS",
     "strike": "MPHASIS 2250 PE",
     "score": 50.3,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "FAIL (Vol 0.45x, RSI 43.3)",
     "stage4_risk": "PASS (RR 1:2.0, ₹48195.0)",
@@ -144,11 +144,11 @@
     "news_note": "पॉजिटिव खबर (+2/-1)"
   },
   {
-    "time": "20:39:05 IST",
+    "time": "20:45:29 IST",
     "symbol": "COFORGE",
     "strike": "COFORGE 2200 PE",
     "score": 50.0,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "FAIL (Vol 0.89x, RSI 55.8)",
     "stage4_risk": "PASS (RR 1:2.0, ₹49050.0)",
@@ -156,11 +156,11 @@
     "news_note": "पॉजिटिव खबर (+11/-0)"
   },
   {
-    "time": "20:39:06 IST",
+    "time": "20:45:29 IST",
     "symbol": "TECHM",
     "strike": "TECHM 890 PE",
     "score": 47.7,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (Vol 0.74x, RSI 44.8)",
     "stage4_risk": "PASS (RR 1:2.0, ₹48950.0)",
@@ -168,11 +168,11 @@
     "news_note": "सामान्य खबर"
   },
   {
-    "time": "20:39:06 IST",
+    "time": "20:45:29 IST",
     "symbol": "OBEROIRLTY",
     "strike": "OBEROIRLTY 1750 PE",
     "score": 47.5,
-    "stage1_find": "FAIL (<75.0)",
+    "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (Vol 0.52x, RSI 26.1)",
     "stage4_risk": "PASS (RR 1:2.0, ₹48400.0)",
