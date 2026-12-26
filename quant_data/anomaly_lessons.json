@@ -189,6 +189,13 @@
   ],
   "HCLTECH": [
     {
+      "date": "2026-12-04",
+      "change_pct": 4.37,
+      "prev_day_pct": -1.18,
+      "close": 1438.8,
+      "reason_hi": "HCLTech shares surged due to a positive \"Outperform\" initiation by brokerage firm Bernstein, which triggered renewed foreign institutional interest and a broader rally in the IT sector. \n\n**Lesson for traders:** Analyst upgrades from reputable firms often act as powerful catalysts that can shift market sentiment and dr"
+    },
+    {
       "date": "2026-12-07",
       "change_pct": 5.09,
       "prev_day_pct": 4.37,
@@ -231,6 +238,13 @@
     }
   ],
   "TECHM": [
+    {
+      "date": "2026-11-30",
+      "change_pct": 4.8,
+      "prev_day_pct": -2.2,
+      "close": 950.5,
+      "reason_hi": "Tech Mahindra shares surged due to strong quarterly revenue results and significant new deal wins. A key lesson for traders is that beating earnings expectations, especially when supported by positive sector-wide sentiment, often acts as a powerful catalyst for a trend reversal."
+    },
     {
       "date": "2026-12-07",
       "change_pct": 5.38,
