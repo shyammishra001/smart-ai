@@ -839,6 +839,13 @@
   ],
   "PERSISTENT": [
     {
+      "date": "2026-12-07",
+      "change_pct": 3.91,
+      "prev_day_pct": 0.2,
+      "close": 6401.0,
+      "reason_hi": "Persistent Systems shares rose due to increased buying activity from foreign institutional investors, who raised their stake to 21.30% in the recent quarter. \n\n**Lesson for traders:** Institutional accumulation is a strong bullish signal, as it often indicates \"smart money\" confidence in the company's long-term growth"
+    },
+    {
       "date": "2026-12-18",
       "change_pct": 3.78,
       "prev_day_pct": -1.55,
@@ -847,6 +854,13 @@
     }
   ],
   "MPHASIS": [
+    {
+      "date": "2026-12-15",
+      "change_pct": 4.33,
+      "prev_day_pct": 0.79,
+      "close": 2524.8,
+      "reason_hi": "Mphasis shares rose due to strong investor confidence in the company’s leadership within the digital transformation and BFSI technology sectors. A key lesson for traders is that sector-wide momentum often acts as a powerful catalyst for individual stocks, even when company-specific news is limited."
+    },
     {
       "date": "2026-12-24",
       "change_pct": -3.84,
@@ -857,6 +871,13 @@
   ],
   "KPITTECH": [
     {
+      "date": "2026-12-07",
+      "change_pct": 7.14,
+      "prev_day_pct": 0.27,
+      "close": 547.9,
+      "reason_hi": "KPIT Technologies shares surged due to a sector-wide rally in Indian IT stocks, which saw the Nifty IT index reach a nine-month high. \n\n**Lesson for traders:** Always monitor broader sector trends, as individual stocks often move in tandem with their industry indices due to shifts in overall market sentiment."
+    },
+    {
       "date": "2026-12-09",
       "change_pct": 5.8,
       "prev_day_pct": 1.43,
@@ -865,6 +886,13 @@
     }
   ],
   "TATAELXSI": [
+    {
+      "date": "2026-12-09",
+      "change_pct": 6.44,
+      "prev_day_pct": -3.54,
+      "close": 4180.0,
+      "reason_hi": "Tata Elxsi shares surged due to technical buying or market sentiment, as there was no specific company news or fundamental catalyst to explain the move. The lesson for traders is to avoid chasing sudden price spikes that lack clear news, as they are often driven by speculative volatility rather than sustainable growth."
+    },
     {
       "date": "2026-12-17",
       "change_pct": 3.82,
@@ -883,6 +911,13 @@
     }
   ],
   "PAYTM": [
+    {
+      "date": "2026-12-02",
+      "change_pct": -3.8,
+      "prev_day_pct": -1.23,
+      "close": 1747.0,
+      "reason_hi": "Paytm shares fell because Resilient Asset Management BV, an entity linked to founder Vijay Shekhar Sharma, offloaded a 1.98% stake in the company through a block deal. \n\n**Lesson for traders:** Large block deals by insiders or major stakeholders often trigger immediate price drops due to increased supply and concerns o"
+    },
     {
       "date": "2026-12-24",
       "change_pct": -3.91,
