@@ -1324,6 +1324,13 @@
   ],
   "COLPAL": [
     {
+      "date": "2026-11-19",
+      "change_pct": 5.22,
+      "prev_day_pct": -1.82,
+      "close": 1776.6,
+      "reason_hi": "The stock rose due to a broader market recovery and positive momentum, as there were no specific company announcements driving the move. The lesson for traders is to avoid chasing price spikes that lack fundamental news, as they are often driven by temporary market sentiment rather than long-term value."
+    },
+    {
       "date": "2026-11-25",
       "change_pct": 3.96,
       "prev_day_pct": -0.26,
@@ -1340,6 +1347,13 @@
   ],
   "ADANIPOWER": [
     {
+      "date": "2026-10-21",
+      "change_pct": -3.6,
+      "prev_day_pct": -0.9,
+      "close": 187.09,
+      "reason_hi": "Adani Power’s decline was driven by broader market weakness and persistent technical selling pressure following recent losses. \n\n**Lesson for traders:** Avoid \"catching a falling knife\" when a stock is in a clear downward technical trend, as momentum often leads to further profit-taking."
+    },
+    {
       "date": "2026-10-29",
       "change_pct": 3.58,
       "prev_day_pct": -2.17,
@@ -1355,6 +1369,13 @@
     }
   ],
   "ADANIGREEN": [
+    {
+      "date": "2026-10-26",
+      "change_pct": 5.48,
+      "prev_day_pct": -5.19,
+      "close": 1250.0,
+      "reason_hi": "Adani Green Energy’s stock rose due to strong operational EBITDA growth, successful battery storage expansion, and management's strategy to reduce transmission-related risks. A key lesson for traders is that proactive management of operational bottlenecks can significantly boost investor confidence and trigger a sharp"
+    },
     {
       "date": "2026-11-04",
       "change_pct": 3.64,
@@ -1386,6 +1407,13 @@
   ],
   "NHPC": [
     {
+      "date": "2026-10-27",
+      "change_pct": 3.74,
+      "prev_day_pct": 1.03,
+      "close": 73.2,
+      "reason_hi": "NHPC shares rose due to strong Q3 earnings, improved plant performance, and the government naming the company as the lead developer for a major Rs 12,000 crore pumped storage project. \n\n**Lesson for traders:** Positive policy shifts and government backing can act as powerful catalysts that sustain a stock's upward mome"
+    },
+    {
       "date": "2026-10-29",
       "change_pct": 3.71,
       "prev_day_pct": 1.69,
@@ -1401,6 +1429,13 @@
     }
   ],
   "JSWENERGY": [
+    {
+      "date": "2026-10-27",
+      "change_pct": 4.45,
+      "prev_day_pct": 0.25,
+      "close": 469.65,
+      "reason_hi": "JSW Energy shares surged due to a 38% jump in Q2 profits, a positive 'Buy' rating from Jefferies, and the approval of a ₹5,000 crore fundraising plan. The lesson for traders is that strong quarterly earnings combined with institutional backing and strategic growth initiatives often act as powerful catalysts for price m"
+    },
     {
       "date": "2026-10-29",
       "change_pct": 5.59,
@@ -1418,6 +1453,13 @@
   ],
   "JINDALSTEL": [
     {
+      "date": "2026-11-02",
+      "change_pct": 3.84,
+      "prev_day_pct": 0.11,
+      "close": 1102.0,
+      "reason_hi": "Jindal Steel & Power shares rose due to increased production capacity and improved volume visibility following the successful commissioning of new furnaces at its Angul plant. \n\n**Lesson for traders:** Operational milestones, such as capacity expansions, often act as strong catalysts for price growth by providing inves"
+    },
+    {
       "date": "2026-11-04",
       "change_pct": 3.98,
       "prev_day_pct": 0.27,
@@ -1434,6 +1476,13 @@
   ],
   "AMBUJACEM": [
     {
+      "date": "2026-10-08",
+      "change_pct": -4.46,
+      "prev_day_pct": -1.29,
+      "close": 341.0,
+      "reason_hi": "Ambuja Cements shares fell due to disappointing Q1 FY27 financial results, which highlighted a decline in profits and pushed the stock toward its 52-week low. A key lesson for traders is that earnings reports often act as major catalysts; weak fundamentals can accelerate a downward trend even if the stock is already tr"
+    },
+    {
       "date": "2026-10-27",
       "change_pct": -5.22,
       "prev_day_pct": 2.54,
@@ -1449,6 +1498,13 @@
     }
   ],
   "SHREECEM": [
+    {
+      "date": "2026-08-03",
+      "change_pct": 3.63,
+      "prev_day_pct": -1.51,
+      "close": 27000.0,
+      "reason_hi": "Shree Cement shares surged because the GST Council reduced the tax on cement from 28% to 18%, lowering costs and boosting sector-wide demand. A key lesson for traders is to monitor government policy changes and tax reforms, as they can trigger immediate and significant shifts in sector sentiment."
+    },
     {
       "date": "2026-10-26",
       "change_pct": 3.54,
@@ -1472,6 +1528,13 @@
     }
   ],
   "LODHA": [
+    {
+      "date": "2026-11-12",
+      "change_pct": 4.38,
+      "prev_day_pct": -1.72,
+      "close": 1226.0,
+      "reason_hi": "Lodha’s stock surged because Fidelity Investments acquired a significant 1.99% stake in the company, signaling strong institutional confidence. The lesson for traders is that large-scale institutional buying often acts as a powerful catalyst for price momentum and can validate a stock's long-term potential."
+    },
     {
       "date": "2026-11-26",
       "change_pct": 4.93,
@@ -1503,6 +1566,13 @@
   ],
   "OBEROIRLTY": [
     {
+      "date": "2026-10-08",
+      "change_pct": -4.19,
+      "prev_day_pct": -0.9,
+      "close": 1663.3,
+      "reason_hi": "Oberoi Realty’s share price fell due to a broader market sell-off and weakness in the Nifty Realty sector. A key lesson for traders is that individual stocks often struggle to maintain momentum when their entire sector faces downward pressure."
+    },
+    {
       "date": "2026-11-12",
       "change_pct": 4.17,
       "prev_day_pct": -1.73,
@@ -1518,6 +1588,13 @@
     }
   ],
   "GODREJPROP": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 4.37,
+      "prev_day_pct": 4.16,
+      "close": 1815.0,
+      "reason_hi": "Godrej Properties shares surged following strong H1 FY27 results, which featured a 7% year-on-year increase in gross sales bookings to ₹167 billion and a subsequent target price upgrade by ICICI Securities. \n\n**Lesson for traders:** Positive earnings momentum combined with analyst target upgrades often acts as a powerf"
+    },
     {
       "date": "2026-11-12",
       "change_pct": 4.5,
@@ -1541,6 +1618,13 @@
     }
   ],
   "PRESTIGE": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 3.99,
+      "prev_day_pct": 2.8,
+      "close": 1643.0,
+      "reason_hi": "Prestige Estates shares surged due to broad-based bullish momentum in the real estate sector rather than any specific company news. \n\n**Lesson for traders:** Always monitor broader sector trends, as stocks often rally in sympathy with their industry peers even in the absence of company-specific catalysts."
+    },
     {
       "date": "2026-11-12",
       "change_pct": 4.24,
@@ -1571,6 +1655,13 @@
     }
   ],
   "COFORGE": [
+    {
+      "date": "2026-10-30",
+      "change_pct": 4.23,
+      "prev_day_pct": 0.01,
+      "close": 2045.0,
+      "reason_hi": "Coforge shares surged due to positive momentum in the Nifty IT sector and the company being named a leader in Everest Group’s AI Quality Engineering report. A key lesson for traders is that strong industry-wide tailwinds combined with positive third-party analyst recognition often act as a powerful catalyst for price b"
+    },
     {
       "date": "2026-11-25",
       "change_pct": -3.84,
@@ -2494,6 +2585,13 @@
   ],
   "MARICO": [
     {
+      "date": "2026-10-29",
+      "change_pct": 4.32,
+      "prev_day_pct": -0.84,
+      "close": 802.9,
+      "reason_hi": "Marico’s share price surged to a record high following the company's strong March-quarter financial results for FY26. A key lesson for traders is that positive earnings surprises are often the strongest catalysts for breaking through previous resistance levels to reach new highs."
+    },
+    {
       "date": "2026-11-03",
       "change_pct": 10.0,
       "prev_day_pct": -0.18,
@@ -2502,6 +2600,13 @@
     }
   ],
   "NMDC": [
+    {
+      "date": "2026-10-23",
+      "change_pct": -3.67,
+      "prev_day_pct": -1.03,
+      "close": 66.35,
+      "reason_hi": "NMDC shares fell due to heavy foreign institutional selling and a broader market downturn sparked by concerns over US reciprocal tariffs. \n\n**Lesson for traders:** When a stock is already in a downtrend, avoid \"catching a falling knife\" during periods of negative macroeconomic news, as these catalysts often accelerate"
+    },
     {
       "date": "2026-10-27",
       "change_pct": 3.78,
@@ -2512,6 +2617,13 @@
   ],
   "VEDL": [
     {
+      "date": "2026-11-04",
+      "change_pct": 4.23,
+      "prev_day_pct": 0.37,
+      "close": 257.35,
+      "reason_hi": "Vedanta shares surged as the company sought an urgent Supreme Court intervention to prevent a total shutdown of its Lanjigarh refinery due to a critical shortage of bauxite supplies. \n\n**Lesson for traders:** Regulatory and supply-chain risks involving essential raw materials can trigger extreme volatility, making it v"
+    },
+    {
       "date": "2026-11-18",
       "change_pct": -3.78,
       "prev_day_pct": 0.81,
@@ -2520,6 +2632,13 @@
     }
   ],
   "NATIONALUM": [
+    {
+      "date": "2026-11-18",
+      "change_pct": -3.99,
+      "prev_day_pct": 0.61,
+      "close": 308.1,
+      "reason_hi": "National Aluminium Company shares fell due to concerns that potential U.S. tariffs could trigger a global economic slowdown and hurt base metal demand. \n\n**Lesson for traders:** Always monitor macroeconomic policy shifts, as geopolitical trade tensions can trigger sector-wide sell-offs regardless of a company's individ"
+    },
     {
       "date": "2026-11-25",
       "change_pct": -3.63,
@@ -2530,6 +2649,13 @@
   ],
   "ACC": [
     {
+      "date": "2026-07-08",
+      "change_pct": -3.56,
+      "prev_day_pct": -0.91,
+      "close": 1335.1,
+      "reason_hi": "ACC shares fell due to a broad market sell-off triggered by the U.S. imposing a 26% levy on Indian goods, which caused heavy selling by Foreign Institutional Investors. \n\n**Lesson for traders:** When geopolitical tensions or trade tariffs emerge, prioritize risk management by tightening stop-losses, as institutional pa"
+    },
+    {
       "date": "2026-10-16",
       "change_pct": 4.38,
       "prev_day_pct": 0.13,
@@ -2538,6 +2664,13 @@
     }
   ],
   "DALBHARAT": [
+    {
+      "date": "2026-11-02",
+      "change_pct": 4.03,
+      "prev_day_pct": -5.8,
+      "close": 1379.7,
+      "reason_hi": "Dalmia Bharat shares surged because the company reported a 38.1% year-over-year jump in quarterly net profit, which outweighed a 5% decline in revenue. A key lesson for traders is that strong earnings growth can often drive a stock higher even when top-line revenue figures are disappointing."
+    },
     {
       "date": "2026-11-05",
       "change_pct": 4.21,
@@ -2616,6 +2749,15 @@
       "prev_day_pct": -0.13,
       "close": 5122.8,
       "reason_hi": "Torrent Pharmaceuticals shares rose due to strong quarterly results, highlighted by a 36% surge in U.S. revenue and solid domestic growth. The lesson for traders is that significant revenue growth in key international markets can act as a powerful catalyst for breaking stocks into record-high territory."
+    }
+  ],
+  "TATAPOWER": [
+    {
+      "date": "2026-09-02",
+      "change_pct": 3.84,
+      "prev_day_pct": 1.02,
+      "close": 364.0,
+      "reason_hi": "There is no specific news or catalyst identified for Tata Power’s price movement on September 2, 2026. \n\n**Lesson for traders:** Avoid chasing price surges that lack clear fundamental or news-based drivers, as these moves are often driven by technical volatility or speculative volume rather than sustainable growth."
     }
   ]
 }
