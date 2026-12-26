@@ -761,6 +761,13 @@
   ],
   "ADANIGREEN": [
     {
+      "date": "2026-11-30",
+      "change_pct": -3.98,
+      "prev_day_pct": -1.57,
+      "close": 1274.8,
+      "reason_hi": "The stock fell on November 30, 2026, due to negative market sentiment and investor concerns surrounding the company's newly disclosed battery energy storage deal. \n\n**Lesson for traders:** Always analyze how the market reacts to major corporate announcements, as even strategic expansion news can trigger a sell-off if i"
+    },
+    {
       "date": "2026-12-01",
       "change_pct": -4.69,
       "prev_day_pct": -3.98,
@@ -829,6 +836,13 @@
   ],
   "LODHA": [
     {
+      "date": "2026-12-07",
+      "change_pct": -3.52,
+      "prev_day_pct": -0.08,
+      "close": 1200.2,
+      "reason_hi": "The stock fell due to broader market pressures and mild consolidation rather than any specific company news. A key lesson for traders is to distinguish between company-specific volatility and general market trends to avoid overreacting to routine price fluctuations."
+    },
+    {
       "date": "2026-12-14",
       "change_pct": 4.44,
       "prev_day_pct": 2.71,
@@ -870,6 +884,13 @@
   ],
   "PRESTIGE": [
     {
+      "date": "2026-11-26",
+      "change_pct": 8.72,
+      "prev_day_pct": 0.0,
+      "close": 1832.1,
+      "reason_hi": "Prestige Estates shares surged due to a broader rally in the real estate sector rather than any specific company news. A key lesson for traders is that sector-wide momentum can often drive individual stocks higher even in the absence of company-specific catalysts."
+    },
+    {
       "date": "2026-11-30",
       "change_pct": 5.3,
       "prev_day_pct": -1.93,
@@ -885,6 +906,13 @@
     }
   ],
   "COFORGE": [
+    {
+      "date": "2026-11-27",
+      "change_pct": 3.55,
+      "prev_day_pct": -2.91,
+      "close": 2071.0,
+      "reason_hi": "Coforge shares surged due to a 63% jump in quarterly profit, strong revenue growth, record order wins, and an interim dividend announcement. A key lesson for traders is that strong fundamental earnings reports often act as powerful catalysts for price reversals following recent declines."
+    },
     {
       "date": "2026-12-07",
       "change_pct": 6.13,
