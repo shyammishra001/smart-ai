@@ -1,13 +1,13 @@
 {
-  "running": true,
+  "running": false,
   "stage": "1y",
   "mode": "gradual_all",
   "data_source": "HYBRID (INDstocks + Yahoo NSE)",
   "calls_per_sec": 4.0,
   "learn_reasons": true,
   "backup_candles_github": true,
-  "current_symbol": "COCHINSHIP",
-  "current_tf": "1wk",
+  "current_symbol": "",
+  "current_tf": "",
   "done_stocks": 136,
   "total_stocks": 136,
   "candles_learned": 1183960,
@@ -21,6 +21,6 @@
     "1y"
   ],
   "last_update": "17:27:31 IST",
-  "last_github_sync": "17:27:48 IST",
-  "last_message": "✅ स्टेज 1y पूरा हुआ — AI मॉडल और कैंडल्स GitHub पर सुरक्षित सेव हो गए!"
+  "last_github_sync": "17:27:56 IST",
+  "last_message": "🎉 सभी स्टेज पूरे! पूरा 1 साल का डेटा व AI मॉडल GitHub पर सुरक्षित सेव है।"
 }
