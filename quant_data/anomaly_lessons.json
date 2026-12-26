@@ -1,6 +1,13 @@
 {
   "SWIGGY": [
     {
+      "date": "2026-10-30",
+      "change_pct": -4.67,
+      "prev_day_pct": 0.95,
+      "close": 176.6,
+      "reason_hi": "Swiggy’s stock fell due to investor concerns over an earnings miss and persistent, heavy losses in its quick commerce division. The key lesson for traders is to avoid \"catching a falling knife\" in companies struggling with high cash burn, as market sentiment often worsens until a clear path to profitability is demonstr"
+    },
+    {
       "date": "2026-11-05",
       "change_pct": 5.94,
       "prev_day_pct": 1.23,
@@ -62,13 +69,6 @@
       "prev_day_pct": -5.99,
       "close": 216.02,
       "reason_hi": "स्विगी का स्टॉक बढ़ गया क्योंकि निवेशकों ने लाभप्रदता को प्राथमिकता देने के लिए खराब प्रदर्शन करने वाले छोटे शहरों में इंस्टामार्ट परिचालन को बंद करने के रणनीतिक निर्णय पर खुशी जताई।\n\n**पाठ:** बाजार अक्सर घाटा कम करने और अकुशल बाजारों से बाहर निकलने के लिए कंपनियों को पुरस्कृत करते हैं, भले ही इसका मतलब धीमी भौगोलिक वृद्धि हो।"
-    },
-    {
-      "date": "2026-12-17",
-      "change_pct": -4.67,
-      "prev_day_pct": 1.51,
-      "close": 209.04,
-      "reason_hi": "32% की भारी उछाल के बाद निवेशकों के मुनाफे में बंद होने से स्विगी का स्टॉक गिर गया, जबकि जेएम फाइनेंशियल की \"कम\" रेटिंग ने इंस्टामार्ट के प्रदर्शन पर चिंताओं को उजागर किया।\n\n**सबक:** एक मजबूत रिकवरी के दौरान भी, जब स्टॉक तकनीकी प्रतिरोध से टकराते हैं या नकारात्मक विश्लेषक सह प्राप्त करते हैं तो उन्हें अक्सर तेज गिरावट का सामना करना पड़ता है।"
     }
   ],
   "TCS": [
