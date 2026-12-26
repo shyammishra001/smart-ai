@@ -13,5 +13,15 @@
       "cached": false
     }
   },
-  "stock_research": {}
+  "stock_research": {
+    "CANBK|128CE": {
+      "symbol": "CANBK",
+      "news_fp": "37d7d4df501f3c93",
+      "latest_news_hi": "CANBK.NS Stock Drops 1.5% Before May 11 Earnings on NSE | Meyka",
+      "ltp_at_save": 123.74,
+      "ai_body_hi": "```json\n{\"verdict\":\"EXIT",
+      "engine": "Gemini (gemini-3-flash-preview) + Tavily",
+      "saved_at": "26 Dec 07:51"
+    }
+  }
 }
