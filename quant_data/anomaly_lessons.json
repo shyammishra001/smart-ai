@@ -1,6 +1,13 @@
 {
   "SWIGGY": [
     {
+      "date": "2026-12-17",
+      "change_pct": -4.67,
+      "prev_day_pct": 1.51,
+      "close": 209.04,
+      "reason_hi": "Swiggy shares fell due to profit-booking by investors following a sharp 23% rally over the previous three sessions. \n\n**Lesson for traders:** Avoid chasing stocks after parabolic moves, as rapid gains often trigger inevitable pullbacks when short-term traders lock in their profits."
+    },
+    {
       "date": "2026-10-30",
       "change_pct": -4.67,
       "prev_day_pct": 0.95,
@@ -62,13 +69,6 @@
       "prev_day_pct": 12.67,
       "close": 204.21,
       "reason_hi": "पिछले तीन दिनों में 23% की भारी तेजी के बाद निवेशकों द्वारा मुनाफावसूली करने के कारण स्विगी का स्टॉक गिर गया। व्यापारियों के लिए सबक यह है कि अत्यधिक अल्पकालिक लाभ अक्सर तेज गिरावट का कारण बनते हैं क्योंकि निवेशक मुनाफे में फंस जाते हैं, जिससे देर से रैली का पीछा करना जोखिम भरा हो जाता है।"
-    },
-    {
-      "date": "2026-12-15",
-      "change_pct": 5.78,
-      "prev_day_pct": -5.99,
-      "close": 216.02,
-      "reason_hi": "स्विगी का स्टॉक बढ़ गया क्योंकि निवेशकों ने लाभप्रदता को प्राथमिकता देने के लिए खराब प्रदर्शन करने वाले छोटे शहरों में इंस्टामार्ट परिचालन को बंद करने के रणनीतिक निर्णय पर खुशी जताई।\n\n**पाठ:** बाजार अक्सर घाटा कम करने और अकुशल बाजारों से बाहर निकलने के लिए कंपनियों को पुरस्कृत करते हैं, भले ही इसका मतलब धीमी भौगोलिक वृद्धि हो।"
     }
   ],
   "TCS": [
@@ -396,6 +396,13 @@
   ],
   "HEROMOTOCO": [
     {
+      "date": "2026-11-25",
+      "change_pct": 3.91,
+      "prev_day_pct": -0.02,
+      "close": 5751.5,
+      "reason_hi": "The exact reason for the 3.91% surge remains unconfirmed, though market speculation linked it to the company's strengthened partnership with Harley-Davidson. A key lesson for traders is to avoid chasing price spikes driven by vague rumors, as they often lack the fundamental backing to sustain long-term gains."
+    },
+    {
       "date": "2026-12-01",
       "change_pct": -4.92,
       "prev_day_pct": 0.54,
@@ -412,6 +419,13 @@
   ],
   "TATACONSUM": [
     {
+      "date": "2026-11-25",
+      "change_pct": 4.66,
+      "prev_day_pct": -1.98,
+      "close": 1185.8,
+      "reason_hi": "Tata Consumer Products shares surged 4.66% on November 25, 2026, driven by strong buying momentum that pushed the stock to its daily high by the market close. A key lesson for traders is that a significant opening gap followed by a steady climb often signals strong institutional accumulation, confirming the trend for t"
+    },
+    {
       "date": "2026-11-30",
       "change_pct": -3.71,
       "prev_day_pct": -0.77,
@@ -421,6 +435,13 @@
   ],
   "TRENT": [
     {
+      "date": "2026-10-30",
+      "change_pct": 5.44,
+      "prev_day_pct": -1.79,
+      "close": 3017.3,
+      "reason_hi": "Trent’s share price surged due to strong Q2FY27 financial results, which highlighted impressive revenue growth and improved profit margins. A key lesson for traders is that robust earnings reports are powerful catalysts that can quickly reverse a stock's recent downward momentum."
+    },
+    {
       "date": "2026-12-02",
       "change_pct": 3.76,
       "prev_day_pct": 0.48,
@@ -429,6 +450,13 @@
     }
   ],
   "HAL": [
+    {
+      "date": "2026-09-29",
+      "change_pct": -3.98,
+      "prev_day_pct": -1.29,
+      "close": 4549.3,
+      "reason_hi": "HAL shares fell primarily due to investor disappointment over the company's exclusion from the AMCA prototype shortlist, compounded by profit-booking after a period of high valuations. \n\n**Lesson for traders:** Even companies with strong financial growth can see their stock price drop if they lose out on major strategi"
+    },
     {
       "date": "2026-11-30",
       "change_pct": 3.95,
@@ -446,6 +474,13 @@
   ],
   "VBL": [
     {
+      "date": "2026-10-30",
+      "change_pct": -5.5,
+      "prev_day_pct": 2.55,
+      "close": 392.0,
+      "reason_hi": "Varun Beverages shares fell because, despite a 15% profit increase, investors were disappointed by lower-than-expected volume growth in India and margin pressure. The key lesson for traders is that strong headline profit numbers can be overshadowed by missed growth expectations, making it vital to look beyond bottom-li"
+    },
+    {
       "date": "2026-11-30",
       "change_pct": 3.58,
       "prev_day_pct": -0.82,
@@ -462,6 +497,13 @@
   ],
   "SIEMENS": [
     {
+      "date": "2026-11-06",
+      "change_pct": 3.73,
+      "prev_day_pct": -2.19,
+      "close": 3560.0,
+      "reason_hi": "Siemens shares surged due to strong Q4 FY26 results, highlighted by an 81% jump in profit and a 92% increase in new orders. \n\n**Lesson for traders:** Positive earnings surprises combined with strong order book growth are powerful catalysts that often trigger significant upward price momentum."
+    },
+    {
       "date": "2026-11-30",
       "change_pct": 3.76,
       "prev_day_pct": 0.51,
@@ -470,6 +512,13 @@
     }
   ],
   "ABB": [
+    {
+      "date": "2026-10-26",
+      "change_pct": 3.54,
+      "prev_day_pct": -5.02,
+      "close": 6357.5,
+      "reason_hi": "ABB India shares surged because the company reported an 81% year-on-year jump in local order inflows, significantly exceeding market expectations. \n\n**Lesson for traders:** Strong order backlogs are a leading indicator of future revenue growth and often trigger sharp price reversals following previous sell-offs."
+    },
     {
       "date": "2026-11-30",
       "change_pct": 3.58,
@@ -1345,6 +1394,87 @@
       "prev_day_pct": -1.64,
       "close": 8058.5,
       "reason_hi": "Eicher Motors surged due to a broad-based rally in the automobile sector that lifted the entire index. A key lesson for traders is that individual stocks often move in tandem with their sector, making it essential to monitor industry-wide trends rather than just company-specific news."
+    }
+  ],
+  "APOLLOHOSP": [
+    {
+      "date": "2026-11-20",
+      "change_pct": 5.29,
+      "prev_day_pct": -0.94,
+      "close": 9200.0,
+      "reason_hi": "Apollo Hospitals surged over 5% due to strong market momentum that pushed the stock within 2% of its all-time high, despite a lack of specific company news.\n\n**Lesson:** Stocks near all-time highs often attract strong buying interest even without news, as technical breakouts can trigger self-sustaining rallies."
+    }
+  ],
+  "NESTLEIND": [
+    {
+      "date": "2026-11-25",
+      "change_pct": 4.03,
+      "prev_day_pct": -1.44,
+      "close": 1358.5,
+      "reason_hi": "Nestle India shares surged because the company reported a 48% jump in quarterly profit, fueled by strong demand for core brands like Maggi and KitKat. A key lesson for traders is that stocks often react positively when companies beat analyst expectations for both profit and operating margins."
+    }
+  ],
+  "HDFCLIFE": [
+    {
+      "date": "2026-11-25",
+      "change_pct": 4.58,
+      "prev_day_pct": -2.33,
+      "close": 601.3,
+      "reason_hi": "The stock rose by 4.58% on November 25, 2026, primarily due to a technical rebound following the previous day's 2.33% decline, as investors bought the dip. A key lesson for traders is that sharp reversals often follow oversold conditions, making it essential to distinguish between a genuine trend change and a temporary"
+    }
+  ],
+  "BAJAJ-AUTO": [
+    {
+      "date": "2026-10-01",
+      "change_pct": -7.62,
+      "prev_day_pct": 0.58,
+      "close": 10045.0,
+      "reason_hi": "Bajaj Auto shares dropped due to weak sales data, specifically a 12% decline in September sales and a 9% year-over-year drop in domestic performance. \n\n**Lesson for traders:** Always monitor monthly sales reports for automotive companies, as significant volume misses often trigger immediate institutional sell-offs."
+    }
+  ],
+  "BEL": [
+    {
+      "date": "2026-11-04",
+      "change_pct": 4.71,
+      "prev_day_pct": 0.96,
+      "close": 398.0,
+      "reason_hi": "Bharat Electronics Limited (BEL) shares surged because the company secured a ₹1,950 crore Defence Ministry contract to supply mountain radars to the Indian Air Force. \n\n**Lesson for traders:** Significant government contract wins are major catalysts that often trigger strong momentum, but always check if the news is al"
+    }
+  ],
+  "DLF": [
+    {
+      "date": "2026-11-12",
+      "change_pct": 3.59,
+      "prev_day_pct": -1.64,
+      "close": 769.3,
+      "reason_hi": "DLF shares surged as the stock broke out of a consolidation phase to hit a new 52-week high, supported by strong net profit growth. The key lesson for traders is that stocks often experience significant momentum once they successfully break through established resistance levels."
+    }
+  ],
+  "JIOFIN": [
+    {
+      "date": "2026-11-04",
+      "change_pct": 3.73,
+      "prev_day_pct": 0.48,
+      "close": 222.27,
+      "reason_hi": "The stock rose on November 4, 2026, primarily due to positive market sentiment and increased buying interest following a period of consolidation. A key lesson for traders is that momentum often builds after a stock breaks through minor resistance levels, making it essential to monitor volume spikes as confirmation of a"
+    }
+  ],
+  "INDIGO": [
+    {
+      "date": "2026-11-25",
+      "change_pct": 3.57,
+      "prev_day_pct": -1.16,
+      "close": 5720.0,
+      "reason_hi": "IndiGo shares surged due to falling crude oil prices and reports of a potential government-backed interest-free moratorium on over ₹830 billion in statutory dues. \n\n**Trader’s Lesson:** Always monitor government policy shifts and commodity trends (like oil), as they are primary catalysts that can trigger sharp reversal"
+    }
+  ],
+  "CHOLAFIN": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 6.15,
+      "prev_day_pct": 0.48,
+      "close": 1760.0,
+      "reason_hi": "There is no specific news catalyst for the surge on November 5, 2026; the move likely reflects broader market optimism regarding the company's ongoing lending growth and market share gains. The lesson for traders is to avoid chasing price spikes that lack a clear, immediate news trigger, as they are often driven by tec"
     }
   ]
 }
