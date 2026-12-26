@@ -2120,6 +2120,13 @@
   ],
   "PERSISTENT": [
     {
+      "date": "2026-09-01",
+      "change_pct": 3.67,
+      "prev_day_pct": -4.77,
+      "close": 5800.0,
+      "reason_hi": "There is no specific company-related news or catalyst identified for the 3.67% rise in Persistent Systems on September 1, 2026, suggesting the move was likely driven by broader market sentiment or technical recovery. \n\n**Lesson for traders:** Avoid forcing a narrative for every price swing; sometimes stocks simply foll"
+    },
+    {
       "date": "2026-10-09",
       "change_pct": 5.52,
       "prev_day_pct": -0.71,
@@ -2149,6 +2156,13 @@
     }
   ],
   "MPHASIS": [
+    {
+      "date": "2026-10-01",
+      "change_pct": 4.45,
+      "prev_day_pct": 0.0,
+      "close": 2250.2,
+      "reason_hi": "Mphasis shares rose by 4.45% on October 1, 2026, primarily driven by strong momentum in the Nifty IT index. A key lesson for traders is that individual stocks often follow the broader trend of their sector, making it essential to monitor index performance for confirmation of a move."
+    },
     {
       "date": "2026-10-13",
       "change_pct": 4.79,
@@ -2187,6 +2201,13 @@
   ],
   "KPITTECH": [
     {
+      "date": "2026-10-16",
+      "change_pct": 5.51,
+      "prev_day_pct": 0.42,
+      "close": 555.0,
+      "reason_hi": "KPIT Technologies shares rose due to a broad, sector-wide rally in Indian IT stocks rather than any company-specific news. \n\n**Lesson for traders:** Always check the performance of the broader sector index, as stocks often move in tandem with their industry peers regardless of their individual fundamentals."
+    },
+    {
       "date": "2026-10-28",
       "change_pct": 3.87,
       "prev_day_pct": -0.87,
@@ -2216,6 +2237,13 @@
     }
   ],
   "TATAELXSI": [
+    {
+      "date": "2026-10-23",
+      "change_pct": -3.82,
+      "prev_day_pct": -0.05,
+      "close": 3700.0,
+      "reason_hi": "Tata Elxsi shares fell due to routine profit-taking following a period of recent upward momentum. The lesson for traders is that stocks often experience pullbacks after a rally, so avoid chasing prices at peak levels to protect against short-term corrections."
+    },
     {
       "date": "2026-11-05",
       "change_pct": 4.39,
@@ -2254,6 +2282,13 @@
   ],
   "NAUKRI": [
     {
+      "date": "2026-09-24",
+      "change_pct": -5.63,
+      "prev_day_pct": -0.54,
+      "close": 1224.0,
+      "reason_hi": "Naukri’s stock dropped due to a hiring freeze in the IT sector and broader market anxiety triggered by new US tariff announcements. \n\n**Lesson for traders:** Always monitor sector-specific hiring trends, as they are a leading indicator of revenue health for recruitment-based businesses like Info Edge."
+    },
+    {
       "date": "2026-10-19",
       "change_pct": -3.56,
       "prev_day_pct": 2.42,
@@ -2276,6 +2311,13 @@
     }
   ],
   "PAYTM": [
+    {
+      "date": "2026-11-03",
+      "change_pct": 4.24,
+      "prev_day_pct": 0.96,
+      "close": 1720.0,
+      "reason_hi": "Paytm shares rallied due to improved profitability, optimism surrounding UPI transaction charges, and increased institutional investor interest. \n\n**Lesson for traders:** Strong institutional backing combined with a clear path to profitability can act as a powerful catalyst for sustained trend reversals."
+    },
     {
       "date": "2026-11-12",
       "change_pct": 7.31,
@@ -2314,6 +2356,13 @@
   ],
   "POLICYBZR": [
     {
+      "date": "2026-11-12",
+      "change_pct": 7.59,
+      "prev_day_pct": 2.33,
+      "close": 1050.1,
+      "reason_hi": "PolicyBazaar’s stock surged because Singapore-based MacRitchie Investments acquired a significant 6.47% stake, signaling strong institutional confidence in the company. The lesson for traders is that large-scale institutional buying often acts as a \"valuation floor,\" providing a powerful catalyst for sustained upward m"
+    },
+    {
       "date": "2026-11-13",
       "change_pct": 5.23,
       "prev_day_pct": 7.59,
@@ -2336,6 +2385,13 @@
     }
   ],
   "SUZLON": [
+    {
+      "date": "2026-10-30",
+      "change_pct": -7.86,
+      "prev_day_pct": -1.37,
+      "close": 33.9,
+      "reason_hi": "Suzlon shares dropped nearly 8% because the company reported a 69% year-on-year decline in net profit for Q2 2026. \n\n**Lesson for traders:** Always exercise caution before earnings announcements, as even established companies can see sharp sell-offs when results fail to meet market expectations."
+    },
     {
       "date": "2026-11-02",
       "change_pct": 3.98,
@@ -2360,6 +2416,13 @@
   ],
   "IREDA": [
     {
+      "date": "2026-11-09",
+      "change_pct": 7.35,
+      "prev_day_pct": 1.19,
+      "close": 119.65,
+      "reason_hi": "On November 9, 2026, IREDA shares surged by as much as 8.41% intraday, closing at ₹119.65, up 7.47% from the previous close, marking a 20.43% gain over seven sessions. This rally followed the release of its September-quarter results, which showed a 31% jump in loan disbursements"
+    },
+    {
       "date": "2026-11-19",
       "change_pct": 8.35,
       "prev_day_pct": 2.04,
@@ -2382,6 +2445,13 @@
     }
   ],
   "MAZDOCK": [
+    {
+      "date": "2026-10-13",
+      "change_pct": 4.59,
+      "prev_day_pct": 0.85,
+      "close": 2120.0,
+      "reason_hi": "The surge in the MAZDOCK NSE share price on 2026-10-13 was attributed to the company's clarification on a potential defence contract worth Rs 99,000 crore. The stock gained further to touch the high of Rs 2,559, representing an 8.8 per cent gain. The company confirmed that the CN"
+    },
     {
       "date": "2026-10-22",
       "change_pct": -3.76,
@@ -3528,6 +3598,13 @@
   ],
   "NYKAA": [
     {
+      "date": "2026-06-18",
+      "change_pct": 6.1,
+      "prev_day_pct": 3.23,
+      "close": 298.1,
+      "reason_hi": "On June 18, 2026, Nykaa share price surged 7% to a 52-week high of Rs 303.75, driven by FSN E-Commerce Ventures' ambitious FY30 roadmap targeting over $5 billion in beauty and lifestyle GMV, alongside 2-3x revenue growth and 4-5x EBITDA growth from the FY26 base. The targets prov"
+    },
+    {
       "date": "2026-08-31",
       "change_pct": 4.14,
       "prev_day_pct": -0.7,
@@ -3543,6 +3620,13 @@
     }
   ],
   "DELHIVERY": [
+    {
+      "date": "2026-10-23",
+      "change_pct": -5.13,
+      "prev_day_pct": 0.23,
+      "close": 370.0,
+      "reason_hi": "Delhivery’s stock dropped sharply due to persistent selling pressure fueled by weakening company fundamentals and bearish technical signals.\n\n**Lesson for traders:** When a stock’s price drop is backed by deteriorating fundamentals and high trading volume, it often signals a structural trend reversal rather than a temp"
+    },
     {
       "date": "2026-11-02",
       "change_pct": 5.89,
@@ -3560,6 +3644,13 @@
   ],
   "RVNL": [
     {
+      "date": "2026-11-04",
+      "change_pct": 3.79,
+      "prev_day_pct": -1.0,
+      "close": 191.23,
+      "reason_hi": "RVNL shares surged after the company secured a Rs 115.79 crore order from Central Railway for infrastructure upgrades in the Nagpur Division. \n\n**Lesson for traders:** Positive news regarding new project wins often acts as a strong catalyst for momentum, but always check if the market has already \"priced in\" the news b"
+    },
+    {
       "date": "2026-11-09",
       "change_pct": 4.32,
       "prev_day_pct": -0.18,
@@ -3576,6 +3667,13 @@
   ],
   "IRFC": [
     {
+      "date": "2026-11-11",
+      "change_pct": 3.83,
+      "prev_day_pct": 3.82,
+      "close": 86.7,
+      "reason_hi": "IRFC shares surged due to a broad rally in railway and infrastructure stocks fueled by renewed investor buying interest. A key lesson for traders is that sector-wide momentum often acts as a powerful catalyst, making it essential to monitor broader industry trends alongside individual stock performance."
+    },
+    {
       "date": "2026-11-19",
       "change_pct": 3.9,
       "prev_day_pct": -1.88,
@@ -3591,6 +3689,13 @@
     }
   ],
   "COCHINSHIP": [
+    {
+      "date": "2026-11-02",
+      "change_pct": 4.74,
+      "prev_day_pct": -3.6,
+      "close": 1167.0,
+      "reason_hi": "Cochin Shipyard shares surged by 13.20% to close at ₹2,362.10 after opening at ₹2,108.00 and touching an intraday high of ₹2,380.00. The rise was driven by bullish sentiment around defense manufacturing, as investors responded positively to expectations of fresh orders tied to In"
+    },
     {
       "date": "2026-11-09",
       "change_pct": 5.74,
