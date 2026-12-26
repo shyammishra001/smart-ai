@@ -6,17 +6,17 @@
   "calls_per_sec": 4.0,
   "learn_reasons": true,
   "backup_candles_github": true,
-  "current_symbol": "LODHA,OBEROIRLTY+3",
+  "current_symbol": "COCHINSHIP",
   "current_tf": "1wk",
-  "done_stocks": 120,
+  "done_stocks": 136,
   "total_stocks": 136,
-  "candles_learned": 587721,
-  "anomalies_learned": 130,
+  "candles_learned": 616350,
+  "anomalies_learned": 133,
   "github_candle_files": 132,
   "completed_stages": [
     "1w"
   ],
-  "last_update": "16:38:05 IST",
-  "last_github_sync": "16:38:11 IST",
+  "last_update": "16:39:24 IST",
+  "last_github_sync": "16:39:30 IST",
   "last_message": "धीमा सुरक्षित स्टेज 1m शुरू (4.0 calls/sec) — सर्वर लोड कम रहेगा..."
 }
