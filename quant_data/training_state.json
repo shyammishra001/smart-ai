@@ -6,11 +6,11 @@
   "calls_per_sec": 5.0,
   "learn_reasons": false,
   "backup_candles_github": true,
-  "current_symbol": "VBL,SIEMENS+3",
+  "current_symbol": "LICHSGFIN,MUTHOOTFIN+3",
   "current_tf": "1wk",
-  "done_stocks": 60,
+  "done_stocks": 80,
   "total_stocks": 136,
-  "candles_learned": 1267705,
+  "candles_learned": 1295199,
   "anomalies_learned": 507,
   "github_candle_files": 132,
   "completed_stages": [
@@ -20,7 +20,7 @@
     "6m",
     "1y"
   ],
-  "last_update": "19:34:38 IST",
-  "last_github_sync": "19:34:45 IST",
+  "last_update": "19:35:55 IST",
+  "last_github_sync": "19:36:01 IST",
   "last_message": "धीमा सुरक्षित स्टेज 1w शुरू (5.0 calls/sec) — सर्वर लोड कम रहेगा..."
 }
