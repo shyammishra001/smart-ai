@@ -10,8 +10,8 @@
   "current_tf": "",
   "done_stocks": 136,
   "total_stocks": 136,
-  "candles_learned": 1186833,
-  "anomalies_learned": 505,
+  "candles_learned": 1189706,
+  "anomalies_learned": 507,
   "github_candle_files": 132,
   "completed_stages": [
     "1w",
@@ -20,7 +20,7 @@
     "6m",
     "1y"
   ],
-  "last_update": "18:11:09 IST",
-  "last_github_sync": "18:11:17 IST",
+  "last_update": "18:11:32 IST",
+  "last_github_sync": "18:11:39 IST",
   "last_message": "✅ CANBK (YAHOO NSE) के सभी 7 TF (2873 पैटर्न) ट्रेन और GitHub quant_data/candles/CANBK.json में सेव हो गए!"
 }
