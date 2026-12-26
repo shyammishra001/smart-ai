@@ -1,36 +1,17 @@
 {
   "news_analysis": {
-    "234a44105788d0ad": {
-      "impact_code": "BEARISH",
-      "impact": "मंदी (Negative)",
+    "eaaaa6c01074a562": {
+      "impact_code": "BULLISH",
+      "impact": "तेज़ी (Positive)",
       "ai_live": true,
-      "engine": "Gemini (gemini-3-flash-preview)",
-      "in_tokens": 92,
-      "out_tokens": 7,
-      "latency_s": 1.54,
+      "engine": "Gemini (gemini-3-flash-preview) + Tavily",
+      "in_tokens": 224,
+      "out_tokens": 334,
+      "latency_s": 2.63,
       "fallback_reason": "",
-      "full_analysis": "{\"प्रभाव\":\"मंदी\",\"अर्थ",
+      "full_analysis": "1. कम शब्दों में मतलब:\nBosch shares experienced a massive single-day surge of nearly 20%, rising from a previous close of ₹2,735.00 to reach a high of ₹3,275.00. This sharp upward movement indicates a powerful recovery and strong buying interest following a period of decline after the Q3 earnings schedule announcement.\n\n2. शेयर पर असर: तेज़ी (Positive)\nThe significant price jump suggests that investors are reacting positively to underlying value or anticipating strong upcoming financial results despite the previous week's weakness. Such a large percentage gain on the NSE typically signals a shift in market sentiment from cautious to highly optimistic.\n\n3. मुख्य बातें:\n• Monitor if the price holds above the ₹3,270.00 level to confirm a sustained breakout\n• Watch for high trading volume to validate that this 19.56% move has institutional backing\n• Set a stop-loss near the ₹2,765.00 intraday low to protect against a sudden reversal or \"bull trap.\"\n\n4. सारांश (ट्रेडर व्यू):\nThis is a high-momentum breakout that has completely reversed the recent downward trend seen after the earnings schedule news. Traders should look for the stock to consolidate at these new highs before entering, as the rapid move may lead to short-term profit-taking. The practical takeaway is to ride the bullish trend while remaining cautious of the volatility inherent in such a large one-day spike.",
       "cached": false
     }
   },
-  "stock_research": {
-    "CANBK|128CE": {
-      "symbol": "CANBK",
-      "news_fp": "37d7d4df501f3c93",
-      "latest_news_hi": "CANBK.NS Stock Drops 1.5% Before May 11 Earnings on NSE | Meyka",
-      "ltp_at_save": 123.74,
-      "ai_body_hi": "```json\n{\"verdict\":\"EXIT",
-      "engine": "Gemini (gemini-3-flash-preview) + Tavily",
-      "saved_at": "26 Dec 07:51"
-    },
-    "CANBK|SPOT": {
-      "symbol": "CANBK",
-      "news_fp": "37d7d4df501f3c93",
-      "latest_news_hi": "CANBK.NS Stock Drops 1.5% Before May 11 Earnings on NSE | Meyka",
-      "ltp_at_save": 123.74,
-      "ai_body_hi": "{\"verdict\":\"WAIT",
-      "engine": "Gemini (gemini-3-flash-preview) + Tavily",
-      "saved_at": "26 Dec 07:52"
-    }
-  }
+  "stock_research": {}
 }
