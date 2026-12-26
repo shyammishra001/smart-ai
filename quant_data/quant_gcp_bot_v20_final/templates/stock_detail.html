@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>{{ symbol }} — Complete Research, Chart & Next-Candle AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root { --bg:#050811; --border:rgba(148,163,184,0.16); --muted:#94a3b8; --green:#22c55e; --red:#ef4444; }
+    * { box-sizing: border-box; }
+    body { background: radial-gradient(circle at 20% 0%, #0f1b38 0%, var(--bg) 55%); color: #f1f5f9; font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; margin: 0; padding: 14px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1180px; margin: auto; }
+    .card { background: rgba(15,23,42,0.92); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    h1 { margin: 6px 0 4px; color: #38bdf8; font-size: 1.32rem; }
+    h2 { margin: 0; color: #e2e8f0; font-size: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+    .metric { background: #070c18; padding: 11px; border-radius: 10px; border: 1px solid var(--border); }
+    .label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+    .val { font-size: 1.02rem; font-weight: 700; margin-top: 4px; }
+    .pos { color: #4ade80; }
+    .neg { color: #f87171; }
+    .btn { padding: 8px 13px; border-radius: 10px; border: none; color: #fff; font-weight: 600; cursor: pointer; font-size: 0.84rem; }
+    .btn-green { background: #16a34a; }
+    .btn-red { background: #dc2626; }
+    .btn-purple { background: #7c3aed; }
+    .btn-ghost { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #e2e8f0; }
+    .btn-close { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; }
+    a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+
+    /* Timeframe Bar */
+    .tf-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tf-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #070c18; color: #cbd5e1; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .tf-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+
+    /* Side-by-Side Chart + Candle Table Layout */
+    .chart-split { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
+    @media (min-width: 920px) { .chart-split { grid-template-columns: 1.55fr 1fr; } }
+    #tvChart { width: 100%; height: 360px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #070c18; }
+    .candle-table-wrap { max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: #070c18; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { position: sticky; top: 0; background: #0d1424; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; }
+
+    /* Visual Next Candle Box */
+    .sim-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: center; }
+    @media (min-width: 720px) { .sim-grid { grid-template-columns: 130px 1fr; } }
+    .candle-canvas-box { background: #070c18; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .prob-bar { height: 12px; border-radius: 999px; background: rgba(239,68,68,0.75); overflow: hidden; margin: 8px 0; }
+    .prob-bar-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #4ade80); transition: width 0.35s ease; }
+
+    .news-item { padding: 12px; border-radius: 12px; background: #070c18; border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; }
+    .news-item:hover { border-color: rgba(245,158,11,0.55); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(2,6,15,0.78); backdrop-filter: blur(8px); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+    .modal-box { width: 100%; max-width: 660px; max-height: 85vh; overflow-y: auto; background: #0f172a; border: 1px solid rgba(56,189,248,0.45); border-radius: 18px; padding: 18px; }
+    .modal-body { white-space: pre-wrap; line-height: 1.65; font-size: 0.94rem; margin-top: 10px; }
+    .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #070c18; border: 1px solid var(--border); }
+    .chip-bull { color: #86efac; border-color: rgba(74,222,128,0.45); }
+    .chip-bear { color: #fca5a5; border-color: rgba(248,113,113,0.45); }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .source-banner { padding: 8px 11px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; margin-top: 8px; }
+    .source-live { background: rgba(22,163,74,0.16); border: 1px solid rgba(74,222,128,0.45); color: #bbf7d0; }
+    .source-fallback { background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.5); color: #fde68a; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card-head" style="margin-bottom:6px;">
+    <div>
+      <a href="/">← स्कैनर पर वापस जाएं</a>
+      <h1>{{ symbol }} — लाइव चार्ट, अगला कैंडल AI सिमुलेशन और रिसर्च</h1>
+      <p class="muted mono" style="margin:2px 0 0;">अपडेट: {{ last_scan }} • कुल सक्रिय पोजीशन: {{ all_positions_count }}</p>
+    </div>
+    <button type="button" id="trainOneBtn" class="btn btn-purple" onclick="trainThisStock()">⚡ इस स्टॉक को 1Y सभी TF पर ट्रेन करें</button>
+  </div>
+  <p id="trainOneMsg" class="muted" style="color:#c084fc; margin:0 0 10px;"></p>
+
+  <!-- NEXT CANDLE AI PREDICTION & SIMULATION BOX -->
+  <div class="card" style="border-color: rgba(124,58,237,0.55); background: linear-gradient(180deg, rgba(24,20,56,0.92), rgba(11,16,32,0.96));">
+    <div class="card-head">
+      <h2>🔮 अगला कैंडल कैसा बनेगा? (Built-in Historical Candle AI)</h2>
+      <div class="tf-bar" id="tfBar">
+        <button class="tf-btn" data-tf="1m" onclick="loadChartAndPredict('1m')">1m</button>
+        <button class="tf-btn" data-tf="3m" onclick="loadChartAndPredict('3m')">3m</button>
+        <button class="tf-btn" data-tf="5m" onclick="loadChartAndPredict('5m')">5m</button>
+        <button class="tf-btn" data-tf="15m" onclick="loadChartAndPredict('15m')">15m</button>
+        <button class="tf-btn" data-tf="1h" onclick="loadChartAndPredict('1h')">1h</button>
+        <button class="tf-btn" data-tf="4h" onclick="loadChartAndPredict('4h')">4h</button>
+        <button class="tf-btn active" data-tf="1d" onclick="loadChartAndPredict('1d')">1d</button>
+        <button class="tf-btn" data-tf="1wk" onclick="loadChartAndPredict('1wk')">1wk</button>
+      </div>
+    </div>
+
+    <div class="sim-grid">
+      <div class="candle-canvas-box">
+        <div class="muted" style="font-size:0.7rem; margin-bottom:4px;">NEXT CANDLE</div>
+        <svg id="nextCandleSvg" width="90" height="120" viewBox="0 0 90 120"></svg>
+        <div id="predShapeLbl" class="muted" style="font-size:0.72rem; margin-top:4px;">Loading...</div>
+      </div>
+
+      <div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="predDirBadge" class="chip">विश्लेषण...</span>
+          <span id="predConfBadge" class="chip mono">Confidence: --</span>
+          <span id="predMatchBadge" class="chip mono">Matches: --</span>
+          <span id="predCurrPat" class="chip">Current: --</span>
+          <span id="predMlBreakdown" class="chip mono" style="color:#c084fc; border-color:rgba(192,132,252,0.45);">F5 ML: -- | F2 Mom: --</span>
+        </div>
+
+        <div class="prob-bar"><div id="probBarFill" class="prob-bar-fill" style="width:50%;"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem;" class="mono">
+          <span id="upProbTxt" class="pos">UP: --%</span>
+          <span id="dnProbTxt" class="neg">DOWN: --%</span>
+        </div>
+
+        <div class="grid" style="margin-top:10px;">
+          <div class="metric"><div class="label">Predicted Open</div><div id="pOpen" class="val mono">--</div></div>
+          <div class="metric"><div class="label">Predicted High</div><div id="pHigh" class="val mono pos">--</div></div>
+          <div class="metric"><div class="label">Predicted Low</div><div id="pLow" class="val mono neg">--</div></div>
+          <div class="metric"><div class="label">Predicted Close</div><div id="pClose" class="val mono">--</div></div>
+        </div>
+        <p id="predExplainHi" style="margin:10px 0 0; font-size:0.9rem; line-height:1.55; color:#e2e8f0;">ऐतिहासिक कैंडल डेटा का विश्लेषण चल रहा है...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE INDSTOCKS OPTION CHAIN (BEST CE & PE WITH DELTA >= 0.30) -->
+  <div class="card" style="border-color: rgba(245,158,11,0.5);">
+    <div class="card-head">
+      <h2>🎯 INDstocks लाइव ऑप्शन चेन (Best CE & PE • Δ ≥ 0.30)</h2>
+      <button type="button" class="btn btn-ghost" style="padding:5px 10px; font-size:0.76rem;" onclick="loadLiveOptionChain()">↻ लाइव ऑप्शन रिफ्रेश</button>
+    </div>
+    <div id="optChainGrid" class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+      <div class="metric"><div class="label">Best Call (CE • Δ ≥ 0.30)</div><div class="val muted">लोड हो रहा है...</div></div>
+      <div class="metric"><div class="label">Best Put (PE • Δ ≥ 0.30)</div><div class="val muted">लोड हो रहा है...</div></div>
+    </div>
+  </div>
+
+  <!-- MULTI-TIMEFRAME OUTLOOK (NEXT HOURS + NEXT DAY) -->
+  <div class="card">
+    <div class="card-head">
+      <h2>⏱️ मल्टी-टाइमफ्रेम आउटलुक (अगले कुछ घंटे और अगला दिन)</h2>
+      <button type="button" class="btn btn-ghost" style="padding:5px 10px; font-size:0.76rem;" onclick="loadMultiTfOutlook()">↻ रिफ्रेश आउटलुक</button>
+    </div>
+    <div id="outlookGrid" class="grid">
+      <div class="metric"><div class="label">5m Intraday</div><div class="val muted">Loading...</div></div>
+      <div class="metric"><div class="label">1h (अगला घंटा)</div><div class="val muted">Loading...</div></div>
+      <div class="metric"><div class="label">4h (अगले 4 घंटे)</div><div class="val muted">Loading...</div></div>
+      <div class="metric"><div class="label">1d (अगला दिन)</div><div class="val muted">Loading...</div></div>
+    </div>
+  </div>
+
+  <!-- SIDE-BY-SIDE INTERACTIVE CANDLESTICK CHART + CANDLE DATA TABLE -->
+  <div class="card">
+    <div class="card-head">
+      <h2>📈 लाइव कैंडलस्टिक चार्ट और कैंडल डेटा टेबल (<span id="activeTfTitle">1d</span>)</h2>
+      <span class="muted">दाईं तरफ़ आखिरी 20 कैंडल का Close% और पैटर्न</span>
+    </div>
+    <div class="chart-split">
+      <div id="tvChart"></div>
+      <div class="candle-table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>O / C</th><th>H / L</th><th>Close%</th><th>Pattern</th></tr></thead>
+          <tbody id="candleTableBody"><tr><td colspan="5" class="muted">Loading candles...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORICAL BIG-MOVE REASONS LEARNED BY TAVILY + GEMINI -->
+  <div class="card" style="border-color: rgba(13,148,136,0.45);">
+    <div class="card-head"><h2>📚 बड़े मूव के कारण (AI द्वारा सीखे गए ऐतिहासिक सबक)</h2></div>
+    <div id="anomalyBox"><p class="muted">यदि अभी खाली है, तो ऊपर "⚡ इस स्टॉक को 1Y सभी TF पर ट्रेन करें" दबाएँ।</p></div>
+  </div>
+
+  <!-- YOUR POSITION & WALLET -->
+  <div class="card" style="border-color: rgba(37,99,235,0.45);">
+    <div class="card-head"><h2>💼 आपकी पोजीशन और लाइव P&L ({{ symbol }})</h2></div>
+    {% if position %}
+      <p><b>खरीदा गया:</b> {{ position.strike }} ({{ position.mode }} • {{ position.price_source }}) • Qty: {{ position.qty }} • <b style="color:#fbbf24;">Deducted: -₹{{ "%.2f"|format(position.invested_amount) }}</b></p>
+      <p class="mono">Entry: ₹{{ position.entry }} • Current: ₹{{ position.current_price }} • SL: ₹{{ position.sl }} • TP: ₹{{ position.target }}</p>
+      <p class="mono {{ 'pos' if position.pnl >= 0 else 'neg' }}" style="font-size:1.15rem; font-weight:700;">
+        लाइव P&L: ₹{{ position.pnl }} ({{ position.pnl_pct }}%)
+      </p>
+      <button class="btn btn-red" onclick="closeTrade('{{ symbol }}')">पोजीशन बंद करें</button>
+    {% else %}
+      <p class="muted">इस स्टॉक में अभी कोई सक्रिय पोजीशन नहीं है। • <b>Total Capital:</b> ₹{{ "%.2f"|format(wallet.total_capital) }} | <b>Used:</b> -₹{{ "%.2f"|format(wallet.used_margin) }} | <b>Free Cash:</b> ₹{{ "%.2f"|format(wallet.available_cash) }}</p>
+      {% if stock %}
+      <button class="btn btn-green" onclick="buyNow('{{ symbol }}')">Paper Buy {{ stock.strike }}</button>
+      {% endif %}
+    {% endif %}
+    <p id="actionMsg" class="muted" style="margin-top:8px;"></p>
+  </div>
+
+  {% if pipeline %}
+  <div class="card" style="border-color: rgba(56,189,248,0.4);">
+    <div class="card-head"><h2>⚡ 4-स्टेज एग्ज़ीक्यूशन पाइपलाइन जांच</h2></div>
+    <div class="grid">
+      <div class="metric"><div class="label">1. Best Stock</div><div class="val">{{ pipeline.stage1_find }}</div></div>
+      <div class="metric"><div class="label">2. News Gate</div><div class="val">{{ pipeline.stage2_news }}</div></div>
+      <div class="metric"><div class="label">3. Tech Gate</div><div class="val">{{ pipeline.stage3_tech }}</div></div>
+      <div class="metric"><div class="label">4. Risk Gate</div><div class="val">{{ pipeline.stage4_risk }}</div></div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- HINDI NEWS -->
+  <div class="card" style="border-color: rgba(245,158,11,0.4);">
+    <div class="card-head"><h2>📰 ताज़ा खबरें ({{ symbol }}) — शुद्ध हिंदी सारांश के लिए क्लिक करें</h2></div>
+    {% if news %}
+      {% for n in news %}
+      <div class="news-item" onclick="explainOne({{ loop.index0 }})">
+        <div style="font-weight:600; line-height:1.45;">{{ n.title }}</div>
+        <div class="muted" style="margin-top:4px;">{{ n.source }} {{ '• ' + n.via if n.via else '' }} • {{ n.pub_date }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">अभी कोई ताज़ा खबर उपलब्ध नहीं है।</p>
+    {% endif %}
+  </div>
+</div>
+
+<div id="newsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal();">
+  <div class="modal-box">
+    <div class="card-head" style="border-bottom:1px solid var(--border); padding-bottom:10px;">
+      <div>
+        <span id="modalImpact" class="chip">विश्लेषण</span>
+        <span id="modalEngine" class="chip" style="margin-left:4px; color:#7dd3fc;"></span>
+      </div>
+      <button type="button" class="btn btn-close" onclick="closeModal()">✕ बंद करें</button>
+    </div>
+    <div id="modalSourceBanner" class="source-banner hidden"></div>
+    <div id="modalBody" class="modal-body">हिंदी सारांश लोड हो रहा है...</div>
+  </div>
+</div>
+
+<script>
+const SYMBOL = '{{ symbol }}';
+const NEWS_DATA = {{ news | tojson }};
+let tvChart = null;
+let candleSeries = null;
+let activeTf = '1d';
+
+function closeModal() { document.getElementById('newsModal').classList.add('hidden'); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+function drawNextCandleSvg(pc, dirCode) {
+  const svg = document.getElementById('nextCandleSvg');
+  if (!pc || !pc.high || !pc.low) { svg.innerHTML = ''; return; }
+  const hi = Number(pc.high), lo = Number(pc.low), op = Number(pc.open), cl = Number(pc.close);
+  const span = Math.max(0.01, hi - lo);
+  const yOf = (val) => 12 + ((hi - val) / span) * 96;
+  const yHi = yOf(hi), yLo = yOf(lo), yOp = yOf(op), yCl = yOf(cl);
+  const topB = Math.min(yOp, yCl);
+  const hB = Math.max(6, Math.abs(yCl - yOp));
+  const color = dirCode === 'BULL' ? '#22c55e' : (dirCode === 'BEAR' ? '#ef4444' : '#f59e0b');
+  svg.innerHTML = `
+    <line x1="45" y1="${yHi}" x2="45" y2="${yLo}" stroke="${color}" stroke-width="3" stroke-linecap="round" />
+    <rect x="27" y="${topB}" width="36" height="${hB}" rx="4" fill="${color}" fill-opacity="0.88" stroke="#fff" stroke-opacity="0.35" stroke-width="1" />
+  `;
+}
+
+function renderInteractiveChart(bars, predCandle, tf) {
+  const container = document.getElementById('tvChart');
+  container.innerHTML = '';
+  if (!window.LightweightCharts || !bars || !bars.length) {
+    container.innerHTML = '<p class="muted" style="padding:16px;">Chart data unavailable.</p>';
+    return;
+  }
+  tvChart = LightweightCharts.createChart(container, {
+    width: container.clientWidth || 600,
+    height: 360,
+    layout: { background: { color: '#070c18' }, textColor: '#cbd5e1' },
+    grid: { vertLines: { color: 'rgba(148,163,184,0.08)' }, horzLines: { color: 'rgba(148,163,184,0.08)' } },
+    timeScale: { timeVisible: ['1m','3m','5m','15m','1h','4h'].includes(tf), secondsVisible: false },
+  });
+  candleSeries = tvChart.addCandlestickSeries({
+    upColor: '#22c55e', downColor: '#ef4444', borderVisible: false,
+    wickUpColor: '#4ade80', wickDownColor: '#f87171',
+  });
+  // Ensure strictly ascending unique timestamps
+  const seen = new Set();
+  const data = [];
+  for (const b of bars) {
+    const t = Number(b.t) + 19800; // Shift to IST display
+    if (seen.has(t)) continue;
+    seen.add(t);
+    data.push({ time: t, open: Number(b.o), high: Number(b.h), low: Number(b.l), close: Number(b.c) });
+  }
+  // Append predicted next candle as a translucent highlight bar on the right!
+  if (data.length >= 2 && predCandle && predCandle.close) {
+    const step = Math.max(60, data[data.length - 1].time - data[data.length - 2].time);
+    const nextT = data[data.length - 1].time + step;
+    const isUp = Number(predCandle.close) >= Number(predCandle.open);
+    data.push({
+      time: nextT,
+      open: Number(predCandle.open),
+      high: Number(predCandle.high),
+      low: Number(predCandle.low),
+      close: Number(predCandle.close),
+      color: isUp ? 'rgba(56,189,248,0.85)' : 'rgba(245,158,11,0.85)',
+      wickColor: '#38bdf8',
+      borderColor: '#38bdf8',
+    });
+  }
+  candleSeries.setData(data);
+  tvChart.timeScale().fitContent();
+}
+
+async function loadChartAndPredict(tf) {
+  activeTf = tf;
+  document.getElementById('activeTfTitle').innerText = tf;
+  document.querySelectorAll('#tfBar .tf-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tf') === tf));
+  document.getElementById('predExplainHi').innerText = `${tf} कैंडल्स लोड और सिमुलेट हो रहे हैं...`;
+
+  const res = await fetch(`/api/candle-ai/predict/${SYMBOL}?tf=${tf}`);
+  const data = await res.json();
+  if (!data.ok) {
+    document.getElementById('predExplainHi').innerText = data.message || 'डेटा उपलब्ध नहीं है।';
+    return;
+  }
+
+  const dirEl = document.getElementById('predDirBadge');
+  dirEl.innerText = data.direction;
+  dirEl.className = 'chip ' + (data.dir_code === 'BULL' ? 'chip-bull' : (data.dir_code === 'BEAR' ? 'chip-bear' : ''));
+  document.getElementById('predConfBadge').innerText = `Confidence: ${data.confidence}%`;
+  document.getElementById('predMatchBadge').innerText = `Matches: ${data.matched_samples} (Stock ${data.stock_samples} + NSE ${data.global_samples})`;
+  document.getElementById('predCurrPat').innerText = `Current: ${data.current_pattern} (${data.current_close_pos}%) • ${data.data_source || 'NSE'}`;
+  const mlEl = document.getElementById('predMlBreakdown');
+  if (mlEl) mlEl.innerText = `${data.signal_grade || ''} • F5 ML: ${data.ml_up_prob ?? '--'}% | F2 Mom: ${data.mom_up_prob ?? '--'}% | F1: ${data.candle_up_prob ?? '--'}%`;
+
+  document.getElementById('probBarFill').style.width = `${data.up_prob}%`;
+  document.getElementById('upProbTxt').innerText = `UP: ${data.up_prob}%`;
+  document.getElementById('dnProbTxt').innerText = `DOWN: ${data.down_prob}%`;
+
+  const pc = data.predicted_candle;
+  document.getElementById('pOpen').innerText = `₹${Number(pc.open).toFixed(2)}`;
+  document.getElementById('pHigh').innerText = `₹${Number(pc.high).toFixed(2)}`;
+  document.getElementById('pLow').innerText = `₹${Number(pc.low).toFixed(2)}`;
+  document.getElementById('pClose').innerText = `₹${Number(pc.close).toFixed(2)} (${data.expected_move_pct >= 0 ? '+' : ''}${data.expected_move_pct}%)`;
+  document.getElementById('predShapeLbl').innerText = pc.shape;
+  document.getElementById('predExplainHi').innerText = data.explanation_hi;
+
+  drawNextCandleSvg(pc, data.dir_code);
+  renderInteractiveChart(data.chart_bars, pc, tf);
+
+  const tb = document.getElementById('candleTableBody');
+  tb.innerHTML = (data.recent_table || []).map(r => {
+    const cls = r.c >= r.o ? 'pos' : 'neg';
+    return `<tr>
+      <td class="mono">${r.time}</td>
+      <td class="mono">₹${r.o} / <b class="${cls}">₹${r.c}</b></td>
+      <td class="mono">₹${r.h} / ₹${r.l}</td>
+      <td class="mono">${r.close_pos}%</td>
+      <td>${r.pattern}</td>
+    </tr>`;
+  }).join('');
+
+  const anom = data.anomalies || [];
+  document.getElementById('anomalyBox').innerHTML = anom.length ? anom.map(a => `
+    <div style="padding:10px; border-bottom:1px solid var(--border);">
+      <div class="mono"><b>${a.date}</b> • <span class="${a.change_pct >= 0 ? 'pos' : 'neg'}">${a.change_pct >= 0 ? '+' : ''}${a.change_pct}%</span> (Prev: ${a.prev_day_pct >= 0 ? '+' : ''}${a.prev_day_pct}%) • Close ₹${a.close}</div>
+      <div style="margin-top:4px; font-size:0.88rem; line-height:1.5;">${a.reason_hi}</div>
+    </div>
+  `).join('') : '<p class="muted">अभी कोई बड़ा ऐतिहासिक मूव सबक सेव नहीं है। ऊपर "⚡ इस स्टॉक को 1Y सभी TF पर ट्रेन करें" दबाएँ।</p>';
+}
+
+async function loadMultiTfOutlook() {
+  const res = await fetch(`/api/candle-ai/outlook/${SYMBOL}`);
+  const data = await res.json();
+  const o = data.outlook || {};
+  const labels = { '5m': '5m (इंट्राडे)', '1h': '1h (अगला घंटा)', '4h': '4h (अगले 4 घंटे)', '1d': '1d (अगला दिन)' };
+  document.getElementById('outlookGrid').innerHTML = ['5m','1h','4h','1d'].map(tf => {
+    const x = o[tf];
+    if (!x) return `<div class="metric"><div class="label">${labels[tf]}</div><div class="val muted">No data</div></div>`;
+    const cls = x.dir_code === 'BULL' ? 'pos' : (x.dir_code === 'BEAR' ? 'neg' : '');
+    return `<div class="metric">
+      <div class="label">${labels[tf]}</div>
+      <div class="val ${cls}">${x.direction}</div>
+      <div class="muted mono" style="margin-top:4px;">Est ₹${Number(x.pred_close).toFixed(2)} (${x.expected_move_pct >= 0 ? '+' : ''}${x.expected_move_pct}%)</div>
+      <div class="muted mono">UP ${x.up_prob}% • Conf ${x.confidence}%</div>
+    </div>`;
+  }).join('');
+}
+
+async function trainThisStock() {
+  const btn = document.getElementById('trainOneBtn');
+  const msg = document.getElementById('trainOneMsg');
+  btn.disabled = true;
+  btn.innerText = '⏳ 1Y सभी 7 TF ट्रेन हो रहे हैं...';
+  msg.innerText = '1m, 5m, 15m, 1h, 4h, 1d, 1wk कैंडल्स डाउनलोड + बड़े मूव कारण सीखे जा रहे हैं (10-15 सेकंड)...';
+  try {
+    const fd = new FormData();
+    fd.append('symbol', SYMBOL);
+    fd.append('stage', '1y');
+    fd.append('learn_reasons', 'true');
+    const res = await fetch('/api/candle-ai/train-one', { method: 'POST', body: fd });
+    const data = await res.json();
+    msg.innerText = data.message || data.error || 'Training done!';
+    await loadChartAndPredict(activeTf);
+    await loadMultiTfOutlook();
+  } catch (e) {
+    msg.innerText = 'Error: ' + e;
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '⚡ इस स्टॉक को 1Y सभी TF पर ट्रेन करें';
+  }
+}
+
+async function explainOne(idx) {
+  const item = NEWS_DATA[idx];
+  const modal = document.getElementById('newsModal');
+  const body = document.getElementById('modalBody');
+  const imp = document.getElementById('modalImpact');
+  const eng = document.getElementById('modalEngine');
+  modal.classList.remove('hidden');
+  imp.innerText = 'विश्लेषण...';
+  eng.innerText = '';
+  body.innerText = 'हिंदी में अर्थ, असर और सारांश लोड हो रहा है...';
+  const fd = new FormData();
+  fd.append('title', item.raw_title || item.title);
+  fd.append('source', item.source);
+  fd.append('symbol', SYMBOL);
+  fd.append('snippet', item.snippet || '');
+  const res = await fetch('/api/news/explain', { method: 'POST', body: fd });
+  const data = await res.json();
+  imp.innerText = data.impact || 'विश्लेषण';
+  eng.innerText = data.engine || '';
+  const bn = document.getElementById('modalSourceBanner');
+  bn.classList.remove('hidden');
+  if (data.ai_live) {
+    bn.className = 'source-banner source-live';
+    bn.innerText = `✅ AI: ${data.engine} | ${data.cached ? '0 Tokens (Cache)' : `~${data.in_tokens} in / ~${data.out_tokens} out tokens`} | ${data.latency_s}s`;
+  } else {
+    bn.className = 'source-banner source-fallback';
+    bn.innerText = `⚠️ स्रोत: ${data.engine} (${data.latency_s}s) | Gemini कारण: ${data.fallback_reason || 'OFF'}`;
+  }
+  body.innerText = data.full_analysis || 'विश्लेषण उपलब्ध नहीं है।';
+}
+async function buyNow(sym) {
+  const res = await fetch(`/api/trade/buy/${sym}`, { method: 'POST' });
+  const data = await res.json();
+  document.getElementById('actionMsg').innerText = data.ok ? 'पोजीशन लग गई! रीलोड हो रहा है...' : (data.error || 'Failed');
+  if (data.ok) setTimeout(() => location.reload(), 800);
+}
+async function closeTrade(sym) {
+  await fetch(`/api/trade/close/${sym}`, { method: 'POST' });
+  location.reload();
+}
+
+async function loadLiveOptionChain() {
+  const box = document.getElementById('optChainGrid');
+  try {
+    const res = await fetch(`/api/option-chain/${SYMBOL}`);
+    const data = await res.json();
+    const renderLeg = (lbl, leg, cls) => {
+      if (!leg) return `<div class="metric"><div class="label">${lbl}</div><div class="val muted">F&O कॉन्ट्रैक्ट नहीं मिला / INDstocks लॉगिन चेक करें</div></div>`;
+      const oiSign = leg.oi_change >= 0 ? '+' : '';
+      return `<div class="metric">
+        <div class="label">${lbl} • Exp: ${leg.expiry || '--'}</div>
+        <div class="val ${cls} mono">${leg.trading_symbol} @ ₹${Number(leg.last_price).toFixed(2)}</div>
+        <div class="muted mono" style="margin-top:4px;">Delta: <b>${leg.delta}</b> | IV: ${leg.iv}% | Lot: ${leg.lot_size}</div>
+        <div class="muted mono">OI: ${Number(leg.oi || 0).toLocaleString()} (${oiSign}${Number(leg.oi_change || 0).toLocaleString()}) | Vol: ${Number(leg.volume || 0).toLocaleString()}</div>
+      </div>`;
+    };
+    box.innerHTML = renderLeg('🟢 Best Call (CE • Δ ≥ 0.30)', data.best_ce, 'pos')
+                  + renderLeg('🔴 Best Put (PE • Δ ≥ 0.30)', data.best_pe, 'neg');
+  } catch (e) {
+    box.innerHTML = `<div class="metric"><div class="label">Option Chain</div><div class="val muted">लोड नहीं हो पाया: ${e}</div></div>`;
+  }
+}
+
+loadChartAndPredict('1d');
+loadMultiTfOutlook();
+loadLiveOptionChain();
+</script>
+</body>
+</html>

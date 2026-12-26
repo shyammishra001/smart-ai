@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>QuantPulse AI v20 (Smart Delta + F5 ML) — Pro NSE Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0d1424;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --green-txt: #4ade80;
+      --red: #ef4444;
+      --red-txt: #f87171;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at 20% 0%, #0f1b38 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      margin: 0; padding: 0 0 84px; min-height: 100vh;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(5, 8, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .topbar-inner { max-width: 1180px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .brand-dot.scanning { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: pulse 1s infinite; }
+    .brand-dot.locked { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .brand-title { font-weight: 700; font-size: 1.02rem; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+
+    .wrap { max-width: 1180px; margin: 12px auto 0; padding: 0 12px; }
+    .card {
+      background: linear-gradient(180deg, rgba(19, 29, 51, 0.92), rgba(13, 20, 36, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    h2 { margin: 0; font-size: 0.98rem; font-weight: 600; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
+
+    input, select, textarea {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #070c18; color: #fff; font-size: 0.88rem; outline: none; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 9px 13px; border-radius: 10px; border: 1px solid transparent;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer; color: #fff;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #b45309); }
+    .btn-teal { background: linear-gradient(135deg, #0d9488, #0f766e); }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .btn-ghost { background: rgba(255,255,255,0.06); border-color: var(--border); color: #e2e8f0; }
+    .btn-close { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; }
+
+    .alert-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .status-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
+    .kpi { background: rgba(13, 20, 36, 0.9); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; }
+    .kpi .lbl { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 1.05rem; font-weight: 700; margin-top: 5px; }
+
+    .desktop-tabs { display: none; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    @media (min-width: 768px) { .desktop-tabs { display: flex; } }
+    .tab-pill { padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted); font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .tab-pill.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: rgba(7, 11, 22, 0.94); backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px env(safe-area-inset-bottom, 6px);
+    }
+    @media (min-width: 768px) { .bottom-nav { display: none; } }
+    .bnav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; color: var(--muted); font-size: 0.68rem; font-weight: 600; padding: 5px 2px; cursor: pointer; }
+    .bnav-item .ico { font-size: 1.1rem; }
+    .bnav-item.active { color: var(--accent); }
+
+    .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .chk-box { display: flex; align-items: center; gap: 8px; background: #070c18; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 0.84rem; }
+    .field-lbl { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; display: block; }
+    .search-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 12px; }
+    .search-bar input { flex: 1 1 210px; }
+
+    /* Rounded Pill Meter Rows */
+    .stock-list { display: flex; flex-direction: column; gap: 10px; }
+    .pill-row { position: relative; overflow: hidden; border-radius: 24px; padding: 13px 16px; background: #080d1a; cursor: pointer; transition: transform 0.14s ease; }
+    .pill-row:hover { transform: translateY(-1px); }
+    .pill-row.bull { border: 1.5px solid rgba(34, 197, 94, 0.68); }
+    .pill-row.bear { border: 1.5px solid rgba(239, 68, 68, 0.68); }
+    .pill-fill { position: absolute; top: 0; bottom: 0; left: 0; z-index: 0; transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .pill-row.bull .pill-fill { background: linear-gradient(90deg, rgba(22, 163, 74, 0.46) 0%, rgba(34, 197, 94, 0.20) 100%); border-right: 2px solid rgba(74, 222, 128, 0.85); }
+    .pill-row.bear .pill-fill { background: linear-gradient(90deg, rgba(220, 38, 38, 0.46) 0%, rgba(239, 68, 68, 0.20) 100%); border-right: 2px solid rgba(248, 113, 113, 0.85); }
+    .pill-content { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; }
+    @media (min-width: 840px) { .pill-content { grid-template-columns: 1.55fr 0.95fr 1.1fr 1.35fr 1.25fr; } }
+    .sym-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sym-name { font-size: 1rem; font-weight: 700; }
+    .sub-meta { font-size: 0.76rem; color: #cbd5e1; margin-top: 3px; }
+    .pos-txt { color: var(--green-txt); font-weight: 700; }
+    .neg-txt { color: var(--red-txt); font-weight: 700; }
+    .chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: rgba(5, 8, 17, 0.82); border: 1px solid rgba(255,255,255,0.14); color: #e2e8f0; white-space: nowrap; }
+    .chip-warn { color: #fde68a; border-color: rgba(245,158,11,0.5); }
+    .source-banner { padding: 8px 11px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; margin-top: 8px; }
+    .source-live { background: rgba(22,163,74,0.16); border: 1px solid rgba(74,222,128,0.45); color: #bbf7d0; }
+    .source-fallback { background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.5); color: #fde68a; }
+    .chip-bull { color: #86efac; border-color: rgba(74,222,128,0.4); }
+    .chip-bear { color: #fca5a5; border-color: rgba(248,113,113,0.4); }
+    .chip-info { color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 9px 7px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+
+    .news-item { padding: 12px; border-radius: 12px; background: rgba(7, 12, 24, 0.65); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; }
+    .news-item:hover { border-color: rgba(245, 158, 11, 0.6); background: rgba(24, 35, 60, 0.75); }
+    .news-title { font-size: 0.94rem; font-weight: 600; line-height: 1.45; color: #f8fafc; }
+    .news-meta { font-size: 0.75rem; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(2, 6, 15, 0.78); backdrop-filter: blur(8px); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+    .modal-box { width: 100%; max-width: 680px; max-height: 85vh; overflow-y: auto; background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 18px; padding: 18px; }
+    .modal-body { white-space: pre-wrap; line-height: 1.65; font-size: 0.94rem; color: #e2e8f0; margin-top: 10px; }
+
+    .toast { position: fixed; top: 64px; right: 14px; z-index: 90; background: #1e293b; border: 1px solid rgba(56,189,248,0.5); color: #f8fafc; padding: 10px 14px; border-radius: 12px; font-size: 0.84rem; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast hidden"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span id="liveDot" class="brand-dot {{ '' if state.unlocked else 'locked' }}"></span>
+      <div>
+        <div class="brand-title">QuantPulse AI v20 (Smart Delta + F5 ML)</div>
+        <div id="topSub" class="brand-sub mono">{{ 'Valid till ' + state.token_expires_label if state.unlocked else 'Token Required (7:00 AM IST Reset)' }}</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="quickScanBtn" class="btn btn-primary" onclick="triggerQuickScan()">↻ Scan</button>
+      <button type="button" class="btn btn-ghost" onclick="toggleSection('controlsCard')">⚙ Controls</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Strict 7:00 AM IST Expiry / Login Gate -->
+  <div id="loginBox" class="card {{ 'hidden' if state.unlocked else '' }}" style="border-color: rgba(239,68,68,0.5);">
+    <div class="card-head"><h2>🔐 INDmoney API Token Login (Daily 7:00 AM IST Reset)</h2></div>
+    <div id="vaultMsg" class="alert-banner">{{ state.vault_message }}</div>
+    <form id="loginForm" class="ctrl-grid" style="margin-top:10px;">
+      <input type="password" id="loginToken" placeholder="आज का नया INDmoney API टोकन डालें" required />
+      <input type="number" id="loginCapital" value="{{ state.capital }}" placeholder="Capital (₹)" required />
+      <button type="submit" class="btn btn-green">Encrypt & Unlock</button>
+    </form>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="dashboard" class="{{ '' if state.unlocked else 'hidden' }}">
+
+    <!-- Active AI / Data Integration Strip -->
+    <div id="engineStrip" class="status-strip">
+      <span id="badgeToken" class="chip chip-bull">🔑 Valid: {{ state.token_expires_label }}</span>
+      <span id="badgeTavily" class="chip {{ 'chip-bull' if integrations.tavily else '' }}">🌐 Tavily: {{ integrations.tavily_status }}</span>
+      <span id="badgeGemini" class="chip {{ 'chip-bull' if integrations.gemini_status == 'LIVE' else ('chip-bear' if integrations.gemini_status == 'ERROR' else 'chip-info') }}">✨ Gemini ({{ integrations.gemini_model }}): {{ integrations.gemini_status }}</span>
+      <span id="badgeTokens" class="chip">🪙 Tokens: 0</span>
+      <span id="badgeCache" class="chip chip-info">💾 Cache: 0</span>
+      <span id="badgeBroker" class="chip chip-info">🏦 INDstocks: Checking</span>
+      <span id="badgeMl" class="chip chip-info">🧠 F5 ML: Loading</span>
+      <button type="button" id="topRetrainMlBtn" class="chip chip-bull" style="cursor:pointer;" onclick="retrainF5Ml()">⚡ Re-Train F5 ML</button>
+      <button type="button" id="topSegToggleBtn" class="chip chip-warn" style="cursor:pointer;" onclick="quickToggleSegment()">🔁 Mode: {{ state.trade_segment }} (बदलें)</button>
+      <button type="button" id="testAiBtn" class="chip chip-info" style="cursor:pointer;" onclick="testAiLive()">🔍 Test AI</button>
+    </div>
+
+    <!-- Collapsible Control Drawer -->
+    <div id="controlsCard" class="card hidden" style="border-color: rgba(99,102,241,0.45);">
+      <div class="card-head">
+        <h2>⚙ ट्रेडिंग कंट्रोल और टोकन प्रबंधन</h2>
+        <button type="button" class="btn btn-close" onclick="hideSection('controlsCard')">✕ Close</button>
+      </div>
+      <form id="cfgForm">
+        <div class="ctrl-grid">
+          <div>
+            <span class="field-lbl">Capital (₹)</span>
+            <input type="number" id="capital" value="{{ state.capital }}" style="width:100%;" />
+          </div>
+          <div>
+            <span class="field-lbl">Paper Min Score</span>
+            <input type="number" id="paperMinScore" value="{{ state.paper_min_score }}" min="10" max="90" style="width:100%;" />
+          </div>
+          <div>
+            <span class="field-lbl">Trade Mode (Price Feed)</span>
+            <select id="tradeSegment" style="width:100%;">
+              <option value="EQ" {{ 'selected' if state.trade_segment == 'EQ' else '' }}>Equity Cash (100% Live NSE LTP)</option>
+              <option value="FO" {{ 'selected' if state.trade_segment == 'FO' else '' }}>F&O Options (INDstocks Live Greeks Δ≥0.30)</option>
+            </select>
+          </div>
+          <label class="chk-box"><input type="checkbox" id="paperMode" {{ 'checked' if state.paper_mode else '' }} /> Paper Mode (10x)</label>
+          <label class="chk-box"><input type="checkbox" id="autoTrade" {{ 'checked' if state.auto_trade else '' }} /> Auto-Order ON</label>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+          <button type="submit" id="scanBtn" class="btn btn-primary">Save & Scan</button>
+          <button type="button" class="btn btn-purple" onclick="trainAlgo()">🧠 Train Algo</button>
+          <button type="button" class="btn btn-amber" onclick="lockAndChangeToken()">🔒 नया टोकन डालें</button>
+          <button type="button" class="btn btn-red" onclick="stopBot()">■ Emergency Stop</button>
+        </div>
+      </form>
+      <p id="trainMsg" class="muted" style="margin:8px 0 0; color:#c084fc;"></p>
+    </div>
+
+    <!-- Live Capital Wallet Ledger Strip -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="lbl">Total Capital</div>
+        <div id="kpiCap" class="val mono">₹{{ "%.2f"|format(state.capital) }}</div>
+        <div id="kpiPosSub" class="muted mono" style="font-size:0.72rem; margin-top:2px;">Open: 0 / 10</div>
+      </div>
+      <div class="kpi" style="border-color: rgba(245,158,11,0.35);">
+        <div class="lbl">Invested / Minus</div>
+        <div id="kpiUsed" class="val mono" style="color:#fbbf24;">-₹0.00</div>
+        <div id="kpiUsedPct" class="muted mono" style="font-size:0.72rem; margin-top:2px;">0% Used</div>
+      </div>
+      <div class="kpi" style="border-color: rgba(56,189,248,0.35);">
+        <div class="lbl">Free Cash (बचा हुआ)</div>
+        <div id="kpiFree" class="val mono" style="color:#38bdf8;">₹{{ "%.2f"|format(state.capital) }}</div>
+        <div id="kpiTickTime" class="muted mono" style="font-size:0.72rem; margin-top:2px;">Live Tick: --</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Live P&L (Total)</div>
+        <div id="kpiPnl" class="val mono">₹0.00</div>
+        <div id="kpiPnlSub" class="muted mono" style="font-size:0.72rem; margin-top:2px;">Unrl: ₹0 • Rl: ₹0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Net Equity / Win</div>
+        <div id="kpiNet" class="val mono">₹{{ "%.2f"|format(state.capital) }}</div>
+        <div id="kpiWinGh" class="muted mono" style="font-size:0.72rem; margin-top:2px;">Win 0% • Sync: --</div>
+      </div>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <div class="desktop-tabs">
+      <button class="tab-pill active" data-tab="scanner" onclick="switchTab('scanner')">📊 Scanner</button>
+      <button class="tab-pill" data-tab="positions" onclick="switchTab('positions')">💼 Positions & Book</button>
+      <button class="tab-pill" data-tab="pipeline" onclick="switchTab('pipeline')">⚡ 4-Stage Log</button>
+      <button class="tab-pill" data-tab="ai" onclick="switchTab('ai')">🤖 AI रिसर्च & ट्रेनिंग</button>
+      <button class="tab-pill" data-tab="news" onclick="openNewsBelow()">📰 ताज़ा खबरें (हिंदी)</button>
+    </div>
+
+    <!-- TAB 1: SCANNER + LIVE BOUGHT STOCKS SUMMARY + COLLAPSED NEWS BELOW STOCKS -->
+    <section id="sec-scanner">
+      <div id="homeBoughtCard" class="card hidden" style="border-color: rgba(34,197,94,0.45); background: linear-gradient(180deg, rgba(16,35,34,0.9), rgba(11,18,34,0.96));">
+        <div class="card-head">
+          <h2>💼 खरीदे गए स्टॉक्स (Capital Deduction & Live Price)</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span id="homeWalletNote" class="chip chip-info mono">Used: ₹0 | Free: ₹0</span>
+            <button type="button" class="btn btn-ghost" style="padding:5px 10px; font-size:0.76rem;" onclick="switchTab('positions')">Full Book →</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Stock / Source</th><th>Qty × Fixed Buy</th><th>Minus (Invested)</th><th>Live Price / Value</th><th>SL / TP</th><th>Live P&L</th><th>Action</th></tr></thead>
+            <tbody id="homeBoughtBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>📊 Ranked NSE Stocks <span class="muted" style="font-weight:400;">(भरा रंग = ताक़त | खाली = बचा हुआ)</span></h2>
+          <button type="button" class="btn btn-amber" style="padding:6px 11px; font-size:0.78rem;" onclick="openNewsBelow()">📰 ताज़ा खबरें</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="स्टॉक सर्च करें (SWIGGY, AIRTEL, RELIANCE)..." oninput="currentPage=1; loadTable();" />
+          <select id="pageSize" onchange="currentPage=1; loadTable();">
+            <option value="10" selected>10 / page</option>
+            <option value="20">20 / page</option>
+            <option value="50">50 / page</option>
+          </select>
+          <button type="button" class="btn btn-ghost" onclick="prevPage()">◀</button>
+          <span id="pageInfo" class="muted mono">1/1</span>
+          <button type="button" class="btn btn-ghost" onclick="nextPage()">▶</button>
+        </div>
+        <div id="stockList" class="stock-list"></div>
+      </div>
+
+      <!-- NEWS SECTION BELOW STOCKS (Hidden by default) -->
+      <div id="newsCard" class="card hidden" style="border-color: rgba(245,158,11,0.45);">
+        <div class="card-head">
+          <h2>📰 ताज़ा शेयर बाज़ार खबरें (शुद्ध हिंदी में)</h2>
+          <button type="button" class="btn btn-close" onclick="hideSection('newsCard')">✕ बंद करें</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="newsSearch" placeholder="स्टॉक के अनुसार खबर खोजें (SWIGGY, AIRTEL, RELIANCE)..." />
+          <button type="button" class="btn btn-amber" onclick="loadNews()">खोजें</button>
+        </div>
+        <div id="newsList" style="max-height: 420px; overflow-y: auto;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: POSITIONS & TRADE BOOK -->
+    <section id="sec-positions" class="hidden">
+      <div class="card" style="border-color: rgba(56,189,248,0.35);">
+        <div class="card-head">
+          <h2>💼 Active Open Positions (CSV + Live Synced)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost" style="padding:6px 10px; font-size:0.78rem;" onclick="reconcileCsvTrades()">↻ Sync CSV Open</button>
+            <button type="button" class="btn btn-red" style="padding:6px 11px; font-size:0.78rem;" onclick="closeAllTrades()">Close All</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Stock / Source</th><th>Qty × Fixed Buy</th><th>Minus (Invested)</th><th>Live Curr / Val</th><th>SL / TP</th><th>Live P&L</th><th>Action</th></tr></thead>
+            <tbody id="activePosBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>📒 Trade Book & SL/TP Record (GitHub: quant_data/signals_log.csv)</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date / Time</th><th>Stock / Source</th><th>Qty × Buy (Minus)</th><th>Curr / Free Cash</th><th>SL / TP</th><th>P&L</th><th>Status / By</th></tr></thead>
+            <tbody id="tradeBookBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 4-STAGE PIPELINE LOG -->
+    <section id="sec-pipeline" class="hidden">
+      <div class="card" style="border-color: rgba(56,189,248,0.4);">
+        <div class="card-head">
+          <h2>⚡ 4-Stage Pipeline (Find → News → Tech → Risk → Buy)</h2>
+          <button type="button" class="btn btn-primary" style="padding:6px 11px; font-size:0.78rem;" onclick="triggerQuickScan()">↻ Re-Check 4-Stage</button>
+        </div>
+        <p class="muted" style="margin-top:0;">जो स्टॉक चारों स्टेज (Score + News + Tech + Risk) पास करते हैं, वे सबसे ऊपर हरे रंग में दिखते हैं और Auto-Order ON होने पर अपने आप Buy हो जाते हैं।</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Stock / Strike</th><th>Score</th><th>News Gate</th><th>Tech Gate</th><th>Risk Gate</th><th>Decision / Action</th></tr></thead>
+            <tbody id="pipelineBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WEEKEND CANDLE AI TRAINER + AI RESEARCH CHAT -->
+    <section id="sec-ai" class="hidden">
+      <div class="card" style="border-color: rgba(124,58,237,0.55); background: linear-gradient(180deg, rgba(24,20,56,0.92), rgba(11,16,32,0.96));">
+        <div class="card-head">
+          <h2>🧠 अपना Candle Pattern AI ट्रेन करें (वीकेंड मल्टी-टाइमफ्रेम: 1m, 3m, 5m, 15m, 1h, 4h, 1d, 1wk)</h2>
+          <span id="trainStatusBadge" class="chip chip-info mono">IDLE</span>
+        </div>
+        <p class="muted" style="margin-top:0;">धीरे-धीरे 1 सप्ताह → 1 महीना → 3 महीना → 6 महीना → 1 साल का कैंडल डेटा सुरक्षित रेट-लिमिट पर डाउनलोड करके अपना खुद का AI मॉडल ट्रेन करें और GitHub पर सेव करें। किसी भी स्टॉक पर क्लिक करके लाइव चार्ट और "अगला कैंडल कैसा बनेगा" देखें।</p>
+        <div class="ctrl-grid" style="margin-bottom:10px;">
+          <div>
+            <span class="field-lbl">ट्रेनिंग स्टेज</span>
+            <select id="trainStage" style="width:100%;">
+              <option value="smart_1y" selected>⚡ Smart Delta 1Y (सिर्फ़ आगे का नया/बचा डेटा — दोबारा नहीं)</option>
+              <option value="1w">स्टेज 1: सिर्फ़ 1 सप्ताह (तेज़)</option>
+              <option value="1m">स्टेज 2: 1 महीना</option>
+              <option value="3m">स्टेज 3: 3 महीना</option>
+              <option value="6m">स्टेज 4: 6 महीना</option>
+              <option value="1y">स्टेज 5: पूरा 1 साल</option>
+            </select>
+          </div>
+          <div>
+            <span class="field-lbl">API Speed (Calls / Sec)</span>
+            <input type="number" id="trainRate" value="1.5" min="0.5" max="5" step="0.5" style="width:100%;" />
+          </div>
+          <label class="chk-box"><input type="checkbox" id="trainSmartDelta" checked /> ✅ Smart Delta (पुराना डेटा Skip, सिर्फ़ नया लोड करें)</label>
+          <label class="chk-box"><input type="checkbox" id="trainBackupGh" checked /> GitHub पर सिर्फ़ नया डेटा सेव करें</label>
+          <label class="chk-box"><input type="checkbox" id="trainReasons" /> बड़े मूव के कारण भी सीखें (Tavily+Gemini)</label>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" id="startCandleTrainBtn" class="btn btn-purple" onclick="startCandleTraining()">▶ Smart Delta सिंक & ट्रेन</button>
+          <button type="button" class="btn btn-ghost" onclick="checkCandleCoverage()">🔍 कहाँ तक डेटा लोड है?</button>
+          <button type="button" class="btn btn-red" onclick="stopCandleTraining()">⏸ रोकें (Pause)</button>
+          <button type="button" id="retrainMlBtn" class="btn btn-teal" onclick="retrainF5Ml()">⚡ Re-Train F5 ML (132 Stocks)</button>
+          <input type="text" id="singleTrainSym" placeholder="या एक स्टॉक ट्रेन करें (जैसे SWIGGY)..." style="flex:1 1 180px;" />
+          <button type="button" id="singleTrainBtn" class="btn btn-green" onclick="trainSingleCandleStock()">⚡ 1 स्टॉक ट्रेन</button>
+        </div>
+        <div style="margin-top:10px; background:#070c18; border:1px solid var(--border); border-radius:10px; padding:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem;" class="mono">
+            <span id="candleTrainProgTxt">स्टॉक्स: 0 / 0 | स्टेज: --</span>
+            <span id="candleTrainCountTxt">कैंडल्स सीखे: 0 | कारण: 0</span>
+          </div>
+          <div style="height:8px; border-radius:999px; background:#1e293b; overflow:hidden; margin:6px 0;">
+            <div id="candleTrainBar" style="height:100%; width:0%; background:linear-gradient(90deg,#7c3aed,#38bdf8); transition:width 0.35s;"></div>
+          </div>
+          <div id="candleTrainMsg" class="muted">तैयार।</div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color: rgba(13,148,136,0.5);">
+        <div class="card-head"><h2>🤖 AI स्टॉक और ऑप्शन रिसर्च असिस्टेंट (Tavily + Gemini हिंदी)</h2></div>
+        <p class="muted" style="margin-top:0;">उदाहरण: "Swiggy 220 CE at 2.7 खरीदा है, क्या करें? आज और एक्सपायरी तक संभावना बताएं"</p>
+        <textarea id="aiQuestion" rows="3" style="width:100%;" placeholder="अपना सवाल यहाँ लिखें..."></textarea>
+        <div style="margin-top:8px;">
+          <button type="button" id="aiAskBtn" class="btn btn-teal" onclick="askAI(false)">रिसर्च पूछें (Smart Cache)</button>
+          <button type="button" id="aiForceBtn" class="btn btn-ghost" onclick="askAI(true)">↻ नया ताज़ा विश्लेषण</button>
+        </div>
+        <div id="aiAnswerWrap" class="hidden" style="margin-top:12px; background:#070c18; border:1px solid rgba(56,189,248,0.4); border-radius:12px; padding:14px;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <b id="aiEngineTag" style="color:#5eead4;">AI रिसर्च रिपोर्ट</b>
+            <button type="button" class="btn btn-close" onclick="hideSection('aiAnswerWrap')">✕ बंद करें</button>
+          </div>
+          <div id="aiSourceBanner" class="source-banner hidden"></div>
+          <div id="aiAnswerText" class="modal-body" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- HINDI NEWS MODAL POPUP -->
+<div id="newsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeNewsModal();">
+  <div class="modal-box">
+    <div class="card-head" style="border-bottom:1px solid var(--border); padding-bottom:10px;">
+      <div>
+        <span id="modalImpactBadge" class="chip">विश्लेषण</span>
+        <span id="modalEngineBadge" class="chip chip-info" style="margin-left:4px;"></span>
+        <div id="modalSource" class="muted" style="margin-top:4px;"></div>
+      </div>
+      <button type="button" class="btn btn-close" onclick="closeNewsModal()">✕ बंद करें</button>
+    </div>
+    <div id="modalSourceBanner" class="source-banner hidden"></div>
+    <div id="modalBody" class="modal-body">हिंदी में विश्लेषण लोड हो रहा है...</div>
+  </div>
+</div>
+
+<!-- Mobile Fixed Bottom Navigation -->
+<nav id="mobileNav" class="bottom-nav {{ '' if state.unlocked else 'hidden' }}">
+  <button class="bnav-item active" data-tab="scanner" onclick="switchTab('scanner')"><span class="ico">📊</span>Scanner</button>
+  <button class="bnav-item" data-tab="positions" onclick="switchTab('positions')"><span class="ico">💼</span>Trades</button>
+  <button class="bnav-item" data-tab="news" onclick="openNewsBelow()"><span class="ico">📰</span>खबरें</button>
+  <button class="bnav-item" data-tab="ai" onclick="switchTab('ai')"><span class="ico">🤖</span>AI</button>
+  <button class="bnav-item" data-tab="pipeline" onclick="switchTab('pipeline')"><span class="ico">⚡</span>4-Stage</button>
+</nav>
+
+<script>
+let currentPage = 1;
+let totalPages = 1;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3400);
+}
+
+function toggleSection(id) { document.getElementById(id).classList.toggle('hidden'); }
+function hideSection(id) { document.getElementById(id).classList.add('hidden'); }
+
+function showLockedScreen(msg) {
+  document.getElementById('loginBox').classList.remove('hidden');
+  hideSection('dashboard');
+  hideSection('mobileNav');
+  document.getElementById('liveDot').className = 'brand-dot locked';
+  document.getElementById('topSub').innerText = 'Token Expired — नया टोकन डालें';
+  document.getElementById('vaultMsg').innerText = msg || '⚠️ INDmoney API टोकन एक्सपायर हो गया है। कृपया नया टोकन डालें।';
+}
+
+function switchTab(tab) {
+  ['scanner', 'positions', 'pipeline', 'ai'].forEach(id => {
+    const sec = document.getElementById('sec-' + id);
+    if (sec) sec.classList.toggle('hidden', id !== tab);
+  });
+  document.querySelectorAll('[data-tab]').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-tab') === tab);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openNewsBelow() {
+  switchTab('scanner');
+  const card = document.getElementById('newsCard');
+  card.classList.remove('hidden');
+  document.querySelectorAll('[data-tab]').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-tab') === 'news');
+  });
+  loadNews();
+  setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+}
+
+function closeNewsModal() { hideSection('newsModal'); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNewsModal(); });
+
+document.getElementById('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const fd = new FormData();
+  fd.append('token', document.getElementById('loginToken').value);
+  fd.append('capital', document.getElementById('loginCapital').value);
+  const res = await fetch('/api/login', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.ok) {
+    document.getElementById('loginToken').value = '';
+    hideSection('loginBox');
+    document.getElementById('dashboard').classList.remove('hidden');
+    document.getElementById('mobileNav').classList.remove('hidden');
+    document.getElementById('liveDot').className = 'brand-dot';
+    showToast('टोकन सेव हो गया — वैध: ' + (data.expires_label || '7:00 AM IST'));
+    loadTable();
+  } else {
+    document.getElementById('vaultMsg').innerText = '⚠️ ' + (data.error || 'Login failed');
+  }
+};
+
+async function lockAndChangeToken() {
+  await fetch('/api/logout', { method: 'POST' });
+  showLockedScreen('सत्र लॉक किया गया है। कृपया नया INDmoney API टोकन डालें।');
+}
+
+async function submitConfig() {
+  const fd = new FormData();
+  fd.append('capital', document.getElementById('capital').value);
+  fd.append('paper_mode', document.getElementById('paperMode').checked);
+  fd.append('auto_trade', document.getElementById('autoTrade').checked);
+  fd.append('paper_min_score', document.getElementById('paperMinScore').value || '35');
+  const segEl = document.getElementById('tradeSegment');
+  if (segEl) fd.append('trade_segment', segEl.value || 'EQ');
+  const res = await fetch('/api/config', { method: 'POST', body: fd });
+  if (res.status === 401) {
+    const err = await res.json();
+    showLockedScreen(err.error);
+    return;
+  }
+  showToast('स्कैन शुरू हो गया (5-10 सेकंड)...');
+  setTimeout(loadTable, 3000);
+}
+
+document.getElementById('cfgForm').onsubmit = async (e) => {
+  e.preventDefault();
+  await submitConfig();
+};
+async function triggerQuickScan() { await submitConfig(); }
+
+async function loadNews() {
+  const q = encodeURIComponent(document.getElementById('newsSearch').value || '');
+  const list = document.getElementById('newsList');
+  list.innerHTML = '<p class="muted">ताज़ा खबरें हिंदी में लोड हो रही हैं...</p>';
+  const res = await fetch(`/api/news?q=${q}`);
+  const data = await res.json();
+  const items = data.items || [];
+  if (!items.length) {
+    list.innerHTML = '<p class="muted">कोई खबर नहीं मिली।</p>';
+    return;
+  }
+  window._newsItems = items;
+  list.innerHTML = items.map((n, i) => `
+    <div class="news-item" onclick="explainNews(${i})">
+      <div class="news-title">${n.title}</div>
+      <div class="news-meta">
+        <span>${n.source} ${n.via ? '• ' + n.via : ''}</span>
+        <span>${n.pub_date}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function testAiLive() {
+  const btn = document.getElementById('testAiBtn');
+  btn.innerText = '⏳ Testing...';
+  try {
+    const res = await fetch('/api/ai/test');
+    const data = await res.json();
+    updateIntegrationBadges(data.integrations);
+    if (data.gemini && data.gemini.ok) {
+      showToast(`✅ ${data.gemini.engine} LIVE (${data.gemini.latency_ms}ms) | Tavily: ${data.tavily.ok ? 'LIVE' : 'OFF/ERR'}`);
+    } else {
+      showToast(`⚠️ Gemini Error: ${(data.gemini && data.gemini.error) || 'Failed'}`);
+    }
+  } catch (e) {
+    showToast('AI Test failed: ' + e);
+  } finally {
+    btn.innerText = '🔍 Test AI';
+  }
+}
+
+function updateIntegrationBadges(ig) {
+  if (!ig) return;
+  const tv = document.getElementById('badgeTavily');
+  tv.innerText = '🌐 Tavily: ' + (ig.tavily ? ig.tavily_status : 'OFF (RSS)');
+  tv.className = 'chip ' + (ig.tavily_status === 'LIVE' || ig.tavily_status === 'ON' ? 'chip-bull' : (ig.tavily_status === 'ERROR' ? 'chip-bear' : ''));
+
+  const gm = document.getElementById('badgeGemini');
+  const mName = ig.gemini_active_model || ig.gemini_model;
+  if (!ig.gemini) {
+    gm.innerText = '✨ Gemini: OFF';
+    gm.className = 'chip';
+  } else if (ig.gemini_status === 'LIVE') {
+    gm.innerText = `✨ Gemini (${mName}): ON ✅ (${ig.gemini_latency_ms}ms)`;
+    gm.className = 'chip chip-bull';
+  } else if (ig.gemini_status === 'ERROR') {
+    gm.innerText = `✨ Gemini (${mName}): ERROR ❌`;
+    gm.className = 'chip chip-bear';
+    gm.title = ig.gemini_error || '';
+  } else {
+    gm.innerText = `✨ Gemini (${mName}): CHECKING...`;
+    gm.className = 'chip chip-info';
+  }
+  const tk = document.getElementById('badgeTokens');
+  if (tk) {
+    const tot = (ig.total_in_tokens || 0) + (ig.total_out_tokens || 0);
+    tk.innerText = `🪙 Tokens: ${tot} (${ig.total_ai_calls || 0} calls)`;
+  }
+  const ch = document.getElementById('badgeCache');
+  if (ch) {
+    ch.innerText = `💾 Cache: ${ig.cached_stocks || 0} Stocks • ${ig.cached_news || 0} News`;
+  }
+}
+
+async function explainNews(idx) {
+  const item = (window._newsItems || [])[idx];
+  if (!item) return;
+  const modal = document.getElementById('newsModal');
+  const body = document.getElementById('modalBody');
+  const badge = document.getElementById('modalImpactBadge');
+  const eng = document.getElementById('modalEngineBadge');
+  const banner = document.getElementById('modalSourceBanner');
+  const src = document.getElementById('modalSource');
+  modal.classList.remove('hidden');
+  badge.innerText = 'विश्लेषण...';
+  badge.className = 'chip';
+  eng.innerText = '';
+  banner.classList.add('hidden');
+  src.innerText = `${item.source} • ${item.pub_date}`;
+  body.innerText = 'तेज़ी से हिंदी विश्लेषण तैयार हो रहा है (2-3 सेकंड)...';
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 35000);
+  try {
+    const fd = new FormData();
+    fd.append('title', item.raw_title || item.title);
+    fd.append('source', item.source);
+    fd.append('symbol', item.symbol);
+    fd.append('snippet', item.snippet || '');
+    const res = await fetch('/api/news/explain', { method: 'POST', body: fd, signal: ctrl.signal });
+    const data = await res.json();
+    badge.innerText = data.impact || 'विश्लेषण';
+    badge.className = 'chip ' + (data.impact_code === 'BULLISH' ? 'chip-bull' : (data.impact_code === 'BEARISH' ? 'chip-bear' : ''));
+    eng.innerText = data.engine || '';
+
+    banner.classList.remove('hidden');
+    if (data.ai_live) {
+      banner.className = 'source-banner source-live';
+      banner.innerText = data.cached ? `📦 ${data.cache_note || 'Saved Cache (0 Tokens)'} | ${data.latency_s}s` : `✅ AI: ${data.engine} | ~${data.in_tokens} in / ~${data.out_tokens} out tokens | ${data.latency_s}s`;
+    } else {
+      banner.className = 'source-banner source-fallback';
+      banner.innerText = `⚠️ स्रोत: ${data.engine} (${data.latency_s}s) | Gemini कारण: ${data.fallback_reason || 'OFF'}`;
+    }
+    body.innerText = data.full_analysis || 'विश्लेषण उपलब्ध नहीं है।';
+  } catch (err) {
+    banner.classList.remove('hidden');
+    banner.className = 'source-banner source-fallback';
+    banner.innerText = '⚠️ नेटवर्क टाइमआउट या सर्वर त्रुटि — कृपया फिर से प्रयास करें।';
+    body.innerText = String(err);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function askAI(forceRefresh = false) {
+  const q = document.getElementById('aiQuestion').value.trim();
+  if (!q) return;
+  const btn = document.getElementById('aiAskBtn');
+  const wrap = document.getElementById('aiAnswerWrap');
+  const txt = document.getElementById('aiAnswerText');
+  const banner = document.getElementById('aiSourceBanner');
+  const tag = document.getElementById('aiEngineTag');
+  btn.disabled = true;
+  btn.innerText = 'रिसर्च जारी है...';
+  wrap.classList.remove('hidden');
+  banner.classList.add('hidden');
+  tag.innerText = 'AI रिसर्च रिपोर्ट...';
+  txt.innerText = 'लाइव NSE डेटा, Tavily और Gemini से जवाब तैयार हो रहा है...';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 35000);
+  try {
+    const fd = new FormData();
+    fd.append('question', q);
+    fd.append('force_refresh', forceRefresh ? 'true' : 'false');
+    const res = await fetch('/api/ai/ask', { method: 'POST', body: fd, signal: ctrl.signal });
+    const data = await res.json();
+    tag.innerText = 'AI रिसर्च रिपोर्ट';
+    banner.classList.remove('hidden');
+    if (data.ai_live) {
+      banner.className = 'source-banner source-live';
+      banner.innerText = data.cached ? `📦 ${data.cache_note || 'Saved Cache (0 Tokens)'} | ${data.latency_s}s` : `✅ AI: ${data.engine} | ~${data.in_tokens} in / ~${data.out_tokens} out tokens | ${data.latency_s}s`;
+    } else {
+      banner.className = 'source-banner source-fallback';
+      banner.innerText = `⚠️ स्रोत: ${data.engine} (${data.latency_s}s) | Gemini कारण: ${data.fallback_reason || 'OFF'}`;
+    }
+    txt.innerText = data.answer || 'कोई उत्तर नहीं मिला।';
+  } catch (err) {
+    banner.classList.remove('hidden');
+    banner.className = 'source-banner source-fallback';
+    banner.innerText = '⚠️ सर्वर टाइमआउट (>35s) या कनेक्शन त्रुटि। पहले ऊपर 🔍 Test AI दबाकर Gemini चेक करें।';
+    txt.innerText = 'Error: ' + String(err);
+  } finally {
+    clearTimeout(timer);
+    btn.disabled = false;
+    btn.innerText = 'रिसर्च पूछें';
+  }
+}
+
+async function startCandleTraining() {
+  const fd = new FormData();
+  fd.append('stage', document.getElementById('trainStage').value);
+  fd.append('calls_per_sec', document.getElementById('trainRate').value || '3');
+  fd.append('learn_reasons', document.getElementById('trainReasons').checked);
+  const bEl = document.getElementById('trainBackupGh');
+  if (bEl) fd.append('backup_candles_github', bEl.checked);
+  const dEl = document.getElementById('trainSmartDelta');
+  if (dEl) fd.append('smart_delta', dEl.checked);
+  const res = await fetch('/api/candle-ai/start', { method: 'POST', body: fd });
+  const data = await res.json();
+  showToast(data.message || data.error || 'Started');
+  loadTable();
+}
+
+async function checkCandleCoverage() {
+  const res = await fetch('/api/candle-ai/coverage');
+  const d = await res.json();
+  if (d.ok) {
+    const msg = `📦 कुल ${d.total} स्टॉक्स | ✅ पहले से पूरे (Up-to-Date): ${d.up_to_date_1d} | 🔄 Delta चाहिए: ${d.need_delta_1d} | ⬇️ अधूरे: ${d.need_full_1d} | रेंज: ${d.oldest_date} → ${d.newest_date}`;
+    const el = document.getElementById('candleTrainMsg');
+    if (el) el.innerText = msg;
+    showToast(msg);
+  }
+}
+
+async function quickToggleSegment() {
+  const sel = document.getElementById('tradeSegment');
+  if (!sel) return;
+  sel.value = (sel.value === 'EQ') ? 'FO' : 'EQ';
+  await submitConfig();
+  showToast('मोड बदला गया: ' + (sel.value === 'FO' ? 'F&O Options (INDstocks Live Greeks Δ≥0.30)' : 'Equity Cash (100% Live NSE)'));
+}
+
+async function retrainF5Ml() {
+  const btn = document.getElementById('retrainMlBtn');
+  btn.disabled = true;
+  btn.innerText = '⏳ Training F5 ML...';
+  try {
+    const res = await fetch('/api/candle-ai/retrain-ml', { method: 'POST' });
+    const data = await res.json();
+    showToast(data.message || data.error || 'Done');
+    loadTable();
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '⚡ Re-Train F5 ML (132 Stocks)';
+  }
+}
+
+async function stopCandleTraining() {
+  const res = await fetch('/api/candle-ai/stop', { method: 'POST' });
+  const data = await res.json();
+  showToast(data.message || 'Stopping...');
+  loadTable();
+}
+
+async function trainSingleCandleStock() {
+  const sym = (document.getElementById('singleTrainSym').value || '').trim().toUpperCase();
+  if (!sym) { showToast('स्टॉक का नाम लिखें (जैसे SWIGGY)'); return; }
+  const btn = document.getElementById('singleTrainBtn');
+  btn.disabled = true;
+  btn.innerText = '⏳ ट्रेनिंग...';
+  try {
+    const fd = new FormData();
+    fd.append('symbol', sym);
+    fd.append('stage', '1y');
+    fd.append('learn_reasons', 'true');
+    const res = await fetch('/api/candle-ai/train-one', { method: 'POST', body: fd });
+    const data = await res.json();
+    showToast(data.message || data.error || 'Done');
+    loadTable();
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '⚡ 1 स्टॉक ट्रेन';
+  }
+}
+
+async function trainAlgo() {
+  const res = await fetch('/api/train', { method: 'POST' });
+  if (res.status === 401) {
+    const err = await res.json();
+    showLockedScreen(err.error);
+    return;
+  }
+  const data = await res.json();
+  const msg = data.result ? data.result.message : 'ट्रेनिंग पूरी हुई।';
+  document.getElementById('trainMsg').innerText = msg;
+  showToast(msg);
+  loadTable();
+}
+
+async function quickBuyStock(ev, sym) {
+  ev.stopPropagation();
+  const res = await fetch(`/api/trade/buy/${sym}`, { method: 'POST' });
+  const data = await res.json();
+  if (data.ok) {
+    showToast(`✅ ${sym} Buy @ ₹${Number(data.position.entry).toFixed(2)} × ${data.position.qty} = -₹${Number(data.position.invested_amount).toFixed(2)} | बचा कैश: ₹${Number(data.wallet.available_cash).toFixed(2)}`);
+    loadTable();
+  } else {
+    showToast(`⚠️ ${data.error || 'Buy failed'}`);
+  }
+}
+
+async function closeOneTrade(sym) {
+  const res = await fetch(`/api/trade/close/${sym}`, { method: 'POST' });
+  if (res.status === 401) { showLockedScreen((await res.json()).error); return; }
+  showToast(sym + ' पोजीशन बंद की गई');
+  loadTable();
+}
+
+async function reconcileCsvTrades() {
+  const res = await fetch('/api/trade/reconcile', { method: 'POST' });
+  const data = await res.json();
+  showToast(data.ok ? `✅ CSV Sync पूरा: कुल ${data.active_count} ओपन पोजीशन` : (data.error || 'Sync failed'));
+  loadTable();
+}
+
+async function closeAllTrades() {
+  const res = await fetch('/api/trade/close-all', { method: 'POST' });
+  if (res.status === 401) { showLockedScreen((await res.json()).error); return; }
+  showToast('सभी पोजीशन बंद की गईं');
+  loadTable();
+}
+
+async function stopBot() {
+  await fetch('/api/stop', { method: 'POST' });
+  showToast('Auto-Order और बैकग्राउंड स्कैन बंद किया गया');
+  loadTable();
+}
+
+function prevPage() { if (currentPage > 1) { currentPage--; loadTable(); } }
+function nextPage() { if (currentPage < totalPages) { currentPage++; loadTable(); } }
+
+async function loadTable() {
+  const q = encodeURIComponent(document.getElementById('searchInput').value || '');
+  const size = document.getElementById('pageSize').value;
+  const res = await fetch(`/api/table?search=${q}&page=${currentPage}&size=${size}`);
+  if (res.status === 401) {
+    const err = await res.json();
+    showLockedScreen(err.vault_message);
+    return;
+  }
+  const data = await res.json();
+
+  const dot = document.getElementById('liveDot');
+  dot.className = data.is_scanning ? 'brand-dot scanning' : 'brand-dot';
+  const qBtn = document.getElementById('quickScanBtn');
+  qBtn.disabled = !!data.is_scanning;
+  qBtn.innerText = data.is_scanning ? 'Scanning...' : '↻ Scan';
+
+  const modeStr = data.state.paper_mode ? 'PAPER 10x' : 'LIVE 1x';
+  document.getElementById('topSub').innerText = `${data.last_scan} • ${modeStr} • Exp: ${data.state.token_expires_label}`;
+  document.getElementById('badgeToken').innerText = '🔑 Valid: ' + data.state.token_expires_label;
+  const segBtn = document.getElementById('topSegToggleBtn');
+  if (segBtn) segBtn.innerText = `🔁 Mode: ${data.state.trade_segment || 'EQ'} (${(data.state.trade_segment === 'FO') ? 'Options Δ≥0.30' : 'Equity Cash'})`;
+
+  if (data.integrations) {
+    updateIntegrationBadges(data.integrations);
+  }
+  if (data.ml_status) {
+    const ms = data.ml_status;
+    const mb = document.getElementById('badgeMl');
+    if (mb) {
+      if (ms.ready) {
+        mb.innerText = `🧠 F5 ML: ACTIVE ✅ (${ms.trained_stocks || 132} Stocks • PF 4.50)`;
+        mb.className = 'chip chip-bull';
+      } else {
+        mb.innerText = '🧠 F5 ML: Click Re-Train';
+        mb.className = 'chip chip-warn';
+      }
+    }
+  }
+  if (data.broker_status) {
+    const bs = data.broker_status;
+    const bb = document.getElementById('badgeBroker');
+    if (bb) {
+      if (bs.verified) {
+        bb.innerText = `🏦 INDstocks: LIVE ✅ (${bs.user_name} • ${bs.equity_count} EQ / ${bs.fno_count} F&O)`;
+        bb.className = 'chip chip-bull';
+      } else {
+        bb.innerText = `🏦 INDstocks: Hybrid (${bs.equity_count || 0} Scrips)`;
+        bb.className = 'chip chip-info';
+      }
+    }
+  }
+  if (data.candle_training) {
+    const ct = data.candle_training;
+    const b = document.getElementById('trainStatusBadge');
+    if (b) {
+      b.innerText = ct.running ? `RUNNING (${ct.stage} • ${ct.current_symbol} ${ct.current_tf})` : 'IDLE / READY';
+      b.className = 'chip mono ' + (ct.running ? 'chip-bull' : 'chip-info');
+    }
+    const pct = ct.total_stocks > 0 ? Math.min(100, Math.round((ct.done_stocks / ct.total_stocks) * 100)) : 0;
+    const bar = document.getElementById('candleTrainBar');
+    if (bar) bar.style.width = pct + '%';
+    const pt = document.getElementById('candleTrainProgTxt');
+    if (pt) pt.innerText = `स्टॉक्स: ${ct.done_stocks || 0} / ${ct.total_stocks || 0} (${pct}%) | स्टेज: ${ct.stage || '--'} | Done: ${(ct.completed_stages || []).join(', ') || 'None'}`;
+    const ctTxt = document.getElementById('candleTrainCountTxt');
+    if (ctTxt) ctTxt.innerText = `⏭️ Skipped: ${ct.skipped_stocks || 0} | ⬇️ Synced: ${ct.downloaded_stocks || 0} | 🆕 नई कैंडल्स: ${ct.new_candles_added || 0} | सीखे: ${ct.candles_learned || 0}`;
+    const msgEl = document.getElementById('candleTrainMsg');
+    if (msgEl) msgEl.innerText = ct.last_message || '';
+  }
+
+  totalPages = data.total_pages || 1;
+  document.getElementById('pageInfo').innerText = `${data.page}/${totalPages} (${data.total})`;
+
+  const positions = data.active_positions || [];
+  const maxP = data.state.paper_mode ? 10 : 1;
+  const w = data.wallet || {
+    total_capital: data.state.capital || 25000,
+    used_margin: 0, used_pct: 0,
+    available_cash: data.state.capital || 25000,
+    unrealized_pnl: 0, realized_pnl: 0,
+    total_pnl: 0, total_pnl_pct: 0,
+    net_equity: data.state.capital || 25000
+  };
+  document.getElementById('kpiCap').innerText = `₹${Number(w.total_capital).toFixed(2)}`;
+  document.getElementById('kpiPosSub').innerText = `Open: ${positions.length} / ${maxP} (${data.state.trade_segment || 'EQ'})`;
+  document.getElementById('kpiUsed').innerText = `-₹${Number(w.used_margin).toFixed(2)}`;
+  document.getElementById('kpiUsedPct').innerText = `${w.used_pct}% Used`;
+  document.getElementById('kpiFree').innerHTML = `<span style="color:${w.available_cash >= 0 ? '#38bdf8' : '#f87171'};">₹${Number(w.available_cash).toFixed(2)}</span>`;
+  document.getElementById('kpiTickTime').innerText = `Live Tick: ${data.last_live_tick || data.last_scan}`;
+
+  const pnlCls = w.total_pnl >= 0 ? 'pos-txt' : 'neg-txt';
+  document.getElementById('kpiPnl').innerHTML = `<span class="${pnlCls}">${w.total_pnl >= 0 ? '+' : ''}₹${Number(w.total_pnl).toFixed(2)} (${w.total_pnl_pct}%)</span>`;
+  document.getElementById('kpiPnlSub').innerText = `Unrl: ₹${Number(w.unrealized_pnl).toFixed(2)} • Rl: ₹${Number(w.realized_pnl).toFixed(2)}`;
+  document.getElementById('kpiNet').innerText = `₹${Number(w.net_equity).toFixed(2)}`;
+  const wr = data.weights ? `${data.weights.win_rate || 0}% (${data.weights.total_closed || 0})` : '0%';
+  document.getElementById('kpiWinGh').innerText = `Win ${wr} • GH: ${data.last_github_sync || '--'}`;
+
+  const renderPosRow = (p) => {
+    const pCls = p.pnl >= 0 ? 'pos-txt' : 'neg-txt';
+    const inv = Number(p.invested_amount || (p.entry * p.qty)).toFixed(2);
+    const curVal = Number(p.current_value || (p.current_price * p.qty)).toFixed(2);
+    const src = p.price_source || (p.segment === 'EQ' ? 'LIVE NSE' : 'OPT EST');
+    const srcCls = src.includes('LIVE') ? 'chip-bull' : 'chip-warn';
+    const recTag = p.recovered_from_csv ? ' • <span style="color:#7dd3fc;">CSV</span>' : '';
+    return `<tr>
+      <td><b>${p.strike}</b> <span class="chip ${srcCls}" style="padding:1px 6px; font-size:0.66rem;">${src}</span><div class="muted">${p.entry_date || ''} ${p.entry_time || ''} • Tick ₹${p.tick_size || 0.05}${recTag}</div></td>
+      <td class="mono">${p.qty} × ₹${Number(p.entry).toFixed(2)}</td>
+      <td class="mono" style="color:#fbbf24; font-weight:700;">-₹${inv}</td>
+      <td class="mono">₹${Number(p.current_price).toFixed(2)}<div class="muted">Val ₹${curVal}</div></td>
+      <td class="mono">₹${Number(p.sl).toFixed(2)} / ₹${Number(p.target).toFixed(2)}</td>
+      <td class="mono ${pCls}">${p.pnl >= 0 ? '+' : ''}₹${Number(p.pnl).toFixed(2)} (${p.pnl_pct}%)</td>
+      <td><button type="button" class="btn btn-red" style="padding:4px 9px; font-size:0.76rem;" onclick="closeOneTrade('${p.symbol}')">Close</button></td>
+    </tr>`;
+  };
+
+  // Show live bought stocks directly on Main Scanner page as well!
+  const hbCard = document.getElementById('homeBoughtCard');
+  if (positions.length) {
+    hbCard.classList.remove('hidden');
+    document.getElementById('homeWalletNote').innerText = `Capital ₹${Number(w.total_capital).toFixed(0)} | Minus -₹${Number(w.used_margin).toFixed(2)} | Free ₹${Number(w.available_cash).toFixed(2)}`;
+    document.getElementById('homeBoughtBody').innerHTML = positions.map(renderPosRow).join('');
+  } else {
+    hbCard.classList.add('hidden');
+  }
+
+  document.getElementById('activePosBody').innerHTML = positions.length
+    ? positions.map(renderPosRow).join('')
+    : '<tr><td colspan="7" class="muted">अभी कोई सक्रिय पोजीशन नहीं है।</td></tr>';
+
+  const hist = data.trade_history || [];
+  document.getElementById('tradeBookBody').innerHTML = hist.length ? hist.map(t => {
+    const pCls = parseFloat(t.pnl || 0) >= 0 ? 'pos-txt' : 'neg-txt';
+    const who = t.closed_by || (t.status === 'PAPER_EXECUTED' ? 'OPEN' : 'SYSTEM');
+    const stCls = t.status === 'TP_HIT' ? 'chip-bull' : (t.status === 'SL_HIT' ? 'chip-bear' : (who === 'OPEN' ? 'chip-info' : ''));
+    const invAmt = t.invested_amount || (Number(t.entry || 0) * Number(t.qty || 1)).toFixed(2);
+    const freeStr = t.free_cash_after ? `Free ₹${t.free_cash_after}` : '';
+    return `<tr>
+      <td class="mono">${t.date_ist || ''} ${t.time_ist}</td>
+      <td><b>${t.strike}</b><div class="muted">${t.price_source || t.segment || 'EQ'} • Tick ₹${t.tick_size || 0.05}</div></td>
+      <td class="mono">${t.qty} × ₹${t.entry}<div style="color:#fbbf24; font-size:0.76rem;">Amt ₹${invAmt}</div></td>
+      <td class="mono">₹${t.current_price}<div class="muted">${freeStr}</div></td>
+      <td class="mono">₹${t.sl} / ₹${t.target}</td>
+      <td class="mono ${pCls}">₹${t.pnl} (${t.pnl_pct}%)</td>
+      <td><span class="chip ${stCls}">${t.status}</span><div class="muted" style="margin-top:2px;">By: ${who}</div></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" class="muted">अभी कोई ट्रेड रिकॉर्ड नहीं है।</td></tr>';
+
+  const plogs = data.pipeline_logs || [];
+  document.getElementById('pipelineBody').innerHTML = plogs.length ? plogs.map(l => {
+    const isPass = l.decision === 'EXECUTE' || l.decision === 'BOUGHT';
+    const rowStyle = isPass ? 'background:rgba(22,163,74,0.14);' : '';
+    const buyBtn = l.decision === 'EXECUTE'
+      ? `<button type="button" class="btn btn-green" style="padding:3px 9px; font-size:0.72rem; margin-left:6px; border-radius:999px;" onclick="quickBuyStock(event, '${l.symbol}')">+ Buy</button>`
+      : '';
+    return `<tr style="${rowStyle}">
+      <td class="mono">${l.time}</td>
+      <td><b>${l.symbol}</b><div class="muted">${l.strike || ''}</div></td>
+      <td class="mono"><b>${l.score}</b></td>
+      <td>${l.stage2_news}</td>
+      <td>${l.stage3_tech}</td>
+      <td>${l.stage4_risk}</td>
+      <td><span class="chip ${isPass ? 'chip-bull' : 'chip-bear'}">${l.decision}</span>${buyBtn}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" class="muted">स्कैन चल रहा है — 5-10 सेकंड में 4-स्टेज पास स्टॉक्स यहाँ दिखेंगे।</td></tr>';
+
+  const list = document.getElementById('stockList');
+  if (!data.items.length) {
+    list.innerHTML = '<p class="muted">NSE का असली डेटा लोड हो रहा है या कोई स्टॉक मैच नहीं हुआ...</p>';
+    return;
+  }
+
+  list.innerHTML = data.items.map(r => {
+    const isBull = r.change_pct >= 0;
+    const cls = isBull ? 'pos-txt' : 'neg-txt';
+    const fillPct = Math.max(0, Math.min(100, r.oi_strength || r.score || 0));
+    const remPct = Math.max(0, 100 - fillPct).toFixed(0);
+    return `
+      <div class="pill-row ${isBull ? 'bull' : 'bear'}" onclick="window.open('/stock/${r.symbol}', '_blank')">
+        <div class="pill-fill" style="width:${fillPct}%;"></div>
+        <div class="pill-content">
+          <div>
+            <div class="sym-head">
+              <span class="chip mono">#${r.rank}</span>
+              <span class="sym-name">${r.symbol}</span>
+              <span class="chip mono ${isBull ? 'chip-bull' : 'chip-bear'}">भरा ${fillPct}% • बचा ${remPct}%</span>
+              ${r.signal_grade ? `<span class="chip ${r.signal_grade.includes('BUY') ? 'chip-bull' : (r.signal_grade.includes('SELL') ? 'chip-bear' : 'chip-info')}">${r.signal_grade} • ML ${r.ml_up_prob}%</span>` : ''}
+            </div>
+            <div class="sub-meta">${r.reasons}</div>
+          </div>
+          <div class="mono">
+            <div><b>₹${r.ltp}</b> <span class="${cls}">${isBull ? '+' : ''}${r.change_pct}%</span></div>
+            <div class="sub-meta">Score: <b>${r.score}</b>/100 • EQ Tick ₹${Number(r.eq_tick_size || 0.05).toFixed(2)}</div>
+          </div>
+          <div>
+            <div class="${cls}" style="font-size:0.86rem;">${r.oi_label}</div>
+            <div class="sub-meta mono">Vol ${r.volume_ratio}x • RSI ${r.rsi_14}</div>
+          </div>
+          <div class="mono" style="font-size:0.82rem;">
+            <div>E:₹${Number(r.entry).toFixed(2)} • SL:₹${Number(r.sl).toFixed(2)} • TP:₹${Number(r.target).toFixed(2)}</div>
+            <div class="sub-meta">${r.strike} (${r.price_source || 'LIVE NSE'}) • ${r.est_qty > 0 ? `Qty ${r.est_qty} = ₹${Number(r.est_cost).toFixed(2)}` : '<span style="color:#f87171;">Low Free Cash</span>'}</div>
+          </div>
+          <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center; flex-wrap:wrap;">
+            <span class="chip ${r.pipeline_status.includes('BOUGHT') || r.pipeline_status.includes('READY') || r.pipeline_status.includes('PASS') ? 'chip-bull' : (r.pipeline_status.includes('WAIT') ? 'chip-warn' : '')}">${r.pipeline_status}</span>
+            ${!r.pipeline_status.includes('BOUGHT') ? `<button type="button" class="btn btn-green" style="padding:4px 9px; font-size:0.74rem; border-radius:999px;" onclick="quickBuyStock(event, '${r.symbol}')">+ Buy</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+if (!document.getElementById('dashboard').classList.contains('hidden')) {
+  loadTable();
+}
+setInterval(() => {
+  if (!document.getElementById('dashboard').classList.contains('hidden')) loadTable();
+}, 15000);
+</script>
+</body>
+</html>
