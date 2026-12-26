@@ -1660,6 +1660,13 @@
   ],
   "COLPAL": [
     {
+      "date": "2026-11-03",
+      "change_pct": 3.6,
+      "prev_day_pct": -1.35,
+      "close": 1631.7,
+      "reason_hi": "Colgate-Palmolive (India) rose due to positive market momentum and sustained buying interest, marking its second consecutive session of gains. A key lesson for traders is that identifying a \"winning streak\" can help capture short-term momentum, but always verify if the move is supported by broader market trends or comp"
+    },
+    {
       "date": "2026-11-19",
       "change_pct": 5.22,
       "prev_day_pct": -1.82,
@@ -1683,6 +1690,13 @@
   ],
   "ADANIPOWER": [
     {
+      "date": "2026-10-14",
+      "change_pct": 4.94,
+      "prev_day_pct": 0.03,
+      "close": 195.15,
+      "reason_hi": "Adani Power shares surged due to strong Q4 earnings and investor optimism surrounding the company's ambitious 42 GW capacity expansion plan. A key lesson for traders is that stocks with clear, long-term growth catalysts often see accelerated momentum when supported by positive fundamental data."
+    },
+    {
       "date": "2026-10-21",
       "change_pct": -3.6,
       "prev_day_pct": -0.9,
@@ -1705,6 +1719,13 @@
     }
   ],
   "ADANIGREEN": [
+    {
+      "date": "2026-10-23",
+      "change_pct": -5.19,
+      "prev_day_pct": -0.68,
+      "close": 1185.1,
+      "reason_hi": "ADANIGREEN shares fell due to investor concerns over high valuations and rising funding costs amid shifting policy and global market sentiment. \n\n**Lesson for traders:** When market sentiment turns cautious, stocks with high valuations are often the first to face aggressive selling pressure as investors prioritize risk"
+    },
     {
       "date": "2026-10-26",
       "change_pct": 5.48,
@@ -1743,6 +1764,13 @@
   ],
   "NHPC": [
     {
+      "date": "2026-10-23",
+      "change_pct": -3.51,
+      "prev_day_pct": -0.37,
+      "close": 69.84,
+      "reason_hi": "NHPC shares fell due to broader market weakness and sustained selling pressure from Foreign Institutional Investors (FIIs) amid a period of mild stock-specific consolidation. \n\n**Lesson for traders:** Always monitor institutional flow (FII/DII activity) and broader market sentiment, as they can drag down fundamentally"
+    },
+    {
       "date": "2026-10-27",
       "change_pct": 3.74,
       "prev_day_pct": 1.03,
@@ -1765,6 +1793,13 @@
     }
   ],
   "JSWENERGY": [
+    {
+      "date": "2026-10-14",
+      "change_pct": 6.47,
+      "prev_day_pct": -1.47,
+      "close": 490.3,
+      "reason_hi": "JSW Energy shares surged due to positive quarterly results that reset the company's earnings base and market valuation. \n\n**Lesson for traders:** Strong earnings reports often act as a catalyst for significant price breakouts, but always verify if the move is driven by sustainable growth rather than one-time gains."
+    },
     {
       "date": "2026-10-27",
       "change_pct": 4.45,
@@ -1789,6 +1824,13 @@
   ],
   "JINDALSTEL": [
     {
+      "date": "2026-10-08",
+      "change_pct": -4.81,
+      "prev_day_pct": -2.29,
+      "close": 1010.0,
+      "reason_hi": "Jindal Steel’s share price fell due to persistent downward momentum and profit-taking amid a broader weak trend in the steel sector. The key lesson for traders is that when a stock is already in a downtrend, it is often vulnerable to further selling pressure even in the absence of negative company-specific news."
+    },
+    {
       "date": "2026-11-02",
       "change_pct": 3.84,
       "prev_day_pct": 0.11,
@@ -1812,6 +1854,13 @@
   ],
   "AMBUJACEM": [
     {
+      "date": "2026-06-12",
+      "change_pct": 4.2,
+      "prev_day_pct": -0.92,
+      "close": 423.1,
+      "reason_hi": "The stock rose by 4.20% on June 12, 2026, primarily due to positive market sentiment surrounding its ex-dividend date, which often triggers buying activity from investors seeking to capture the payout. A key lesson for traders is that price movements on ex-dividend dates can be volatile, as the stock price typically ad"
+    },
+    {
       "date": "2026-10-08",
       "change_pct": -4.46,
       "prev_day_pct": -1.29,
@@ -1834,6 +1883,13 @@
     }
   ],
   "SHREECEM": [
+    {
+      "date": "2026-06-24",
+      "change_pct": 4.13,
+      "prev_day_pct": 0.16,
+      "close": 26070.0,
+      "reason_hi": "Shree Cement’s stock surged because the GST Council reduced the tax on cement from 28% to 18%, significantly lowering construction costs. A key lesson for traders is to monitor government policy shifts, as regulatory changes in taxation can trigger immediate and broad sector-wide rallies."
+    },
     {
       "date": "2026-08-03",
       "change_pct": 3.63,
@@ -1864,6 +1920,13 @@
     }
   ],
   "LODHA": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 4.8,
+      "prev_day_pct": 5.77,
+      "close": 1175.8,
+      "reason_hi": "Lodha shares rose because Motilal Oswal maintained a \"Buy\" rating with a target price of Rs 1,375, signaling strong confidence in the developer. A key lesson for traders is that brokerage upgrades often act as a catalyst for momentum, but always verify if the stock is already overextended before entering."
+    },
     {
       "date": "2026-11-12",
       "change_pct": 4.38,
@@ -1902,6 +1965,13 @@
   ],
   "OBEROIRLTY": [
     {
+      "date": "2026-09-29",
+      "change_pct": -3.67,
+      "prev_day_pct": -1.53,
+      "close": 1762.9,
+      "reason_hi": "Oberoi Realty’s share price fell due to profit-taking and broader short-term market weakness. A key lesson for traders is that declining volume during a price drop often signals a lack of strong conviction, suggesting the move may be a temporary correction rather than a trend reversal."
+    },
+    {
       "date": "2026-10-08",
       "change_pct": -4.19,
       "prev_day_pct": -0.9,
@@ -1924,6 +1994,13 @@
     }
   ],
   "GODREJPROP": [
+    {
+      "date": "2026-11-04",
+      "change_pct": 4.16,
+      "prev_day_pct": 2.33,
+      "close": 1739.0,
+      "reason_hi": "Godrej Properties surged due to optimism surrounding a US-Iran peace deal, which is expected to lower interest rates and boost real estate demand. A key lesson for traders is that geopolitical events often have indirect, positive ripple effects on interest-rate-sensitive sectors like real estate."
+    },
     {
       "date": "2026-11-05",
       "change_pct": 4.37,
@@ -1954,6 +2031,13 @@
     }
   ],
   "PRESTIGE": [
+    {
+      "date": "2026-11-03",
+      "change_pct": 3.89,
+      "prev_day_pct": 1.8,
+      "close": 1537.0,
+      "reason_hi": "Prestige Estates shares surged due to broad-based bullish momentum across the real estate sector rather than any specific company news. \n\n**Lesson for traders:** Always monitor sector-wide trends, as stocks often rally in sympathy with their industry peers even in the absence of company-specific catalysts."
+    },
     {
       "date": "2026-11-05",
       "change_pct": 3.99,
@@ -1991,6 +2075,13 @@
     }
   ],
   "COFORGE": [
+    {
+      "date": "2026-10-26",
+      "change_pct": 4.87,
+      "prev_day_pct": -0.43,
+      "close": 1993.0,
+      "reason_hi": "There is no specific public information available to explain the 4.87% surge in Coforge shares on October 26, 2026. \n\n**Lesson for traders:** Do not force a narrative for every price move; sometimes stocks fluctuate due to institutional rebalancing or sector-wide trends that are not immediately linked to specific compa"
+    },
     {
       "date": "2026-10-30",
       "change_pct": 4.23,
@@ -3299,6 +3390,13 @@
   ],
   "MARICO": [
     {
+      "date": "2026-03-11",
+      "change_pct": -3.58,
+      "prev_day_pct": 1.53,
+      "close": 761.6,
+      "reason_hi": "Marico shares fell due to sustained FII selling following US tariff concerns, combined with sector-wide headwinds and slowing earnings growth. \n\n**Lesson for traders:** Always monitor FII flow trends and sector-specific sentiment, as institutional outflows can quickly trigger valuation de-ratings even in established FM"
+    },
+    {
       "date": "2026-10-29",
       "change_pct": 4.32,
       "prev_day_pct": -0.84,
@@ -3314,6 +3412,13 @@
     }
   ],
   "NMDC": [
+    {
+      "date": "2026-06-08",
+      "change_pct": -3.56,
+      "prev_day_pct": -1.9,
+      "close": 89.59,
+      "reason_hi": "NMDC shares fell due to sustained foreign institutional selling and a broader market downturn sparked by new US tariffs on Indian goods. \n\n**Lesson for traders:** When macroeconomic headwinds like tariffs trigger a sector-wide sell-off, prioritize capital preservation over \"buying the dip\" until the broader market vola"
+    },
     {
       "date": "2026-10-23",
       "change_pct": -3.67,
@@ -3331,6 +3436,13 @@
   ],
   "VEDL": [
     {
+      "date": "2026-10-23",
+      "change_pct": -3.56,
+      "prev_day_pct": -0.84,
+      "close": 226.5,
+      "reason_hi": "Vedanta’s 3.56% decline on October 23, 2026, was driven by sustained bearish sentiment in the Nifty Metal sector, which continued to underperform the broader market. The key lesson for traders is to avoid \"bottom-fishing\" when a stock’s underlying sector shows persistent weakness, as broader industry trends often overr"
+    },
+    {
       "date": "2026-11-04",
       "change_pct": 4.23,
       "prev_day_pct": 0.37,
@@ -3346,6 +3458,13 @@
     }
   ],
   "NATIONALUM": [
+    {
+      "date": "2026-11-02",
+      "change_pct": 4.28,
+      "prev_day_pct": -2.77,
+      "close": 328.0,
+      "reason_hi": "NATIONALUM surged due to strong buying interest and a \"long buildup\" in futures, where new investors aggressively entered the market. \n\n**Lesson for traders:** When a price jump is accompanied by rising open interest, it confirms that the move is driven by fresh capital rather than just short-covering, making the trend"
+    },
     {
       "date": "2026-11-18",
       "change_pct": -3.99,
@@ -3363,6 +3482,13 @@
   ],
   "ACC": [
     {
+      "date": "2026-04-08",
+      "change_pct": 5.3,
+      "prev_day_pct": -1.62,
+      "close": 1411.0,
+      "reason_hi": "ACC shares rose on April 8, 2026, primarily due to a broader market rally as the Nifty index strengthened. A key lesson for traders is that individual stock performance is often heavily influenced by overall market sentiment, making it essential to monitor broader index trends before making trade decisions."
+    },
+    {
       "date": "2026-07-08",
       "change_pct": -3.56,
       "prev_day_pct": -0.91,
@@ -3378,6 +3504,13 @@
     }
   ],
   "DALBHARAT": [
+    {
+      "date": "2026-10-30",
+      "change_pct": -5.8,
+      "prev_day_pct": -4.51,
+      "close": 1326.2,
+      "reason_hi": "Dalmia Bharat shares fell due to investor disappointment over a 29% drop in EBITDA and a net loss caused by impairment charges in its quarterly earnings report. The key lesson for traders is that top-line revenue growth cannot offset poor profitability and balance sheet impairments, which often trigger sharp sell-offs."
+    },
     {
       "date": "2026-11-02",
       "change_pct": 4.03,
@@ -3522,6 +3655,13 @@
     }
   ],
   "TATAPOWER": [
+    {
+      "date": "2026-04-27",
+      "change_pct": 4.18,
+      "prev_day_pct": 1.09,
+      "close": 453.2,
+      "reason_hi": "The stock rose due to positive market sentiment and increased investor interest following a strong performance in the preceding sessions. A key lesson for traders is to monitor momentum trends, as stocks often build on gains when they consistently close higher over consecutive days."
+    },
     {
       "date": "2026-09-02",
       "change_pct": 3.84,
