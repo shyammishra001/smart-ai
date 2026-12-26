@@ -1,18 +1,18 @@
 {
   "running": true,
-  "stage": "1m",
-  "mode": "gradual_all",
+  "stage": "1y",
+  "mode": "smart_1y",
   "data_source": "HYBRID (INDstocks + Yahoo NSE)",
   "calls_per_sec": 5.0,
   "learn_reasons": false,
   "backup_candles_github": true,
-  "current_symbol": "LICHSGFIN,MUTHOOTFIN+3",
+  "current_symbol": "ULTRACEMCO,TITAN+3",
   "current_tf": "1wk",
-  "done_stocks": 80,
+  "done_stocks": 30,
   "total_stocks": 136,
-  "candles_learned": 1544930,
+  "candles_learned": 1584660,
   "anomalies_learned": 507,
-  "github_candle_files": 132,
+  "github_candle_files": 133,
   "completed_stages": [
     "1w",
     "1m",
@@ -20,7 +20,11 @@
     "6m",
     "1y"
   ],
-  "last_update": "19:44:50 IST",
-  "last_github_sync": "19:44:58 IST",
-  "last_message": "धीमा सुरक्षित स्टेज 1m शुरू (5.0 calls/sec) — सर्वर लोड कम रहेगा..."
+  "last_update": "19:56:53 IST",
+  "last_github_sync": "19:56:59 IST",
+  "last_message": "Smart Delta चेक शुरू (1y) — जो डेटा पहले से पूरा है उसे SKIP करके सिर्फ़ आगे का नया डेटा लाएंगे...",
+  "smart_delta": true,
+  "skipped_stocks": 0,
+  "downloaded_stocks": 30,
+  "new_candles_added": 35641
 }
