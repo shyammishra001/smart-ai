@@ -20,7 +20,7 @@ from token_vault import (
 
 load_dotenv()
 
-app = FastAPI(title="QuantPulse AI Terminal v20")
+app = FastAPI(title="QuantPulse AI Terminal v21 (Audit-Hardened)")
 templates = Jinja2Templates(directory="templates")
 
 GITHUB_REPO = os.getenv("GITHUB_REPO", "")
@@ -41,6 +41,7 @@ STATE = {
     "capital": float(os.getenv("DEFAULT_CAPITAL", "25000")),
     "paper_mode": os.getenv("PAPER_MODE", "true").lower() == "true",
     "paper_min_score": PAPER_MIN_SCORE,
+    "paper_profile": os.getenv("PAPER_PROFILE", "MIRROR").upper(),
     "trade_segment": os.getenv("TRADE_SEGMENT", "EQ").upper(),
     "auto_trade": False,
     "running": False,
@@ -64,13 +65,15 @@ _saved_cfg = brain.store.load_json("bot_state.json", {})
 if isinstance(_saved_cfg, dict):
     if "capital" in _saved_cfg:
         STATE["capital"] = float(_saved_cfg["capital"])
-    if "paper_mode" in _saved_cfg:
-        STATE["paper_mode"] = bool(_saved_cfg["paper_mode"])
+    # AUDIT FIX #17: Safe Restart Policy — NEVER auto-enable Live Mode or Auto-Trade after server restart!
+    STATE["paper_mode"] = True
+    STATE["auto_trade"] = False
+    if "paper_profile" in _saved_cfg:
+        STATE["paper_profile"] = str(_saved_cfg["paper_profile"]).upper()
+        brain.paper_profile = STATE["paper_profile"]
     if "paper_min_score" in _saved_cfg:
         STATE["paper_min_score"] = float(_saved_cfg["paper_min_score"])
         brain.paper_min_score = STATE["paper_min_score"]
-    if "auto_trade" in _saved_cfg:
-        STATE["auto_trade"] = bool(_saved_cfg["auto_trade"])
     if "trade_segment" in _saved_cfg:
         STATE["trade_segment"] = str(_saved_cfg["trade_segment"]).upper()
         brain.trade_segment = STATE["trade_segment"]
@@ -83,7 +86,8 @@ def persist_bot_settings() -> None:
             "capital": STATE["capital"],
             "paper_mode": STATE["paper_mode"],
             "paper_min_score": STATE["paper_min_score"],
-            "auto_trade": STATE["auto_trade"],
+            "paper_profile": STATE["paper_profile"],
+            "auto_trade": False,  # Never persist auto_trade=True across restarts
             "trade_segment": STATE["trade_segment"],
         },
         sync_github=True,
@@ -275,6 +279,7 @@ async def update_config(
     auto_trade: bool = Form(False),
     paper_min_score: float = Form(35.0),
     trade_segment: str = Form("EQ"),
+    paper_profile: str = Form("MIRROR"),
 ):
     ok, msg = enforce_token_valid()
     if not ok:
@@ -282,21 +287,33 @@ async def update_config(
     seg = trade_segment.strip().upper()
     if seg not in ("EQ", "FO"):
         seg = "EQ"
+    prof = paper_profile.strip().upper()
+    if prof not in ("MIRROR", "RESEARCH"):
+        prof = "MIRROR"
+
+    # AUDIT FIX #17: HARD BACKEND LOCK — Live Mode NEVER allows automated unattended entry!
+    safe_auto = bool(auto_trade) if paper_mode else False
     STATE["capital"] = capital
-    STATE["paper_mode"] = paper_mode
-    STATE["auto_trade"] = auto_trade
+    STATE["paper_mode"] = bool(paper_mode)
+    STATE["auto_trade"] = safe_auto
     STATE["paper_min_score"] = paper_min_score
     STATE["trade_segment"] = seg
+    STATE["paper_profile"] = prof
     brain.paper_min_score = paper_min_score
     brain.trade_segment = seg
+    brain.paper_profile = prof
     STATE["running"] = True
     persist_bot_settings()
-    threading.Thread(target=brain.refresh_universe, args=(capital, auto_trade, paper_mode), daemon=True).start()
-    return JSONResponse({"ok": True, "scanning": True})
+    threading.Thread(target=brain.refresh_universe, args=(capital, safe_auto, bool(paper_mode)), daemon=True).start()
+    return JSONResponse({"ok": True, "scanning": True, "auto_trade": safe_auto})
 
 
 @app.post("/api/trade/buy/{symbol}")
-def manual_buy(symbol: str):
+def manual_buy(
+    symbol: str,
+    confirm_live: bool = Form(False),
+    force_paper_override: bool = Form(False),
+):
     ok, msg = enforce_token_valid()
     if not ok:
         return JSONResponse({"ok": False, "error": msg}, status_code=401)
@@ -304,28 +321,51 @@ def manual_buy(symbol: str):
     sig = brain.stock_map.get(sym)
     if not sig:
         return JSONResponse({"ok": False, "error": "स्टॉक लेटेस्ट स्कैन में नहीं मिला।"}, status_code=404)
+
+    # AUDIT FIX #17: Mandatory explicit confirmation for any Live Mode real-money order!
+    if (not STATE["paper_mode"]) and (not confirm_live):
+        return JSONResponse(
+            {"ok": False, "error": "Live ऑर्डर के लिए स्पष्ट User Confirmation (confirm_live=true) अनिवार्य है।", "require_confirm": True},
+            status_code=400,
+        )
+
     rep = brain.evaluate_4stage_pipeline(sig, STATE["capital"], STATE["paper_mode"])
+
+    # AUDIT FIX #5: Strictly enforce 4-Stage Pipeline! (Live mode NEVER allows override!)
+    allow_override = bool(force_paper_override and STATE["paper_mode"])
+    if rep.get("decision") != "EXECUTE" and not allow_override:
+        return JSONResponse(
+            {
+                "ok": False,
+                "error": f"4-Stage सुरक्षा जाँच फेल ({rep['stage1_find']} | {rep['stage2_news']} | {rep['stage3_tech']} | {rep['stage4_risk']}) — ऑर्डर रोका गया।",
+                "pipeline": rep,
+            },
+            status_code=400,
+        )
+
     pos, err_reason = brain.open_trade(sig, STATE["capital"], STATE["paper_mode"], sig.pipeline_note)
     if not pos:
         if broker.expired:
             lock_session(broker.last_api_error)
             return JSONResponse({"ok": False, "error": broker.last_api_error}, status_code=401)
-        return JSONResponse({"ok": False, "error": err_reason or "ऑर्डर नहीं लग सका।"}, status_code=400)
+        return JSONResponse({"ok": False, "error": err_reason or "ऑर्डर नहीं लग सका।", "pipeline": rep}, status_code=400)
     wallet = brain.get_wallet_summary(STATE["capital"])
     return JSONResponse({"ok": True, "position": pos, "wallet": wallet, "pipeline": rep})
 
 
 @app.post("/api/trade/close/{symbol}")
-async def close_one(symbol: str):
+def close_one(symbol: str):
     ok, msg = enforce_token_valid()
     if not ok:
         return JSONResponse({"ok": False, "error": msg}, status_code=401)
-    closed = brain.close_trade(symbol.strip().upper(), "CLOSED", closed_by="USER_MANUAL", total_capital=STATE["capital"])
+    closed, err = brain.close_trade(symbol.strip().upper(), "CLOSED", closed_by="USER_MANUAL", total_capital=STATE["capital"])
+    if not closed:
+        return JSONResponse({"ok": False, "error": err}, status_code=400)
     return JSONResponse({"ok": True, "closed": closed})
 
 
 @app.post("/api/trade/reconcile")
-async def reconcile_trades():
+def reconcile_trades():
     ok, msg = enforce_token_valid()
     if not ok:
         return JSONResponse({"ok": False, "error": msg}, status_code=401)
@@ -334,12 +374,12 @@ async def reconcile_trades():
 
 
 @app.post("/api/trade/close-all")
-async def close_all():
+def close_all():
     ok, msg = enforce_token_valid()
     if not ok:
         return JSONResponse({"ok": False, "error": msg}, status_code=401)
-    cnt = brain.close_all_trades(closed_by="USER_CLOSE_ALL", total_capital=STATE["capital"])
-    return JSONResponse({"ok": True, "closed_count": cnt})
+    cnt, errs = brain.close_all_trades(closed_by="USER_CLOSE_ALL", total_capital=STATE["capital"])
+    return JSONResponse({"ok": len(errs) == 0, "closed_count": cnt, "errors": errs})
 
 
 @app.get("/api/news")

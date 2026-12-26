@@ -50,6 +50,12 @@ class StockSignal:
     mom_up_prob: float = 50.0
     signal_grade: str = ""
     ml_bonus: float = 0.0
+    oi_status: str = "UNAVAILABLE"
+    direction_call: str = "NO_TRADE"
+    atr_pct: float = 2.0
+    target2: float = 0.0
+    rr_ratio: float = 2.0
+    quote_status: str = "LIVE_VERIFIED"
 
 
 def compute_score(row: StockSignal, weights: dict | None = None) -> StockSignal:
@@ -160,6 +166,12 @@ def query_ranked_table(
             "ml_up_prob": r.ml_up_prob,
             "mom_up_prob": r.mom_up_prob,
             "signal_grade": r.signal_grade,
+            "oi_status": r.oi_status,
+            "direction_call": r.direction_call,
+            "atr_pct": r.atr_pct,
+            "target2": r.target2,
+            "rr_ratio": r.rr_ratio,
+            "quote_status": r.quote_status,
         }
         for idx, r in enumerate(filtered[start:end])
     ]

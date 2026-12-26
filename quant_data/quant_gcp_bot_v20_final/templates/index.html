@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>QuantPulse AI v20 (Smart Delta + F5 ML) — Pro NSE Terminal</title>
+  <title>QuantPulse AI v21 (Audit-Hardened Pro) — Pro NSE Terminal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -173,7 +173,7 @@
     <div class="brand">
       <span id="liveDot" class="brand-dot {{ '' if state.unlocked else 'locked' }}"></span>
       <div>
-        <div class="brand-title">QuantPulse AI v20 (Smart Delta + F5 ML)</div>
+        <div class="brand-title">QuantPulse AI v21 (Audit-Hardened Pro)</div>
         <div id="topSub" class="brand-sub mono">{{ 'Valid till ' + state.token_expires_label if state.unlocked else 'Token Required (7:00 AM IST Reset)' }}</div>
       </div>
     </div>
@@ -236,8 +236,15 @@
               <option value="FO" {{ 'selected' if state.trade_segment == 'FO' else '' }}>F&O Options (INDstocks Live Greeks Δ≥0.30)</option>
             </select>
           </div>
-          <label class="chk-box"><input type="checkbox" id="paperMode" {{ 'checked' if state.paper_mode else '' }} /> Paper Mode (10x)</label>
-          <label class="chk-box"><input type="checkbox" id="autoTrade" {{ 'checked' if state.auto_trade else '' }} /> Auto-Order ON</label>
+          <div>
+            <span class="field-lbl">Paper Rule Profile</span>
+            <select id="paperProfile" style="width:100%;">
+              <option value="MIRROR" {{ 'selected' if state.paper_profile == 'MIRROR' else '' }}>Live-Mirror Paper (सख़्त Live नियम)</option>
+              <option value="RESEARCH" {{ 'selected' if state.paper_profile == 'RESEARCH' else '' }}>Research Paper (अधिक सेटअप्स)</option>
+            </select>
+          </div>
+          <label class="chk-box"><input type="checkbox" id="paperMode" {{ 'checked' if state.paper_mode else '' }} /> Paper Mode (Live पर Auto बंद)</label>
+          <label class="chk-box"><input type="checkbox" id="autoTrade" {{ 'checked' if state.auto_trade else '' }} /> Paper Auto-Order</label>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
           <button type="submit" id="scanBtn" class="btn btn-primary">Save & Scan</button>
@@ -561,6 +568,8 @@ async function submitConfig() {
   fd.append('paper_min_score', document.getElementById('paperMinScore').value || '35');
   const segEl = document.getElementById('tradeSegment');
   if (segEl) fd.append('trade_segment', segEl.value || 'EQ');
+  const profEl = document.getElementById('paperProfile');
+  if (profEl) fd.append('paper_profile', profEl.value || 'MIRROR');
   const res = await fetch('/api/config', { method: 'POST', body: fd });
   if (res.status === 401) {
     const err = await res.json();
@@ -839,20 +848,32 @@ async function trainAlgo() {
 
 async function quickBuyStock(ev, sym) {
   ev.stopPropagation();
-  const res = await fetch(`/api/trade/buy/${sym}`, { method: 'POST' });
+  const isPaper = document.getElementById('paperMode') ? document.getElementById('paperMode').checked : true;
+  const fd = new FormData();
+  if (!isPaper) {
+    const okConfirm = window.confirm(`⚠️ LIVE REAL-MONEY ORDER CONFIRMATION\n\nक्या आप वाकई ${sym} में असली पैसे से BUY ऑर्डर लगाना चाहते हैं?`);
+    if (!okConfirm) { showToast('Live ऑर्डर रद्द किया गया।'); return; }
+    fd.append('confirm_live', 'true');
+  }
+  const res = await fetch(`/api/trade/buy/${sym}`, { method: 'POST', body: fd });
   const data = await res.json();
   if (data.ok) {
-    showToast(`✅ ${sym} Buy @ ₹${Number(data.position.entry).toFixed(2)} × ${data.position.qty} = -₹${Number(data.position.invested_amount).toFixed(2)} | बचा कैश: ₹${Number(data.wallet.available_cash).toFixed(2)}`);
+    showToast(`✅ ${sym} (${data.position.status}) @ ₹${Number(data.position.entry).toFixed(2)} × ${data.position.qty} = -₹${Number(data.position.invested_amount).toFixed(2)} | फ्री: ₹${Number(data.wallet.available_cash).toFixed(2)}`);
     loadTable();
   } else {
-    showToast(`⚠️ ${data.error || 'Buy failed'}`);
+    showToast(`⚠️ ${data.error || 'Buy blocked'}`);
   }
 }
 
 async function closeOneTrade(sym) {
   const res = await fetch(`/api/trade/close/${sym}`, { method: 'POST' });
   if (res.status === 401) { showLockedScreen((await res.json()).error); return; }
-  showToast(sym + ' पोजीशन बंद की गई');
+  const data = await res.json();
+  if (data.ok) {
+    showToast('✅ ' + sym + ' पोजीशन वेरिफ़ाइड बंद की गई');
+  } else {
+    showToast('⚠️ ' + (data.error || 'Exit failed — Broker चेक करें!'));
+  }
   loadTable();
 }
 
@@ -973,7 +994,7 @@ async function loadTable() {
   document.getElementById('kpiPnl').innerHTML = `<span class="${pnlCls}">${w.total_pnl >= 0 ? '+' : ''}₹${Number(w.total_pnl).toFixed(2)} (${w.total_pnl_pct}%)</span>`;
   document.getElementById('kpiPnlSub').innerText = `Unrl: ₹${Number(w.unrealized_pnl).toFixed(2)} • Rl: ₹${Number(w.realized_pnl).toFixed(2)}`;
   document.getElementById('kpiNet').innerText = `₹${Number(w.net_equity).toFixed(2)}`;
-  const wr = data.weights ? `${data.weights.win_rate || 0}% (${data.weights.total_closed || 0})` : '0%';
+  const wr = data.weights ? `TP ${data.weights.target_hit_rate || 0}% / Prof ${data.weights.profitable_rate || 0}% (${data.weights.total_closed || 0})` : '0%';
   document.getElementById('kpiWinGh').innerText = `Win ${wr} • GH: ${data.last_github_sync || '--'}`;
 
   const renderPosRow = (p) => {
@@ -1063,6 +1084,7 @@ async function loadTable() {
             <div class="sym-head">
               <span class="chip mono">#${r.rank}</span>
               <span class="sym-name">${r.symbol}</span>
+              <span class="chip ${r.direction_call === 'CE' ? 'chip-bull' : (r.direction_call === 'PE' ? 'chip-bear' : 'chip-warn')}">${r.direction_call || 'NO_TRADE'}</span>
               <span class="chip mono ${isBull ? 'chip-bull' : 'chip-bear'}">भरा ${fillPct}% • बचा ${remPct}%</span>
               ${r.signal_grade ? `<span class="chip ${r.signal_grade.includes('BUY') ? 'chip-bull' : (r.signal_grade.includes('SELL') ? 'chip-bear' : 'chip-info')}">${r.signal_grade} • ML ${r.ml_up_prob}%</span>` : ''}
             </div>
@@ -1074,10 +1096,10 @@ async function loadTable() {
           </div>
           <div>
             <div class="${cls}" style="font-size:0.86rem;">${r.oi_label}</div>
-            <div class="sub-meta mono">Vol ${r.volume_ratio}x • RSI ${r.rsi_14}</div>
+            <div class="sub-meta mono">RVOL ${r.volume_ratio}x • RSI ${r.rsi_14} • ATR ${r.atr_pct || 2}%</div>
           </div>
           <div class="mono" style="font-size:0.82rem;">
-            <div>E:₹${Number(r.entry).toFixed(2)} • SL:₹${Number(r.sl).toFixed(2)} • TP:₹${Number(r.target).toFixed(2)}</div>
+            <div>E:₹${Number(r.entry).toFixed(2)} • SL:₹${Number(r.sl).toFixed(2)} • T1:₹${Number(r.target).toFixed(2)} • T2:₹${Number(r.target2 || r.target).toFixed(2)}</div>
             <div class="sub-meta">${r.strike} (${r.price_source || 'LIVE NSE'}) • ${r.est_qty > 0 ? `Qty ${r.est_qty} = ₹${Number(r.est_cost).toFixed(2)}` : '<span style="color:#f87171;">Low Free Cash</span>'}</div>
           </div>
           <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center; flex-wrap:wrap;">

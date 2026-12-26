@@ -75,6 +75,167 @@ def compute_rsi(closes: list[float], period: int = 14) -> float:
     return round(float(val), 1) if pd.notna(val) else 50.0
 
 
+
+def compute_atr_pct(highs: list[float], lows: list[float], closes: list[float], period: int = 14) -> float:
+    n = min(len(highs), len(lows), len(closes))
+    if n < 3 or closes[-1] <= 0:
+        return 2.0
+    trs = []
+    start = max(1, n - period)
+    for i in range(start, n):
+        tr = max(
+            highs[i] - lows[i],
+            abs(highs[i] - closes[i - 1]),
+            abs(lows[i] - closes[i - 1]),
+        )
+        trs.append(tr)
+    atr = (sum(trs) / len(trs)) if trs else (closes[-1] * 0.02)
+    return round(max(0.8, min(6.0, (atr / closes[-1]) * 100.0)), 2)
+
+
+def compute_time_adjusted_rvol(today_vol: int, hist_vols_excluding_today: list[int], now_dt: datetime.datetime | None = None) -> float:
+    """
+    AUDIT FIX #9: Time-Adjusted Intraday Relative Volume.
+    - Excludes today's partial volume from the 14-day baseline average.
+    - During NSE market hours (09:15 - 15:30 IST), scales full-day average volume by expected
+      cumulative intraday volume fraction (U-shaped NSE curve: higher volume in opening/closing hour).
+    """
+    valid_hist = [int(v) for v in hist_vols_excluding_today if v and int(v) > 0]
+    if not valid_hist or today_vol <= 0:
+        return 1.0
+    avg_full_day = sum(valid_hist[-14:]) / len(valid_hist[-14:])
+    if avg_full_day <= 0:
+        return 1.0
+
+    now = (now_dt.astimezone(IST) if now_dt else datetime.datetime.now(IST))
+    mins = now.hour * 60 + now.minute
+    open_m = 9 * 60 + 15
+    close_m = 15 * 60 + 30
+    is_weekday = now.weekday() < 5
+
+    if is_weekday and open_m <= mins < close_m:
+        elapsed = max(5, mins - open_m)
+        frac_lin = elapsed / 375.0
+        # Smooth NSE intraday U-shape cumulative curve (first 45m ~ 22% of day vol, mid-day slower, last 45m ~ 22%)
+        if elapsed <= 45:
+            expected_frac = 0.04 + (elapsed / 45.0) * 0.18
+        elif elapsed <= 330:
+            expected_frac = 0.22 + ((elapsed - 45.0) / 285.0) * 0.56
+        else:
+            expected_frac = 0.78 + ((elapsed - 330.0) / 45.0) * 0.22
+        expected_frac = max(0.05, min(1.0, 0.5 * frac_lin + 0.5 * expected_frac))
+        expected_vol_so_far = avg_full_day * expected_frac
+        return round(min(15.0, today_vol / max(1.0, expected_vol_so_far)), 2)
+
+    return round(min(15.0, today_vol / avg_full_day), 2)
+
+
+def determine_direction_call(
+    ltp: float,
+    day_high: float,
+    day_low: float,
+    change_pct: float,
+    rsi_14: float,
+    vol_ratio: float,
+    ml_up_prob: float | None = None,
+) -> tuple[str, str]:
+    """
+    AUDIT FIX #7: Smart CE / PE / NO_TRADE Direction Engine.
+    Prevents Gap-Up Fade traps (e.g. +1% above prev close but collapsed near Day Low -> NOT CE!).
+    Returns (direction_call: 'CE' | 'PE' | 'NO_TRADE', option_side_hint: 'CE' | 'PE').
+    """
+    rng = max(0.0, day_high - day_low)
+    day_pos = ((ltp - day_low) / rng) if rng > 1e-6 else 0.5
+
+    bull_pts = 0.0
+    bear_pts = 0.0
+
+    # 1) Intraday structure position (most important — catches gap-up fades & gap-down bounces!)
+    if day_pos >= 0.65:
+        bull_pts += 2.0
+    elif day_pos <= 0.35:
+        bear_pts += 2.0
+
+    # 2) Net daily change (only aligned if not fading sharply)
+    if change_pct >= 0.6:
+        bull_pts += 1.2 if day_pos >= 0.45 else 0.2
+    elif change_pct <= -0.6:
+        bear_pts += 1.2 if day_pos <= 0.55 else 0.2
+
+    # 3) RSI momentum confirmation
+    if rsi_14 >= 55:
+        bull_pts += 1.0
+    elif rsi_14 <= 45:
+        bear_pts += 1.0
+
+    # 4) Verified F5 ML confirmation if available
+    if ml_up_prob is not None:
+        if ml_up_prob >= 56.0:
+            bull_pts += 1.5
+        elif ml_up_prob <= 44.0:
+            bear_pts += 1.5
+
+    # 5) Volume confirmation bonus
+    if vol_ratio >= 1.2:
+        if bull_pts > bear_pts:
+            bull_pts += 0.6
+        elif bear_pts > bull_pts:
+            bear_pts += 0.6
+
+    # Gap-up fade trap guard: positive vs prev_close, yet trading in bottom 25% of today's range
+    if change_pct > 0 and day_pos < 0.25:
+        return ("PE" if bear_pts >= 2.5 else "NO_TRADE"), "PE"
+    # Gap-down bounce guard: negative vs prev_close, yet trading in top 25% of today's range
+    if change_pct < 0 and day_pos > 0.75:
+        return ("CE" if bull_pts >= 2.5 else "NO_TRADE"), "CE"
+
+    if bull_pts >= 3.0 and (bull_pts - bear_pts) >= 1.2:
+        return "CE", "CE"
+    if bear_pts >= 3.0 and (bear_pts - bull_pts) >= 1.2:
+        return "PE", "PE"
+    return "NO_TRADE", ("CE" if bull_pts >= bear_pts else "PE")
+
+
+def build_unified_trade_plan(
+    entry_raw: float,
+    atr_pct: float = 2.0,
+    segment: str = "EQ",
+    symbol: str = "",
+) -> dict:
+    """
+    AUDIT FIX #12: Single unified ATR-dynamic TradePlan used identically across Scanner,
+    4-Stage Pipeline, and open_trade() — ZERO mismatch between displayed & executed SL/Target!
+    """
+    seg = (segment or "EQ").upper()
+    if seg == "EQ":
+        # Dynamic SL = 0.85 * ATR(14)% clamped cleanly to [1.2%, 3.0%]; Target1 = 2x SL (1:2 R:R), Target2 = 3x SL
+        sl_pct = max(0.012, min(0.030, (atr_pct * 0.85) / 100.0))
+        tp1_pct = sl_pct * 2.0
+        tp2_pct = sl_pct * 3.0
+    else:
+        # Dynamic F&O premium SL scaled by underlying volatility, clamped to [8%, 18%]; Target1 = 2x SL (1:2 R:R)
+        sl_pct = max(0.08, min(0.18, (atr_pct * 5.0) / 100.0))
+        tp1_pct = sl_pct * 2.0
+        tp2_pct = sl_pct * 3.0
+
+    entry, sl, tp1, tick = build_valid_trade_levels(entry_raw, sl_pct=sl_pct, tp_pct=tp1_pct, segment=seg, symbol=symbol)
+    tp2 = round_to_tick(entry * (1.0 + tp2_pct), tick, mode="up")
+    if tp2 <= tp1:
+        tp2 = round_to_tick(tp1 + tick * 2, tick, mode="up")
+    risk = max(tick, entry - sl)
+    rr = round((tp1 - entry) / risk, 2)
+    return {
+        "entry": entry,
+        "sl": sl,
+        "target": tp1,
+        "target2": tp2,
+        "tick_size": tick,
+        "sl_pct": round(sl_pct * 100.0, 2),
+        "tp1_pct": round(tp1_pct * 100.0, 2),
+        "rr_ratio": rr,
+    }
+
+
 def fetch_stock_news(symbol: str = "", limit: int = 12, translate_titles: bool = False) -> list[dict]:
     items: list[dict] = []
     if os.getenv("TAVILY_API_KEY", "").strip():
@@ -213,49 +374,43 @@ def fetch_one_yahoo_chart(sym: str, weights: dict, trade_segment: str = "EQ") ->
         day_high = round_to_tick(max(raw_high, raw_ltp), eq_tick)
         day_low = round_to_tick(min(raw_low, raw_ltp), eq_tick)
 
+        highs = [float(highs_raw[i]) if highs_raw[i] is not None else float(closes_raw[i]) for i in valid_idx]
+        lows = [float(lows_raw[i]) if lows_raw[i] is not None else float(closes_raw[i]) for i in valid_idx]
         vols = [int(vols_raw[i]) for i in valid_idx if vols_raw[i] is not None]
         vol = vols[-1] if vols else 0
-        avg_vol = int(sum(vols[-15:]) / max(1, len(vols[-15:]))) if vols else 1
-        vol_ratio = round(vol / max(1, avg_vol), 2)
+        hist_vols = vols[:-1] if len(vols) >= 2 else vols
+        avg_vol = int(sum(hist_vols[-14:]) / max(1, len(hist_vols[-14:]))) if hist_vols else 1
+        vol_ratio = compute_time_adjusted_rvol(vol, hist_vols)
         chg_pct = round(((ltp - prev_close) / prev_close) * 100.0, 2) if prev_close > 0 else 0.0
         rsi_14 = compute_rsi(closes, 14)
+        atr_pct = compute_atr_pct(highs, lows, closes, 14)
 
-        side = "CE" if chg_pct >= 0 else "PE"
+        dir_call, side = determine_direction_call(ltp, day_high, day_low, chg_pct, rsi_14, vol_ratio, ml_up_prob=None)
         seg = (trade_segment or "EQ").upper()
         if seg == "EQ":
-            # 100% Actual Live NSE Equity Price (SL -2%, TP +4%, Verified 1:2 R:R)
-            entry_val, sl, target, active_tick = build_valid_trade_levels(
-                entry_raw=ltp,
-                sl_pct=0.02,
-                tp_pct=0.04,
-                segment="EQ",
-                symbol=sym,
-            )
+            plan = build_unified_trade_plan(ltp, atr_pct=atr_pct, segment="EQ", symbol=sym)
             strike_label = f"{sym} EQ"
             price_src = "LIVE NSE"
+            q_status = "LIVE_VERIFIED"
         else:
             step = 50 if ltp >= 1000 else (10 if ltp >= 200 else 5)
             atm = int(round(ltp / step) * step)
-            entry_val, sl, target, active_tick = build_valid_trade_levels(
-                entry_raw=max(5.0, ltp * 0.025),
-                sl_pct=0.10,
-                tp_pct=0.25,
-                segment="FO",
-                symbol=sym,
-            )
-            strike_label = f"{sym} {atm} {side}"
-            price_src = "OPT EST (SPOT-LINKED)"
+            plan = build_unified_trade_plan(max(5.0, ltp * 0.025), atr_pct=atr_pct, segment="FO", symbol=sym)
+            strike_label = f"{sym} {atm} {side}" if dir_call != "NO_TRADE" else f"{sym} NO TRADE"
+            price_src = "OPT EST (UNVERIFIED)"
+            q_status = "ESTIMATED"
 
+        # AUDIT FIX #6: Honest Price-Volume Activity label (NEVER fake Futures OI from Volume!)
         if vol_ratio >= 1.5 and chg_pct > 0:
-            oi_lbl = "Long Buildup"
+            act_lbl = "Vol Buying (OI: N/A)"
         elif vol_ratio >= 1.5 and chg_pct < 0:
-            oi_lbl = "Short Buildup"
+            act_lbl = "Vol Selling (OI: N/A)"
         elif chg_pct > 0:
-            oi_lbl = "Short Covering"
+            act_lbl = "Mild Up (OI: N/A)"
         elif chg_pct < 0:
-            oi_lbl = "Long Unwinding"
+            act_lbl = "Mild Down (OI: N/A)"
         else:
-            oi_lbl = "Neutral"
+            act_lbl = "Flat (OI: N/A)"
 
         sig = StockSignal(
             symbol=sym,
@@ -268,17 +423,23 @@ def fetch_one_yahoo_chart(sym: str, weights: dict, trade_segment: str = "EQ") ->
             avg_volume=avg_vol,
             volume_ratio=vol_ratio,
             rsi_14=rsi_14,
-            oi_label=oi_lbl,
+            oi_label=act_lbl,
+            oi_status="UNAVAILABLE",
+            direction_call=dir_call,
             option_side=side,
             strike=strike_label,
             delta=0.45,
-            tick_size=active_tick,
+            tick_size=plan["tick_size"],
             eq_tick_size=eq_tick,
             segment=seg,
             price_source=price_src,
-            entry=entry_val,
-            sl=sl,
-            target=target,
+            quote_status=q_status,
+            entry=plan["entry"],
+            sl=plan["sl"],
+            target=plan["target"],
+            target2=plan["target2"],
+            rr_ratio=plan["rr_ratio"],
+            atr_pct=atr_pct,
         )
         return compute_score(sig, weights)
     except Exception:
@@ -303,6 +464,7 @@ class QuantBrain:
         self.paper_min_score = paper_min_score
         self.live_min_score = live_min_score
         self.trade_segment = (trade_segment or "EQ").upper()
+        self.paper_profile = os.getenv("PAPER_PROFILE", "MIRROR").upper()  # MIRROR (exact Live rules) or RESEARCH
         self.data_dir = Path(data_folder)
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.gh_folder = data_folder.strip("/")
@@ -561,8 +723,10 @@ class QuantBrain:
             r.est_cost = cost
 
     def evaluate_4stage_pipeline(self, sig: StockSignal, capital: float, paper_mode: bool) -> dict:
-        min_score = self.paper_min_score if paper_mode else self.live_min_score
-        stage1_ok = sig.score >= min_score
+        strict_rules = (not paper_mode) or (self.paper_profile == "MIRROR")
+        min_score = self.live_min_score if strict_rules else self.paper_min_score
+        dir_ok = sig.direction_call in ("CE", "PE")
+        stage1_ok = (sig.score >= min_score) and dir_ok
 
         news_items = fetch_stock_news(sig.symbol, limit=4, translate_titles=False)
         news_code, news_reason = quick_news_sentiment(news_items)
@@ -571,21 +735,22 @@ class QuantBrain:
         else:
             stage2_ok = news_code != "BULLISH"
 
-        strong_breakout = abs(sig.change_pct) >= 2.5 and sig.volume_ratio >= 1.5
-        if paper_mode:
-            vol_ok = sig.volume_ratio >= 0.8
-            rsi_ok = (sig.option_side == "CE" and 42 <= sig.rsi_14 <= 85) or (sig.option_side == "PE" and 15 <= sig.rsi_14 <= 58)
+        if strict_rules:
+            vol_ok = sig.volume_ratio >= 1.25
+            rsi_ok = (sig.option_side == "CE" and 52 <= sig.rsi_14 <= 78) or (sig.option_side == "PE" and 22 <= sig.rsi_14 <= 48)
+            stage3_ok = vol_ok and rsi_ok
         else:
-            vol_ok = sig.volume_ratio >= 1.3
-            rsi_ok = (sig.option_side == "CE" and 52 <= sig.rsi_14 <= 80) or (sig.option_side == "PE" and 20 <= sig.rsi_14 <= 48)
-        stage3_ok = (vol_ok and rsi_ok) or strong_breakout
+            vol_ok = sig.volume_ratio >= 0.9
+            rsi_ok = (sig.option_side == "CE" and 45 <= sig.rsi_14 <= 82) or (sig.option_side == "PE" and 18 <= sig.rsi_14 <= 55)
+            stage3_ok = vol_ok and rsi_ok
 
         risk_pts = max(0.01, sig.entry - sig.sl)
         reward_pts = max(0.0, sig.target - sig.entry)
         rr_ratio = round(reward_pts / risk_pts, 2)
         wallet = self.get_wallet_summary(capital)
-        qty, cost = self.calculate_order_qty(capital, wallet["available_cash"], sig.entry, segment=sig.segment, paper_mode=paper_mode)
-        stage4_ok = (rr_ratio >= 2.0) and (qty > 0) and (cost <= wallet["available_cash"]) and (capital >= 1000)
+        lot_sz = self.broker.get_lot_size(sig.symbol, 50) if self.broker else 50
+        qty, cost = self.calculate_order_qty(capital, wallet["available_cash"], sig.entry, segment=sig.segment, paper_mode=paper_mode, lot_size=lot_sz)
+        stage4_ok = (rr_ratio >= 1.9) and (qty > 0) and (cost <= wallet["available_cash"]) and (capital >= 1000)
 
         all_passed = stage1_ok and stage2_ok and stage3_ok and stage4_ok
         risk_lbl = f"PASS (RR 1:{rr_ratio}, ₹{cost})" if stage4_ok else (
@@ -596,7 +761,7 @@ class QuantBrain:
             "symbol": sig.symbol,
             "strike": sig.strike,
             "score": sig.score,
-            "stage1_find": "PASS" if stage1_ok else f"FAIL (<{min_score})",
+            "stage1_find": "PASS" if stage1_ok else (f"NO_TRADE ({sig.direction_call})" if not dir_ok else f"FAIL (<{min_score})"),
             "stage2_news": f"PASS ({news_code})" if stage2_ok else f"BLOCK ({news_code})",
             "stage3_tech": "PASS" if stage3_ok else f"FAIL (Vol {sig.volume_ratio}x, RSI {sig.rsi_14})",
             "stage4_risk": risk_lbl,
@@ -615,36 +780,50 @@ class QuantBrain:
             if len(self.active_positions) >= max_pos:
                 return None, f"अधिकतम सीमा ({max_pos} पोजीशन) पूरी हो चुकी है।"
 
-            # Fetch FRESH real-time live price right at Buy moment so entry price is ACTUAL & FIXED!
+            # Fetch FRESH real-time underlying spot price
             live_q = fetch_live_spot_quote(sig.symbol)
             live_spot = live_q["ltp"] if live_q else sig.ltp
-            broker_ltp = self.broker.fetch_live_ltp(sig.symbol)
+            broker_ltp = self.broker.fetch_live_ltp(sig.symbol) if self.broker else None
             if broker_ltp:
                 live_spot = round_to_tick(broker_ltp, get_tick_size(broker_ltp, "EQ", sig.symbol))
 
             seg = (sig.segment or self.trade_segment or "EQ").upper()
+            atr_pct = float(getattr(sig, "atr_pct", 2.0) or 2.0)
+            quote_status = "LIVE_VERIFIED"
+            opt_expiry = ""
+            opt_oi = 0
+            opt_oi_chg = 0
+
             if seg == "EQ":
-                entry_clean, sl_clean, tp_clean, t_sz = build_valid_trade_levels(
-                    entry_raw=live_spot,
-                    sl_pct=0.02,
-                    tp_pct=0.05,
-                    segment="EQ",
-                    symbol=sig.symbol,
-                )
-                price_source = "LIVE INDMONEY" if broker_ltp else "LIVE NSE"
+                plan = build_unified_trade_plan(live_spot, atr_pct=atr_pct, segment="EQ", symbol=sig.symbol)
+                price_source = "LIVE INDSTOCKS" if broker_ltp else "LIVE NSE"
                 strike_lbl = f"{sig.symbol} EQ"
+                eq_i = self.broker.get_equity_info(sig.symbol) if self.broker else None
+                opt_sec_id = eq_i["security_id"] if eq_i else ""
+                opt_scrip = eq_i["scrip_code"] if eq_i else ""
+                lot_sz = 1
+                opt_delta = 1.0
+                if (not paper_mode) and (not opt_sec_id):
+                    return None, f"Live Equity ऑर्डर ब्लॉक: {sig.symbol} का INDstocks security_id नहीं मिला।"
             else:
-                # 1) Official INDstocks Option Chain with Greeks (real delta >= 0.30, real LTP, real lot size!)
+                # AUDIT FIX #10: Try official INDstocks Option Chain with real Greeks FIRST!
                 ind_opt = self.broker.pick_best_option_contract(sig.symbol, side=sig.option_side, min_delta=0.30) if self.broker else None
-                if ind_opt and ind_opt.get("last_price", 0) > 0:
+                if ind_opt and ind_opt.get("last_price", 0) > 0 and ind_opt.get("security_id"):
                     entry_raw = float(ind_opt["last_price"])
                     strike_lbl = ind_opt["trading_symbol"]
                     opt_sec_id = ind_opt["security_id"]
                     opt_scrip = ind_opt["scrip_code"]
+                    opt_expiry = str(ind_opt.get("expiry") or "")
+                    opt_oi = int(ind_opt.get("oi") or 0)
+                    opt_oi_chg = int(ind_opt.get("oi_change") or 0)
                     lot_sz = int(ind_opt["lot_size"])
                     opt_delta = float(ind_opt["delta"])
                     price_source = f"LIVE INDSTOCKS OPT (Δ{opt_delta})"
+                    quote_status = "LIVE_VERIFIED"
                 else:
+                    # HARD BLOCK in Live Mode: NEVER allow estimated option premium or missing security_id!
+                    if not paper_mode:
+                        return None, f"Live F&O ऑर्डर ब्लॉक: {sig.symbol} का असली Option Chain कॉन्ट्रैक्ट/प्रीमियम उपलब्ध नहीं है (अनुमानित भाव पर Live ट्रेड बंद है)।"
                     step = 50 if live_spot >= 1000 else (10 if live_spot >= 200 else 5)
                     atm = int(round(live_spot / step) * step)
                     strike_lbl = f"{sig.symbol} {atm} {sig.option_side}"
@@ -656,23 +835,19 @@ class QuantBrain:
                     if opt_live and opt_live > 0:
                         entry_raw = opt_live
                         price_source = "LIVE NSE OPT"
+                        quote_status = "LIVE_VERIFIED"
                     else:
                         entry_raw = max(5.0, live_spot * 0.025)
-                        price_source = "OPT EST (SPOT-LINKED)"
-                entry_clean, sl_clean, tp_clean, t_sz = build_valid_trade_levels(
-                    entry_raw=entry_raw,
-                    sl_pct=0.10,
-                    tp_pct=0.25,
-                    segment="FO",
-                    symbol=sig.symbol,
-                )
+                        price_source = "OPT EST (EXCLUDED FROM AI)"
+                        quote_status = "ESTIMATED"
 
-            if seg == "EQ":
-                eq_i = self.broker.get_equity_info(sig.symbol) if self.broker else None
-                opt_sec_id = eq_i["security_id"] if eq_i else ""
-                opt_scrip = eq_i["scrip_code"] if eq_i else ""
-                lot_sz = 1
-                opt_delta = 1.0
+                plan = build_unified_trade_plan(entry_raw, atr_pct=atr_pct, segment="FO", symbol=sig.symbol)
+
+            entry_clean = plan["entry"]
+            sl_clean = plan["sl"]
+            tp_clean = plan["target"]
+            tp2_clean = plan["target2"]
+            t_sz = plan["tick_size"]
 
             wallet = self.get_wallet_summary(capital)
             free_cash = wallet["available_cash"]
@@ -681,44 +856,72 @@ class QuantBrain:
                 min_req = round(entry_clean * (lot_sz if seg == "FO" else 1), 2)
                 return None, f"पर्याप्त कैपिटल नहीं बचा! चाहिए ₹{min_req:.2f}, बचा फ्री कैश: ₹{free_cash:.2f}।"
 
+            trade_id = f"{datetime.datetime.now(IST).strftime('%Y%m%d-%H%M%S')}-{sig.symbol}"
             exec_res = self.broker.place_order(
                 sig.symbol, strike_lbl, qty, "BUY", paper_mode,
                 security_id=opt_sec_id, segment=seg, limit_price=entry_clean,
                 sl_price=sl_clean, target_price=tp_clean,
+                remarks=f"qp21-{trade_id}",
+                verify_fill=(not paper_mode),
             )
-            if exec_res.get("status") == "TOKEN_EXPIRED":
+            exec_status = str(exec_res.get("status") or "REJECTED").upper()
+
+            if exec_status == "TOKEN_EXPIRED":
                 return None, exec_res.get("message", "INDmoney टोकन एक्सपायर हो गया।")
 
-            trade_id = f"{datetime.datetime.now(IST).strftime('%Y%m%d-%H%M%S')}-{sig.symbol}"
+            # AUDIT FIX #3: STRICTLY reject non-filled broker orders! NEVER create Active Position on ERROR/REJECTED/PENDING/UNKNOWN!
+            if exec_status not in ("PAPER_EXECUTED", "FILLED", "PARTIALLY_FILLED"):
+                return None, f"ऑर्डर Active नहीं हुआ ({exec_status}): {exec_res.get('reason') or exec_res.get('message', 'Order not filled')}"
+
+            # Use ACTUAL broker filled_qty & actual avg_fill_price if Live!
+            actual_qty = int(exec_res.get("filled_qty") or qty)
+            actual_entry = float(exec_res.get("avg_price") or 0.0)
+            if (not paper_mode) and actual_entry > 0:
+                actual_entry = round_to_tick(actual_entry, t_sz)
+                # Re-validate SL/TP around actual broker fill price
+                replan = build_unified_trade_plan(actual_entry, atr_pct=atr_pct, segment=seg, symbol=sig.symbol)
+                entry_clean, sl_clean, tp_clean, tp2_clean = replan["entry"], replan["sl"], replan["target"], replan["target2"]
+            invested_amount = round(entry_clean * actual_qty, 2)
             free_cash_after = round(free_cash - invested_amount, 2)
+
             pos = {
                 "trade_id": trade_id,
+                "order_id": str(exec_res.get("order_id") or ""),
+                "child_order_id": str(exec_res.get("child_order_id") or ""),
                 "entry_date": datetime.datetime.now(IST).strftime("%Y-%m-%d"),
                 "entry_time": ist_time_str(),
                 "symbol": sig.symbol,
                 "security_id": opt_sec_id,
                 "scrip_code": opt_scrip,
+                "option_expiry": opt_expiry,
                 "delta": opt_delta,
+                "oi_at_entry": opt_oi,
+                "oi_chg_at_entry": opt_oi_chg,
                 "strike": strike_lbl,
                 "segment": seg,
                 "price_source": price_source,
+                "quote_status": quote_status,
                 "score": sig.score,
+                "underlying_entry_ltp": live_spot,
+                "underlying_ltp": live_spot,
                 "entry_spot": live_spot,
                 "current_spot": live_spot,
                 "entry": entry_clean,
                 "current_price": entry_clean,
                 "sl": sl_clean,
                 "target": tp_clean,
+                "target2": tp2_clean,
                 "tick_size": t_sz,
-                "qty": qty,
+                "qty": actual_qty,
                 "invested_amount": invested_amount,
                 "current_value": invested_amount,
                 "free_cash_after": free_cash_after,
                 "pnl": 0.0,
                 "pnl_pct": 0.0,
-                "status": exec_res.get("status", "PAPER_EXECUTED"),
+                "status": exec_status,
                 "closed_by": "OPEN",
                 "mode": "PAPER" if paper_mode else "LIVE",
+                "paper_profile": self.paper_profile if paper_mode else "LIVE",
                 "reasons": sig.reasons,
                 "pipeline_note": pipeline_note or sig.pipeline_note,
             }
@@ -735,11 +938,33 @@ class QuantBrain:
             commit_msg="chore(positions): sync active positions [skip ci]",
         )
 
-    def close_trade(self, symbol: str, exit_status: str = "CLOSED", closed_by: str = "USER_MANUAL", total_capital: float = 0.0) -> dict | None:
+    def close_trade(self, symbol: str, exit_status: str = "CLOSED", closed_by: str = "USER_MANUAL", total_capital: float = 0.0) -> tuple[dict | None, str]:
+        """
+        AUDIT FIX #4: For LIVE trades, NEVER silently pop from active_positions!
+        Must verify broker position, cancel linked GTT leg, send actual SELL exit, and confirm fill!
+        """
         with self._pos_lock:
-            pos = self.active_positions.pop(symbol, None)
+            pos = self.active_positions.get(symbol)
             if not pos:
-                return None
+                return None, f"{symbol} सक्रिय पोजीशन में नहीं मिला।"
+
+            if str(pos.get("mode") or "PAPER").upper() == "LIVE":
+                ex_res = self.broker.exit_live_position(pos)
+                if not ex_res.get("ok"):
+                    pos["status"] = ex_res.get("status", "EXIT_PENDING")
+                    self.save_active_positions()
+                    return None, ex_res.get("message") or "Broker पर Exit कन्फर्म नहीं हुआ — पोजीशन अभी Active रखी गई है!"
+                if ex_res.get("exit_price") and float(ex_res["exit_price"]) > 0:
+                    pos["current_price"] = round_to_tick(float(ex_res["exit_price"]), float(pos.get("tick_size") or 0.05))
+                    entry = float(pos["entry"])
+                    qty = int(pos["qty"])
+                    pos["current_value"] = round(pos["current_price"] * qty, 2)
+                    pos["pnl"] = round((pos["current_price"] - entry) * qty, 2)
+                    pos["pnl_pct"] = round(((pos["current_price"] - entry) / entry) * 100.0, 2) if entry > 0 else 0.0
+                if ex_res.get("status") == "ALREADY_CLOSED_ON_BROKER":
+                    closed_by = "BROKER_GTT_OR_MANUAL"
+
+            pos = self.active_positions.pop(symbol, None)
             pos["status"] = exit_status
             pos["closed_by"] = closed_by
             pos["exit_time"] = ist_time_str()
@@ -748,111 +973,143 @@ class QuantBrain:
                 pos["free_cash_after"] = round(w["available_cash"] + float(pos.get("pnl") or 0), 2)
             self.save_active_positions()
             self._append_trade_csv(pos)
-            return pos
+            return pos, "OK"
 
-    def close_all_trades(self, closed_by: str = "USER_CLOSE_ALL", total_capital: float = 0.0) -> int:
+    def close_all_trades(self, closed_by: str = "USER_CLOSE_ALL", total_capital: float = 0.0) -> tuple[int, list[str]]:
         syms = list(self.active_positions.keys())
+        closed_cnt = 0
+        errs = []
         for s in syms:
-            self.close_trade(s, "CLOSED", closed_by=closed_by, total_capital=total_capital)
-        return len(syms)
+            pos, err = self.close_trade(s, "CLOSED", closed_by=closed_by, total_capital=total_capital)
+            if pos:
+                closed_cnt += 1
+            elif err:
+                errs.append(f"{s}: {err}")
+        return closed_cnt, errs
 
     def refresh_active_positions_live(self, total_capital: float = 0.0) -> None:
-        """Fast 15-second live price refresh: 1 single INDstocks batch LTP call for ALL EQ & NFO positions, with Yahoo fallback!"""
+        """
+        AUDIT FIX #11: Strictly separates Underlying Spot LTP vs Option Premium LTP!
+        - Never mixes equity scrip_code into an FO option price lookup.
+        - Never overwrites underlying stock_map.ltp or zeroes change_pct with an option price.
+        - Never triggers official TP_HIT / SL_HIT on ESTIMATED (unverified) option premiums.
+        """
         syms = list(self.active_positions.keys())
         if not syms:
             return
 
-        # 1) Try 1 single INDstocks /market/quotes/ltp batch call for ALL active positions (both NSE_ and NFO_!)
-        ind_ltps: dict[str, float] = {}
-        if self.broker and getattr(self.broker, "token", "") and not getattr(self.broker, "expired", True):
-            batch_codes = []
-            for s in syms:
-                p = self.active_positions.get(s) or {}
-                c = p.get("scrip_code") or self.broker.get_scrip_code(s)
-                if c:
-                    batch_codes.append(c)
-            if batch_codes:
-                ind_ltps = self.broker.get_quotes_ltp(batch_codes)
-
-        # 2) Fetch Yahoo fallback ONLY for symbols missing from INDstocks batch
-        missing_syms = []
+        # Separate EQ codes vs verified NFO option codes
+        eq_codes: dict[str, str] = {}
+        opt_codes: dict[str, str] = {}
         for s in syms:
             p = self.active_positions.get(s) or {}
-            c = p.get("scrip_code") or (self.broker.get_scrip_code(s) if self.broker else "")
-            if not (c and c in ind_ltps):
-                missing_syms.append(s)
+            seg = str(p.get("segment") or "EQ").upper()
+            if seg == "EQ":
+                c = p.get("scrip_code") or (self.broker.get_scrip_code(s) if self.broker else "")
+                if c and c.startswith("NSE_"):
+                    eq_codes[s] = c
+            else:
+                c = str(p.get("scrip_code") or "")
+                if c.startswith("NFO_"):
+                    opt_codes[s] = c
 
-        quotes: dict[str, dict] = {}
-        if missing_syms:
+        # 1) Single batch INDstocks LTP call for all verified codes
+        ind_ltps: dict[str, float] = {}
+        all_codes = list(set(list(eq_codes.values()) + list(opt_codes.values())))
+        if all_codes and self.broker and getattr(self.broker, "token", "") and not getattr(self.broker, "expired", True):
+            ind_ltps = self.broker.get_quotes_ltp(all_codes)
+
+        # 2) Yahoo spot fallback ONLY for EQ positions missing INDstocks quote OR FO positions needing spot display
+        need_spot = [s for s in syms if (s not in eq_codes or eq_codes[s] not in ind_ltps)]
+        spot_quotes: dict[str, dict] = {}
+        if need_spot:
             with ThreadPoolExecutor(max_workers=6) as ex:
-                futs = {ex.submit(fetch_live_spot_quote, s): s for s in missing_syms}
+                futs = {ex.submit(fetch_live_spot_quote, s): s for s in need_spot}
                 for fut in as_completed(futs):
                     s = futs[fut]
                     try:
                         q = fut.result()
                         if q:
-                            quotes[s] = q
+                            spot_quotes[s] = q
                     except Exception:
                         continue
 
-        # Merge INDstocks direct live LTPs into quotes dict
-        for s in syms:
-            p = self.active_positions.get(s) or {}
-            c = p.get("scrip_code") or (self.broker.get_scrip_code(s) if self.broker else "")
-            if c and c in ind_ltps:
-                quotes[s] = {"ltp": ind_ltps[c], "change_pct": 0.0, "eq_tick": float(p.get("tick_size") or 0.05), "direct_indstocks": True}
-
-        if not quotes:
-            return
         self.last_live_tick = ist_time_str()
         changed = False
         to_close: list[tuple[str, str, str]] = []
 
         with self._pos_lock:
-            for sym, q in quotes.items():
+            for sym in syms:
                 pos = self.active_positions.get(sym)
                 if not pos:
                     continue
-                live_spot = q["ltp"]
-                pos["current_spot"] = live_spot
-                # Also update stock_map LTP so main scanner reflects freshest price
-                if sym in self.stock_map:
-                    self.stock_map[sym].ltp = live_spot
-                    self.stock_map[sym].change_pct = q["change_pct"]
-
-                seg = (pos.get("segment") or ("FO" if (pos.get("strike") or "").endswith(("CE", "PE")) else "EQ")).upper()
-                t_sz = float(pos.get("tick_size") or (0.05 if seg == "FO" else q["eq_tick"]))
+                seg = str(pos.get("segment") or ("FO" if (pos.get("strike") or "").endswith(("CE", "PE")) else "EQ")).upper()
+                t_sz = float(pos.get("tick_size") or 0.05)
                 entry = float(pos["entry"])
                 qty = int(pos["qty"])
 
-                if q.get("direct_indstocks"):
-                    est_curr = round_to_tick(live_spot, t_sz)
-                    pos["price_source"] = "LIVE INDSTOCKS" if seg == "EQ" else "LIVE INDSTOCKS OPT"
-                elif seg == "EQ":
-                    est_curr = round_to_tick(live_spot, t_sz)
-                    pos["price_source"] = "LIVE NSE"
+                # Update underlying spot cleanly (NEVER with option price!)
+                sq = spot_quotes.get(sym)
+                if sq:
+                    pos["underlying_ltp"] = sq["ltp"]
+                    pos["current_spot"] = sq["ltp"]
+                    if sym in self.stock_map:
+                        self.stock_map[sym].ltp = sq["ltp"]
+                        self.stock_map[sym].change_pct = sq["change_pct"]
+
+                if seg == "EQ":
+                    c = eq_codes.get(sym, "")
+                    if c and c in ind_ltps:
+                        curr_px = round_to_tick(ind_ltps[c], t_sz)
+                        pos["underlying_ltp"] = curr_px
+                        pos["current_spot"] = curr_px
+                        pos["price_source"] = "LIVE INDSTOCKS"
+                        pos["quote_status"] = "LIVE_VERIFIED"
+                        if sym in self.stock_map:
+                            self.stock_map[sym].ltp = curr_px
+                    elif sq:
+                        curr_px = round_to_tick(sq["ltp"], t_sz)
+                        pos["price_source"] = "LIVE NSE"
+                        pos["quote_status"] = "LIVE_VERIFIED"
+                    else:
+                        continue
                 else:
-                    entry_spot = float(pos.get("entry_spot") or 0)
-                    if entry_spot <= 0:
-                        pos["entry_spot"] = live_spot
-                        entry_spot = live_spot
-                    spot_diff = live_spot - entry_spot
-                    if (pos.get("strike") or "").endswith("PE"):
-                        spot_diff = -spot_diff
-                    est_curr = round_to_tick(max(t_sz, entry + (spot_diff * 0.45)), t_sz)
+                    # F&O Option tracking: ONLY verified NFO_ quote counts as LIVE_VERIFIED!
+                    oc = opt_codes.get(sym, "")
+                    if oc and oc in ind_ltps:
+                        curr_px = round_to_tick(ind_ltps[oc], 0.05)
+                        pos["price_source"] = "LIVE INDSTOCKS OPT"
+                        pos["quote_status"] = "LIVE_VERIFIED"
+                    elif sq:
+                        # Display-only spot-linked estimate for paper reference — NEVER triggers official TP/SL!
+                        entry_spot = float(pos.get("underlying_entry_ltp") or pos.get("entry_spot") or 0)
+                        if entry_spot <= 0:
+                            pos["underlying_entry_ltp"] = sq["ltp"]
+                            entry_spot = sq["ltp"]
+                        spot_diff = sq["ltp"] - entry_spot
+                        if str(pos.get("strike") or "").endswith("PE"):
+                            spot_diff = -spot_diff
+                        delta_v = float(pos.get("delta") or 0.45)
+                        curr_px = round_to_tick(max(0.05, entry + (spot_diff * delta_v)), 0.05)
+                        pos["price_source"] = "OPT EST (EXCLUDED FROM AI)"
+                        pos["quote_status"] = "ESTIMATED"
+                    else:
+                        continue
 
-                if est_curr != pos.get("current_price"):
+                if curr_px != pos.get("current_price"):
                     changed = True
-                pos["current_price"] = est_curr
+                pos["current_price"] = curr_px
                 pos["invested_amount"] = round(entry * qty, 2)
-                pos["current_value"] = round(est_curr * qty, 2)
-                pos["pnl"] = round((est_curr - entry) * qty, 2)
-                pos["pnl_pct"] = round(((est_curr - entry) / entry) * 100.0, 2) if entry > 0 else 0.0
+                pos["current_value"] = round(curr_px * qty, 2)
+                pos["pnl"] = round((curr_px - entry) * qty, 2)
+                pos["pnl_pct"] = round(((curr_px - entry) / entry) * 100.0, 2) if entry > 0 else 0.0
 
-                if est_curr >= float(pos["target"]):
-                    to_close.append((sym, "TP_HIT", "AUTO_TP"))
-                elif est_curr <= float(pos["sl"]):
-                    to_close.append((sym, "SL_HIT", "AUTO_SL"))
+                # AUDIT FIX #11: Only LIVE_VERIFIED quotes may trigger automated TP_HIT / SL_HIT!
+                if pos.get("quote_status") == "LIVE_VERIFIED":
+                    if curr_px >= float(pos["target"]):
+                        to_close.append((sym, "TP_HIT", "AUTO_TP"))
+                    elif curr_px <= float(pos["sl"]):
+                        to_close.append((sym, "SL_HIT", "AUTO_SL"))
 
         for sym, status, who in to_close:
             self.close_trade(sym, status, closed_by=who, total_capital=total_capital)
@@ -902,32 +1159,44 @@ class QuantBrain:
                             if iq.get("volume") and int(iq["volume"]) > 0:
                                 sig.volume = int(iq["volume"])
                                 if sig.avg_volume > 0:
-                                    sig.volume_ratio = round(sig.volume / sig.avg_volume, 2)
+                                    sig.volume_ratio = compute_time_adjusted_rvol(sig.volume, [sig.avg_volume])
                             if sig.segment == "EQ":
-                                sig.entry, sig.sl, sig.target, sig.tick_size = build_valid_trade_levels(
-                                    entry_raw=sig.ltp, sl_pct=0.02, tp_pct=0.04, segment="EQ", symbol=sig.symbol
-                                )
+                                plan = build_unified_trade_plan(sig.ltp, atr_pct=sig.atr_pct, segment="EQ", symbol=sig.symbol)
+                                sig.entry, sig.sl, sig.target, sig.target2 = plan["entry"], plan["sl"], plan["target"], plan["target2"]
+                                sig.tick_size, sig.rr_ratio = plan["tick_size"], plan["rr_ratio"]
                                 sig.price_source = "LIVE INDSTOCKS"
-                            sig = compute_score(sig, self.weights)
-                        # Overlay Backtest-Verified F5_ML_Weighted (71.43% HiConf / PF 4.50) + F2_Momentum_EMA Confluence!
+                                sig.quote_status = "LIVE_VERIFIED"
+                        # Overlay F5_ML + F2_Momentum and RE-COMPUTE Smart CE/PE/NO_TRADE Direction!
                         ml_sig = self.candle_ai.get_daily_ml_signal(sig.symbol)
+                        ml_prob_val = None
                         if ml_sig.get("ml_ready"):
-                            sig.ml_up_prob = float(ml_sig["ml_up_prob"])
+                            ml_prob_val = float(ml_sig["ml_up_prob"])
+                            sig.ml_up_prob = ml_prob_val
                             sig.mom_up_prob = float(ml_sig["mom_up_prob"] or 50.0)
                             sig.signal_grade = str(ml_sig["signal_grade"] or "")
+
+                        # AUDIT FIX #7: Re-evaluate Direction AFTER live quote & ML overlay!
+                        sig.direction_call, sig.option_side = determine_direction_call(
+                            sig.ltp, sig.day_high, sig.day_low, sig.change_pct, sig.rsi_14, sig.volume_ratio, ml_up_prob=ml_prob_val
+                        )
+                        if sig.segment == "FO":
+                            step = 50 if sig.ltp >= 1000 else (10 if sig.ltp >= 200 else 5)
+                            atm = int(round(sig.ltp / step) * step)
+                            sig.strike = f"{sig.symbol} {atm} {sig.option_side}" if sig.direction_call != "NO_TRADE" else f"{sig.symbol} NO TRADE"
+
+                        if ml_sig.get("ml_ready"):
                             gcode = ml_sig.get("grade_code", "NEUTRAL")
-                            # Reward alignment with live direction, penalize strong ML opposition!
-                            if (sig.option_side == "CE" and gcode in ("A_PLUS_BUY", "ML_BUY", "MOM_BUY")) or (
-                                sig.option_side == "PE" and gcode in ("A_PLUS_SELL", "ML_SELL", "MOM_SELL")
+                            if (sig.direction_call == "CE" and gcode in ("A_PLUS_BUY", "ML_BUY", "MOM_BUY")) or (
+                                sig.direction_call == "PE" and gcode in ("A_PLUS_SELL", "ML_SELL", "MOM_SELL")
                             ):
                                 sig.ml_bonus = float(ml_sig["score_bonus"])
-                            elif (sig.option_side == "CE" and gcode in ("A_PLUS_SELL", "ML_SELL")) or (
-                                sig.option_side == "PE" and gcode in ("A_PLUS_BUY", "ML_BUY")
+                            elif (sig.direction_call == "CE" and gcode in ("A_PLUS_SELL", "ML_SELL")) or (
+                                sig.direction_call == "PE" and gcode in ("A_PLUS_BUY", "ML_BUY")
                             ):
                                 sig.ml_bonus = -10.0
                             else:
                                 sig.ml_bonus = 0.0
-                            sig = compute_score(sig, self.weights)
+                        sig = compute_score(sig, self.weights)
                         rows.append(sig)
 
             rows.sort(key=lambda x: x.score, reverse=True)
@@ -985,7 +1254,7 @@ class QuantBrain:
                 max_pos = self.paper_max_positions if paper_mode else 1
                 final_logs = []
                 for cand, rep in evaluated:
-                    if auto_trade and rep["decision"] == "EXECUTE" and cand.symbol not in self.active_positions and len(self.active_positions) < max_pos:
+                    if paper_mode and auto_trade and rep["decision"] == "EXECUTE" and cand.symbol not in self.active_positions and len(self.active_positions) < max_pos:
                         opened, err_reason = self.open_trade(cand, capital, paper_mode, cand.pipeline_note)
                         if opened:
                             cand.pipeline_status = "BOUGHT (ACTIVE)"
@@ -1075,7 +1344,7 @@ class QuantBrain:
                 self.last_github_sync = f"Sync error: {str(exc)[:40]}"
 
     def _append_trade_csv(self, trade: dict) -> None:
-        fieldnames = ["trade_id", "date_ist", "time_ist", "symbol", "segment", "price_source", "strike", "score", "tick_size", "entry", "current_price", "sl", "target", "qty", "invested_amount", "free_cash_after", "pnl", "pnl_pct", "status", "closed_by", "mode", "reasons"]
+        fieldnames = ["trade_id", "date_ist", "time_ist", "symbol", "segment", "price_source", "quote_status", "order_id", "strike", "score", "tick_size", "entry", "current_price", "sl", "target", "qty", "invested_amount", "free_cash_after", "pnl", "pnl_pct", "status", "closed_by", "mode", "reasons"]
         row = {
             "trade_id": trade.get("trade_id", ""),
             "date_ist": datetime.datetime.now(IST).strftime("%Y-%m-%d"),
@@ -1083,6 +1352,8 @@ class QuantBrain:
             "symbol": trade["symbol"],
             "segment": trade.get("segment", "EQ"),
             "price_source": trade.get("price_source", "LIVE NSE"),
+            "quote_status": trade.get("quote_status", "LIVE_VERIFIED"),
+            "order_id": trade.get("order_id", ""),
             "strike": trade["strike"],
             "score": trade["score"],
             "tick_size": trade.get("tick_size", 0.05),

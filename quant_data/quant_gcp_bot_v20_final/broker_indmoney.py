@@ -543,6 +543,177 @@ class INDmoneyBroker:
             pass
         return None
 
+    def get_order_book(self) -> list[dict]:
+        """Official GET /order-book — returns today's orders."""
+        if not (self.token and not self.expired):
+            return []
+        try:
+            res = requests.get(f"{self.base_url}/order-book", headers=self.headers, timeout=8)
+            if self._handle_auth_status(res.status_code, res.text):
+                return []
+            if res.status_code == 200:
+                data = (res.json() or {}).get("data")
+                return data if isinstance(data, list) else []
+        except Exception:
+            pass
+        return []
+
+    def get_order_details(self, order_id: str, segment: str = "EQUITY") -> dict | None:
+        """Official GET /order with JSON body {order_id, segment}. Handles HTTP 512 terminal lookup cleanly."""
+        if not (self.token and order_id and not self.expired):
+            return None
+        seg_api = "DERIVATIVE" if segment.upper() in ("FO", "DERIVATIVE") else "EQUITY"
+        try:
+            res = requests.get(
+                f"{self.base_url}/order",
+                headers=self.headers,
+                json={"order_id": str(order_id), "segment": seg_api},
+                timeout=8,
+            )
+            if self._handle_auth_status(res.status_code, res.text):
+                return None
+            if res.status_code == 200:
+                return (res.json() or {}).get("data")
+            # Per official docs: HTTP 512 means lookup unavailable/order not found — do not crash
+        except Exception:
+            pass
+        return None
+
+    def get_positions(self, segment: str = "", product: str = "") -> list[dict]:
+        """Official GET /portfolio/positions — returns flat array of actual broker positions."""
+        if not (self.token and not self.expired):
+            return []
+        params = {}
+        if segment:
+            params["segment"] = "derivative" if segment.upper() in ("FO", "DERIVATIVE") else "equity"
+            if product:
+                params["product"] = product.lower()
+        try:
+            res = requests.get(f"{self.base_url}/portfolio/positions", params=params, headers=self.headers, timeout=8)
+            if self._handle_auth_status(res.status_code, res.text):
+                return []
+            if res.status_code == 200:
+                data = (res.json() or {}).get("data")
+                return data if isinstance(data, list) else []
+        except Exception:
+            pass
+        return []
+
+    def cancel_order(self, order_id: str, segment: str = "EQUITY") -> dict:
+        """Cancels pending order: routes GTT- to /smart/order/cancel, EQ-/DRV- to /order/cancel."""
+        if not (self.token and order_id and not self.expired):
+            return {"ok": False, "message": "Invalid token or order_id"}
+        seg_api = "DERIVATIVE" if segment.upper() in ("FO", "DERIVATIVE") else "EQUITY"
+        is_gtt = str(order_id).upper().startswith("GTT-")
+        endpoint = f"{self.base_url}/smart/order/cancel" if is_gtt else f"{self.base_url}/order/cancel"
+        try:
+            res = requests.post(
+                endpoint,
+                headers=self.headers,
+                json={"order_id": str(order_id), "segment": seg_api},
+                timeout=8,
+            )
+            if self._handle_auth_status(res.status_code, res.text):
+                return {"ok": False, "status": "TOKEN_EXPIRED", "message": self.last_api_error}
+            body = res.json() if res.text else {}
+            if res.status_code == 200 and body.get("status") == "success":
+                return {"ok": True, "data": body.get("data") or {}}
+            return {"ok": False, "message": body.get("message") or f"HTTP {res.status_code}"}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def wait_for_order_fill(self, order_id: str, segment: str = "EQUITY", timeout_sec: float = 8.0) -> dict:
+        """
+        Polls GET /order until order reaches terminal fill/reject state or timeout.
+        Returns normalized status: FILLED | PARTIALLY_FILLED | PENDING | REJECTED | CANCELLED | UNKNOWN
+        with exact filled_qty, avg_price, child_order_id, and reason.
+        """
+        deadline = time.time() + max(1.0, float(timeout_sec))
+        last_det = None
+        while time.time() <= deadline:
+            det = self.get_order_details(order_id, segment)
+            if det:
+                last_det = det
+                st = str(det.get("status") or "").strip().upper()
+                traded_qty = int(float(det.get("traded_qty") or 0))
+                req_qty = int(float(det.get("requested_qty") or 0))
+                raw_px = det.get("traded_price") or det.get("requested_price") or 0
+                try:
+                    avg_px = float(raw_px) if str(raw_px).strip() else 0.0
+                except Exception:
+                    avg_px = 0.0
+                child_id = str(det.get("child_order_id") or "")
+                reason = str(det.get("extra_info") or "")
+
+                if st == "SUCCESS" or (req_qty > 0 and traded_qty >= req_qty):
+                    return {
+                        "status": "FILLED",
+                        "broker_status": st,
+                        "order_id": order_id,
+                        "child_order_id": child_id,
+                        "filled_qty": traded_qty or req_qty,
+                        "avg_price": avg_px,
+                        "reason": reason,
+                    }
+                if st in ("FAILED", "ABORTED", "REJECTED"):
+                    return {
+                        "status": "REJECTED",
+                        "broker_status": st,
+                        "order_id": order_id,
+                        "child_order_id": child_id,
+                        "filled_qty": traded_qty,
+                        "avg_price": avg_px,
+                        "reason": reason or f"Broker status: {st}",
+                    }
+                if st in ("CANCELLED", "EXPIRED"):
+                    return {
+                        "status": "PARTIALLY_FILLED" if traded_qty > 0 else "CANCELLED",
+                        "broker_status": st,
+                        "order_id": order_id,
+                        "child_order_id": child_id,
+                        "filled_qty": traded_qty,
+                        "avg_price": avg_px,
+                        "reason": reason or f"Broker status: {st}",
+                    }
+                if "PARTIALLY FILLED" in st and traded_qty > 0:
+                    return {
+                        "status": "PARTIALLY_FILLED",
+                        "broker_status": st,
+                        "order_id": order_id,
+                        "child_order_id": child_id,
+                        "filled_qty": traded_qty,
+                        "avg_price": avg_px,
+                        "reason": reason,
+                    }
+            time.sleep(1.0)
+
+        if last_det:
+            st = str(last_det.get("status") or "PENDING").upper()
+            traded_qty = int(float(last_det.get("traded_qty") or 0))
+            raw_px = last_det.get("traded_price") or last_det.get("requested_price") or 0
+            try:
+                avg_px = float(raw_px) if str(raw_px).strip() else 0.0
+            except Exception:
+                avg_px = 0.0
+            return {
+                "status": "PARTIALLY_FILLED" if traded_qty > 0 else "PENDING",
+                "broker_status": st,
+                "order_id": order_id,
+                "child_order_id": str(last_det.get("child_order_id") or ""),
+                "filled_qty": traded_qty,
+                "avg_price": avg_px,
+                "reason": str(last_det.get("extra_info") or "Order still pending at exchange"),
+            }
+        return {
+            "status": "UNKNOWN",
+            "broker_status": "UNKNOWN",
+            "order_id": order_id,
+            "child_order_id": "",
+            "filled_qty": 0,
+            "avg_price": 0.0,
+            "reason": "Unable to confirm order fill status from broker — check Order Book before retrying.",
+        }
+
     def place_order(
         self,
         symbol: str,
@@ -556,22 +727,56 @@ class INDmoneyBroker:
         limit_price: float | None = None,
         sl_price: float | None = None,
         target_price: float | None = None,
-        remarks: str = "quantpulse-v18",
+        remarks: str = "quantpulse-v21",
+        verify_fill: bool = True,
     ) -> dict:
         if paper_mode:
-            return {"status": "PAPER_EXECUTED", "symbol": symbol, "strike": strike, "qty": qty, "side": side}
-
-        if not security_id:
-            eq = self.get_equity_info(symbol)
-            security_id = eq["security_id"] if eq else ""
-        if not security_id:
-            return {"status": "ERROR", "message": f"INDstocks security_id नहीं मिला ({symbol})।"}
+            return {
+                "status": "PAPER_EXECUTED",
+                "symbol": symbol,
+                "strike": strike,
+                "qty": int(qty),
+                "filled_qty": int(qty),
+                "avg_price": float(limit_price or 0.0),
+                "order_id": f"PAPER-{int(time.time())}",
+                "child_order_id": "",
+                "side": side,
+            }
 
         seg_api = "DERIVATIVE" if segment.upper() in ("FO", "DERIVATIVE") else "EQUITY"
+
+        # AUDIT FIX #10: NEVER fall back to equity security_id for a DERIVATIVE order!
+        if not security_id:
+            if seg_api == "EQUITY":
+                eq = self.get_equity_info(symbol)
+                security_id = eq["security_id"] if eq else ""
+            else:
+                return {
+                    "status": "REJECTED",
+                    "message": f"F&O ऑर्डर ब्लॉक किया गया: {symbol} के लिए असली F&O security_id उपलब्ध नहीं है।",
+                }
+        if not security_id:
+            return {"status": "REJECTED", "message": f"INDstocks security_id नहीं मिला ({symbol})।"}
+
+        # Duplicate order guard via remarks correlation on today's order book
+        clean_remarks = (remarks or "quantpulse-v21")[:100]
+        if side.upper() == "BUY":
+            for ob in self.get_order_book():
+                ob_st = str(ob.get("status") or "").upper()
+                if (
+                    str(ob.get("security_id") or "") == str(security_id)
+                    and str(ob.get("txn_type") or "").upper() == "BUY"
+                    and ob_st in ("QUEUED", "O-PENDING", "INITIATED", "PROCESSING", "PENDING")
+                ):
+                    return {
+                        "status": "REJECTED",
+                        "message": f"डुप्लिकेट ऑर्डर रोका गया: {strike} का एक BUY ऑर्डर ({ob.get('id')}) पहले से Pending है।",
+                    }
+
         prod_api = "MARGIN" if seg_api == "DERIVATIVE" and product.upper() == "CNC" else product.upper()
 
-        # Use Smart Order (GTT) automatically when both SL and Target are provided!
-        use_smart = bool(sl_price and target_price and sl_price > 0 and target_price > 0)
+        # Use Smart Order (GTT) when both SL and Target are provided on BUY orders
+        use_smart = bool(side.upper() == "BUY" and sl_price and target_price and sl_price > 0 and target_price > 0)
         if use_smart:
             tick = 0.05
             sl_lim = round(max(tick, float(sl_price) - tick * 2), 2)
@@ -590,7 +795,7 @@ class INDmoneyBroker:
                 "tgt_trigger_price": round(float(target_price), 2),
                 "tgt_limit_price": tgt_lim,
                 "algo_id": "99999",
-                "remarks": (remarks or "quantpulse-v18")[:100],
+                "remarks": clean_remarks,
             }
             if limit_price and limit_price > 0:
                 payload["limit_price"] = round(float(limit_price), 2)
@@ -607,7 +812,7 @@ class INDmoneyBroker:
                 "qty": int(qty),
                 "is_amo": False,
                 "algo_id": "99999",
-                "remarks": (remarks or "quantpulse-v18")[:100],
+                "remarks": clean_remarks,
             }
             if limit_price and limit_price > 0:
                 payload["limit_price"] = round(float(limit_price), 2)
@@ -618,11 +823,131 @@ class INDmoneyBroker:
             if self._handle_auth_status(res.status_code, res.text):
                 return {"status": "TOKEN_EXPIRED", "message": self.last_api_error}
             resp_json = res.json() if res.text else {}
-            if res.status_code == 200 and resp_json.get("status") == "success":
-                return {"status": "LIVE_ORDER_SENT", "response": resp_json}
-            return {"status": "ERROR", "message": resp_json.get("message") or f"HTTP {res.status_code}: {res.text[:120]}"}
+            if res.status_code == 512:
+                oid_512 = str((resp_json.get("data") or {}).get("order_id") or "")
+                return {
+                    "status": "UNKNOWN",
+                    "order_id": oid_512,
+                    "message": resp_json.get("message") or "Order outcome unknown (HTTP 512) — check Order Book before retrying.",
+                }
+            if res.status_code != 200 or resp_json.get("status") != "success":
+                return {
+                    "status": "REJECTED",
+                    "message": resp_json.get("message") or f"HTTP {res.status_code}: {res.text[:140]}",
+                }
+
+            data = resp_json.get("data") or {}
+            if use_smart and isinstance(data.get("order_data"), list) and data["order_data"]:
+                first_leg = data["order_data"][0]
+                oid = str(first_leg.get("order_id") or "")
+                ost = str(first_leg.get("order_status") or "").upper()
+                child_id = str((first_leg.get("child_order_details") or {}).get("order_id") or first_leg.get("child_order_id") or "")
+                reason = str(first_leg.get("reason") or "")
+            else:
+                oid = str(data.get("order_id") or "")
+                ost = str(data.get("order_status") or "").upper()
+                child_id = ""
+                reason = str(data.get("reason") or "")
+
+            if ost in ("FAILED", "REJECTED", "ABORTED"):
+                return {"status": "REJECTED", "order_id": oid, "message": reason or f"Broker rejected order ({ost})."}
+
+            # AUDIT FIX #3: Verify actual fill via GET /order before marking Active!
+            if verify_fill and oid:
+                fill = self.wait_for_order_fill(oid, segment=seg_api, timeout_sec=8.0)
+                if not fill.get("child_order_id") and child_id:
+                    fill["child_order_id"] = child_id
+                fill["response"] = resp_json
+                return fill
+
+            return {
+                "status": "PENDING",
+                "order_id": oid,
+                "child_order_id": child_id,
+                "filled_qty": 0,
+                "avg_price": float(limit_price or 0.0),
+                "message": "Order acknowledged; awaiting fill confirmation.",
+                "response": resp_json,
+            }
         except Exception as exc:
-            return {"status": "ERROR", "message": str(exc)}
+            return {"status": "UNKNOWN", "message": f"Network/Timeout error (check Order Book before retry): {exc}"}
+
+    def exit_live_position(self, pos: dict) -> dict:
+        """
+        AUDIT FIX #4: Safe Verified Live Position Exit:
+        1) Checks actual open net_qty on broker via GET /portfolio/positions.
+        2) If broker net_qty == 0 -> already closed by broker/GTT (prevents double-sell!).
+        3) Cancels any linked child GTT SL/TP order first so it cannot trigger later.
+        4) Sends MARKET SELL exit order for exact open net_qty & waits for broker fill confirmation!
+        """
+        if not (self.token and not self.expired):
+            return {"ok": False, "status": "TOKEN_EXPIRED", "message": "INDstocks टोकन एक्सपायर है — Broker पर मैनुअल चेक करें!"}
+
+        seg = str(pos.get("segment") or "EQ").upper()
+        seg_api = "DERIVATIVE" if seg in ("FO", "DERIVATIVE") else "EQUITY"
+        sec_id = str(pos.get("security_id") or "")
+        sym = str(pos.get("symbol") or "").upper()
+        expected_qty = int(pos.get("qty") or 0)
+
+        # 1) Check actual broker open positions
+        broker_positions = self.get_positions(segment=seg_api)
+        matched_net_qty = None
+        for bp in broker_positions:
+            bp_sec = str(bp.get("security_id") or "")
+            bp_sym = str(bp.get("symbol") or "").upper()
+            if (sec_id and bp_sec == sec_id) or (not sec_id and bp_sym == sym):
+                matched_net_qty = int(float(bp.get("net_qty") or 0))
+                if not sec_id and bp_sec:
+                    sec_id = bp_sec
+                break
+
+        # 2) Cancel linked child SL/TP order if present
+        child_oid = str(pos.get("child_order_id") or "")
+        if child_oid:
+            self.cancel_order(child_oid, segment=seg_api)
+
+        # 3) If broker explicitly reports net_qty == 0 -> already exited!
+        if matched_net_qty is not None and matched_net_qty <= 0:
+            return {
+                "ok": True,
+                "status": "ALREADY_CLOSED_ON_BROKER",
+                "exit_price": float(pos.get("current_price") or pos.get("entry") or 0.0),
+                "message": "Broker पर पोजीशन पहले ही बंद (net_qty=0) हो चुकी है — डुप्लिकेट SELL नहीं भेजा गया।",
+            }
+
+        exit_qty = matched_net_qty if (matched_net_qty is not None and matched_net_qty > 0) else expected_qty
+        if exit_qty <= 0 or not sec_id:
+            return {"ok": False, "status": "EXIT_ERROR", "message": "असली security_id या exit_qty उपलब्ध नहीं — Broker ऐप में चेक करें।"}
+
+        # 4) Place actual SELL MARKET exit order & verify fill!
+        sell_res = self.place_order(
+            symbol=sym,
+            strike=str(pos.get("strike") or sym),
+            qty=exit_qty,
+            side="SELL",
+            paper_mode=False,
+            security_id=sec_id,
+            segment=seg_api,
+            product="MARGIN" if seg_api == "DERIVATIVE" else "INTRADAY",
+            limit_price=None,
+            remarks=f"exit-{pos.get('trade_id', sym)}"[:100],
+            verify_fill=True,
+        )
+        if sell_res.get("status") == "FILLED":
+            return {
+                "ok": True,
+                "status": "BROKER_EXIT_CONFIRMED",
+                "order_id": sell_res.get("order_id", ""),
+                "exit_price": float(sell_res.get("avg_price") or pos.get("current_price") or 0.0),
+                "filled_qty": int(sell_res.get("filled_qty") or exit_qty),
+                "message": "Broker पर Exit Order भर गया और कन्फर्म हो गया।",
+            }
+        return {
+            "ok": False,
+            "status": f"EXIT_{sell_res.get('status', 'PENDING')}",
+            "order_id": sell_res.get("order_id", ""),
+            "message": f"Broker Exit कन्फर्म नहीं हुआ ({sell_res.get('status')}): {sell_res.get('reason') or sell_res.get('message', '')}",
+        }
 
     def check_position_closed(self, strike: str, paper_mode: bool = True) -> bool:
         if paper_mode:
