@@ -1,0 +1,17 @@
+{
+  "news_analysis": {
+    "234a44105788d0ad": {
+      "impact_code": "BEARISH",
+      "impact": "मंदी (Negative)",
+      "ai_live": true,
+      "engine": "Gemini (gemini-3-flash-preview)",
+      "in_tokens": 92,
+      "out_tokens": 7,
+      "latency_s": 1.54,
+      "fallback_reason": "",
+      "full_analysis": "{\"प्रभाव\":\"मंदी\",\"अर्थ",
+      "cached": false
+    }
+  },
+  "stock_research": {}
+}
