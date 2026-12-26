@@ -1,24 +1,24 @@
 {
   "running": true,
-  "stage": "3m",
+  "stage": "6m",
   "mode": "gradual_all",
   "data_source": "HYBRID (INDstocks + Yahoo NSE)",
   "calls_per_sec": 4.0,
   "learn_reasons": true,
   "backup_candles_github": true,
-  "current_symbol": "COCHINSHIP",
+  "current_symbol": "TATAMOTORS,M&M+3",
   "current_tf": "1wk",
-  "done_stocks": 136,
+  "done_stocks": 20,
   "total_stocks": 136,
-  "candles_learned": 920580,
-  "anomalies_learned": 251,
+  "candles_learned": 936814,
+  "anomalies_learned": 266,
   "github_candle_files": 132,
   "completed_stages": [
     "1w",
     "1m",
     "3m"
   ],
-  "last_update": "16:55:53 IST",
-  "last_github_sync": "16:56:10 IST",
-  "last_message": "✅ स्टेज 3m पूरा हुआ — AI मॉडल और कैंडल्स GitHub पर सुरक्षित सेव हो गए!"
+  "last_update": "16:57:49 IST",
+  "last_github_sync": "16:57:56 IST",
+  "last_message": "धीमा सुरक्षित स्टेज 6m शुरू (4.0 calls/sec) — सर्वर लोड कम रहेगा..."
 }
