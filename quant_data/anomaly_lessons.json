@@ -698,6 +698,13 @@
   ],
   "ADANIGREEN": [
     {
+      "date": "2026-12-01",
+      "change_pct": -4.69,
+      "prev_day_pct": -3.98,
+      "close": 1215.0,
+      "reason_hi": "The stock moved due to market consolidation following a period of recent declines, rather than a specific company event. A key lesson for traders is that price movements during consolidation phases often reflect technical stabilization rather than fundamental news, so avoid overreacting to minor fluctuations."
+    },
+    {
       "date": "2026-12-22",
       "change_pct": -3.73,
       "prev_day_pct": -2.51,
@@ -743,6 +750,13 @@
   ],
   "SHREECEM": [
     {
+      "date": "2026-11-30",
+      "change_pct": 4.07,
+      "prev_day_pct": -0.69,
+      "close": 26185.0,
+      "reason_hi": "Shree Cement’s stock surged because the GST Council reduced the tax rate on cement from 28% to 18%, boosting investor sentiment across the sector. A key lesson for traders is to monitor government policy shifts and tax reforms, as they can trigger immediate and widespread momentum in related industries."
+    },
+    {
       "date": "2026-12-21",
       "change_pct": -4.12,
       "prev_day_pct": 0.32,
@@ -751,6 +765,13 @@
     }
   ],
   "LODHA": [
+    {
+      "date": "2026-12-14",
+      "change_pct": 4.44,
+      "prev_day_pct": 2.71,
+      "close": 1259.2,
+      "reason_hi": "Lodha’s stock surged because Fidelity Investments acquired a significant 1.99% stake in the company, signaling strong institutional confidence in its premium real estate portfolio. For traders, this highlights that large-scale institutional buying often acts as a powerful catalyst for sustained upward momentum."
+    },
     {
       "date": "2026-12-24",
       "change_pct": -4.89,
@@ -770,6 +791,13 @@
   ],
   "GODREJPROP": [
     {
+      "date": "2026-11-26",
+      "change_pct": 4.39,
+      "prev_day_pct": 0.0,
+      "close": 2004.3,
+      "reason_hi": "Godrej Properties shares rose due to positive analyst sentiment regarding the company's robust project launch pipeline and significant growth potential. The key lesson for traders is that a strong, visible project pipeline can act as a powerful catalyst for sustained stock price appreciation."
+    },
+    {
       "date": "2026-12-08",
       "change_pct": 4.58,
       "prev_day_pct": -1.9,
@@ -779,6 +807,13 @@
   ],
   "PRESTIGE": [
     {
+      "date": "2026-11-30",
+      "change_pct": 5.3,
+      "prev_day_pct": -1.93,
+      "close": 1891.9,
+      "reason_hi": "Prestige Estates shares surged after Axis Securities issued a positive \"Buy\" rating with an optimistic target price of ₹1,950. \n\n**Lesson for traders:** Analyst upgrades and bullish price targets often act as powerful catalysts that can trigger significant momentum and push stocks toward new highs."
+    },
+    {
       "date": "2026-12-01",
       "change_pct": -4.13,
       "prev_day_pct": 5.3,
@@ -787,6 +822,13 @@
     }
   ],
   "COFORGE": [
+    {
+      "date": "2026-12-07",
+      "change_pct": 6.13,
+      "prev_day_pct": 2.76,
+      "close": 2252.0,
+      "reason_hi": "Coforge shares rose due to positive market sentiment following the company's receipt of the \"Excellence in Exports Growth Services\" award at the Dun & Bradstreet India Top 500 Value Creators Summit. A key lesson for traders is that industry recognition and corporate awards can act as strong catalysts for short-term bul"
+    },
     {
       "date": "2026-12-24",
       "change_pct": -4.72,
