@@ -393,6 +393,13 @@
   ],
   "PNB": [
     {
+      "date": "2026-12-14",
+      "change_pct": -4.01,
+      "prev_day_pct": -0.15,
+      "close": 144.89,
+      "reason_hi": "PNB shares fell because the bank reported a decline in net interest income (NII) for the third quarter of FY26. A key lesson for traders is that stocks often face profit-taking or sharp corrections after hitting 52-week highs if subsequent earnings reports fail to meet market expectations."
+    },
+    {
       "date": "2026-12-21",
       "change_pct": -5.03,
       "prev_day_pct": 3.36,
@@ -401,6 +408,13 @@
     }
   ],
   "BANKBARODA": [
+    {
+      "date": "2026-12-18",
+      "change_pct": 4.07,
+      "prev_day_pct": 1.38,
+      "close": 303.0,
+      "reason_hi": "Bank of Baroda’s stock surged due to record-breaking Q2 FY2027 financial results, featuring all-time highs in both net and operating profits. A key lesson for traders is that strong fundamental earnings reports often act as powerful catalysts for significant upward price momentum."
+    },
     {
       "date": "2026-12-21",
       "change_pct": -4.64,
@@ -411,6 +425,13 @@
   ],
   "CANBK": [
     {
+      "date": "2026-12-14",
+      "change_pct": -3.58,
+      "prev_day_pct": 0.15,
+      "close": 131.13,
+      "reason_hi": "The stock decline was not driven by any specific company news or catalyst, suggesting the movement was likely due to broader market sentiment or technical selling. A key lesson for traders is to avoid over-analyzing price drops when no fundamental news exists, as these moves are often driven by temporary market noise r"
+    },
+    {
       "date": "2026-12-21",
       "change_pct": -4.15,
       "prev_day_pct": 3.31,
@@ -420,6 +441,13 @@
   ],
   "FEDERALBNK": [
     {
+      "date": "2026-11-30",
+      "change_pct": 4.89,
+      "prev_day_pct": 0.88,
+      "close": 377.6,
+      "reason_hi": "Federal Bank shares surged after the company reported strong third-quarter results, featuring a 9% increase in both net profit and net interest income. \n\n**Lesson for traders:** Positive earnings surprises often act as a powerful catalyst for price breakouts, making it essential to track scheduled quarterly result anno"
+    },
+    {
       "date": "2026-12-01",
       "change_pct": -3.87,
       "prev_day_pct": 4.89,
@@ -428,6 +456,13 @@
     }
   ],
   "AUBANK": [
+    {
+      "date": "2026-11-30",
+      "change_pct": 3.77,
+      "prev_day_pct": 0.29,
+      "close": 1021.95,
+      "reason_hi": "AU Small Finance Bank shares rose following the Reserve Bank of India's approval for ICICI Prudential Asset Management Company to acquire a stake of up to 9.95% in the bank. \n\n**Lesson for traders:** Institutional stake acquisitions often signal strong long-term confidence in a company's fundamentals, frequently acting"
+    },
     {
       "date": "2026-12-01",
       "change_pct": -3.96,
@@ -446,6 +481,13 @@
     }
   ],
   "LICHSGFIN": [
+    {
+      "date": "2026-12-22",
+      "change_pct": -3.59,
+      "prev_day_pct": -3.58,
+      "close": 529.8,
+      "reason_hi": "The stock declined due to sustained selling pressure and negative market sentiment, marking a second consecutive day of losses. A key lesson for traders is to avoid \"catching a falling knife\" during a multi-day downtrend, as momentum often continues until a clear support level is established."
+    },
     {
       "date": "2026-12-24",
       "change_pct": 5.83,
