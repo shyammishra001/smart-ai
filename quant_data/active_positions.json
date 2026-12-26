@@ -555,6 +555,8 @@
     "mode": "PAPER",
     "paper_profile": "FLEXIBLE",
     "reasons": "Vol 1.6x, Move -2.08%, RSI 36, Near Day Low",
-    "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 56300, Risk ₹965060.82/3.8602%, Net RR 1:2.26)"
+    "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 56300, Risk ₹965060.82/3.8602%, Net RR 1:2.26)",
+    "est_charges": 17055.4,
+    "net_pnl": -17055.4
   }
 }
