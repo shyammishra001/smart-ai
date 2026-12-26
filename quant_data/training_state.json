@@ -1,0 +1,20 @@
+{
+  "running": false,
+  "stage": "1w",
+  "mode": "idle",
+  "data_source": "HYBRID (INDstocks + Yahoo NSE)",
+  "calls_per_sec": 1.5,
+  "learn_reasons": false,
+  "backup_candles_github": true,
+  "current_symbol": "",
+  "current_tf": "",
+  "done_stocks": 0,
+  "total_stocks": 0,
+  "candles_learned": 2873,
+  "anomalies_learned": 2,
+  "github_candle_files": 1,
+  "completed_stages": [],
+  "last_update": "15:50:27 IST",
+  "last_github_sync": "15:50:31 IST",
+  "last_message": "✅ SWIGGY (YAHOO NSE) के सभी 7 TF (2873 पैटर्न) ट्रेन और GitHub quant_data/candles/SWIGGY.json में सेव हो गए!"
+}
