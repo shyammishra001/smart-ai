@@ -978,6 +978,20 @@
   ],
   "CANBK": [
     {
+      "date": "2026-10-14",
+      "change_pct": 3.59,
+      "prev_day_pct": 1.74,
+      "close": 124.76,
+      "reason_hi": "The sources indicate that Canara Bank shares experienced a rise on October 14, 2026, with a 3% increase in that session. The rise is attributed to higher profit and better asset quality in Q1. Additionally, the stock's P/E of 6.03 and P/B of 1.01 remain below the same-industry me"
+    },
+    {
+      "date": "2026-10-15",
+      "change_pct": -6.12,
+      "prev_day_pct": 3.59,
+      "close": 117.12,
+      "reason_hi": "On 15 October 2026, Canara Bank shares fell over 6% in morning trade, opening at Rs.124.65 against its previous close of Rs.124.85 and dropping to Rs.116.80, close to its 52-week low of Rs.116.55. This decline followed the company's report of its July-September quarter results fo"
+    },
+    {
       "date": "2026-10-23",
       "change_pct": -3.95,
       "prev_day_pct": 0.28,
