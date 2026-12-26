@@ -73,6 +73,13 @@
   ],
   "TCS": [
     {
+      "date": "2026-11-26",
+      "change_pct": 4.89,
+      "prev_day_pct": 0.0,
+      "close": 2640.3,
+      "reason_hi": "TCS shares rose because global investors shifted capital from AI-linked stocks into Indian IT services, viewing them as a more affordable and capital-efficient alternative. A key lesson for traders is that sector rotation driven by macro-level capital reallocation can often trigger strong, sustained momentum in underva"
+    },
+    {
       "date": "2026-12-02",
       "change_pct": -3.92,
       "prev_day_pct": 0.96,
