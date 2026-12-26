@@ -10,13 +10,13 @@
   "current_tf": "",
   "done_stocks": 136,
   "total_stocks": 136,
-  "candles_learned": 181263,
-  "anomalies_learned": 76,
+  "candles_learned": 184136,
+  "anomalies_learned": 78,
   "github_candle_files": 132,
   "completed_stages": [
     "1w"
   ],
-  "last_update": "16:12:24 IST",
-  "last_github_sync": "16:12:48 IST",
-  "last_message": "🎉 सभी स्टेज पूरे! पूरा 1 साल का डेटा व AI मॉडल GitHub पर सुरक्षित सेव है।"
+  "last_update": "16:16:56 IST",
+  "last_github_sync": "16:17:02 IST",
+  "last_message": "✅ SWIGGY (YAHOO NSE) के सभी 7 TF (2873 पैटर्न) ट्रेन और GitHub quant_data/candles/SWIGGY.json में सेव हो गए!"
 }
