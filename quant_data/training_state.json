@@ -6,19 +6,19 @@
   "calls_per_sec": 4.0,
   "learn_reasons": true,
   "backup_candles_github": true,
-  "current_symbol": "TATAMOTORS,M&M+3",
+  "current_symbol": "CIPLA,BPCL+3",
   "current_tf": "1wk",
-  "done_stocks": 20,
+  "done_stocks": 40,
   "total_stocks": 136,
-  "candles_learned": 936814,
-  "anomalies_learned": 266,
+  "candles_learned": 953903,
+  "anomalies_learned": 283,
   "github_candle_files": 132,
   "completed_stages": [
     "1w",
     "1m",
     "3m"
   ],
-  "last_update": "16:57:49 IST",
-  "last_github_sync": "16:57:56 IST",
+  "last_update": "16:59:56 IST",
+  "last_github_sync": "17:00:03 IST",
   "last_message": "धीमा सुरक्षित स्टेज 6m शुरू (4.0 calls/sec) — सर्वर लोड कम रहेगा..."
 }
