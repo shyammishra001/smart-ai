@@ -13,5 +13,15 @@
       "cached": false
     }
   },
-  "stock_research": {}
+  "stock_research": {
+    "SWIGGY|220CE": {
+      "symbol": "SWIGGY",
+      "news_fp": "0d6575ef508d634b",
+      "latest_news_hi": "Swiggy Share Price Forecast (SWIG) - Investing.com UK",
+      "ltp_at_save": 205.93,
+      "ai_body_hi": "1. सीधा फैसला:\nEXIT\nThe stock is showing weak momentum with a low score of 15/100 and Long Unwinding, making a 6.8% move to your strike highly unlikely in the short term.\n\n2. आज का अनुमान और रेंज:\nSwiggy is currently stuck in a narrow range between 204 and 210 with very low volume, indicating a lack of buying interest. There is a high probability of the stock drifting lower toward 202 as long as it stays below the 210 resistance level.\n\n3. Expiry तक संभावना और रिस्क:\nYour 220 CE is deep Out-of-the-Money and will face rapid Theta decay as the breakeven of 222.7 is far above the current market price. Unless the stock rallies over 8% immediately, this option is at high risk of expiring worthless.\n\n4. एक्शन प्लान (SL / Target):\nExit the 220 CE position immediately to preserve remaining capital as the setup favors a 210 Put option instead. Do not average this trade; if you choose to stay, keep a strict Stop-Loss at 1.5 and a Target of 4.5 only if the spot crosses 212.",
+      "engine": "Gemini (gemini-3-flash-preview) + Tavily",
+      "saved_at": "26 Dec 07:59"
+    }
+  }
 }
