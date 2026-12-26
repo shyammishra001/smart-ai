@@ -430,6 +430,13 @@
   ],
   "BANKBARODA": [
     {
+      "date": "2026-12-04",
+      "change_pct": 4.39,
+      "prev_day_pct": -0.4,
+      "close": 289.0,
+      "reason_hi": "Bank of Baroda shares surged due to an \"Outperform\" rating upgrade from CLSA, a raised price target, and positive sentiment from the bank winning the \"Bank of the Year – India\" award. \n\n**Trader Lesson:** Analyst upgrades and prestigious industry awards are powerful catalysts that can trigger significant momentum, maki"
+    },
+    {
       "date": "2026-12-18",
       "change_pct": 4.07,
       "prev_day_pct": 1.38,
@@ -445,6 +452,13 @@
     }
   ],
   "CANBK": [
+    {
+      "date": "2026-11-23",
+      "change_pct": -3.72,
+      "prev_day_pct": 2.12,
+      "close": 133.75,
+      "reason_hi": "The stock price decline was driven by broader market volatility and profit-booking following the previous day's gains. A key lesson for traders is to avoid chasing momentum after a rally, as stocks often experience pullbacks when short-term buyers exit."
+    },
     {
       "date": "2026-12-14",
       "change_pct": -3.58,
@@ -502,6 +516,13 @@
     }
   ],
   "LICHSGFIN": [
+    {
+      "date": "2026-12-21",
+      "change_pct": -3.58,
+      "prev_day_pct": 2.27,
+      "close": 549.5,
+      "reason_hi": "The stock fell because investors reacted to a year-over-year decline in net interest margins (NIM) and potentially weak loan disbursement data. **Lesson:** Even if a company remains profitable, a narrowing profit margin can signal declining efficiency and trigger a sell-off."
+    },
     {
       "date": "2026-12-22",
       "change_pct": -3.59,
