@@ -844,6 +844,13 @@
   ],
   "GAIL": [
     {
+      "date": "2026-08-03",
+      "change_pct": -3.94,
+      "prev_day_pct": 4.49,
+      "close": 174.3,
+      "reason_hi": "GAIL shares fell due to profit booking following a recent rally, compounded by broader market weakness and concerns over the sustainability of earnings momentum. The key lesson for traders is that strong quarterly results are often already \"priced in,\" making stocks vulnerable to pullbacks if investors decide to lock i"
+    },
+    {
       "date": "2026-08-31",
       "change_pct": 3.74,
       "prev_day_pct": -0.78,
@@ -867,6 +874,13 @@
   ],
   "PFC": [
     {
+      "date": "2026-08-10",
+      "change_pct": -8.3,
+      "prev_day_pct": 0.48,
+      "close": 385.15,
+      "reason_hi": "PFC shares dropped because CLSA downgraded the stock and cut earnings estimates following weak Q1FY27 results characterized by slow loan growth and shrinking margins. \n\n**Lesson for traders:** Always pay close attention to institutional analyst downgrades immediately following earnings reports, as they often trigger si"
+    },
+    {
       "date": "2026-08-31",
       "change_pct": -4.46,
       "prev_day_pct": -1.08,
@@ -882,6 +896,13 @@
     }
   ],
   "PNB": [
+    {
+      "date": "2026-11-17",
+      "change_pct": 3.74,
+      "prev_day_pct": 1.25,
+      "close": 150.0,
+      "reason_hi": "PNB shares surged after the bank reaffirmed its 12-13% loan growth target for the 2026-27 financial year, signaling strong confidence in its future performance. A key lesson for traders is that institutional growth guidance often acts as a powerful catalyst for momentum, especially when it confirms market expectations"
+    },
     {
       "date": "2026-11-19",
       "change_pct": 3.53,
@@ -912,6 +933,13 @@
     }
   ],
   "BANKBARODA": [
+    {
+      "date": "2026-11-11",
+      "change_pct": 5.77,
+      "prev_day_pct": 3.88,
+      "close": 275.0,
+      "reason_hi": "Bank of Baroda shares surged due to a positive analyst upgrade from Nomura and strong quarterly financial results. A key lesson for traders is that institutional upgrades combined with solid earnings momentum often act as a powerful catalyst for sustained price breakouts."
+    },
     {
       "date": "2026-11-19",
       "change_pct": 4.15,
@@ -950,6 +978,13 @@
   ],
   "CANBK": [
     {
+      "date": "2026-10-23",
+      "change_pct": -3.95,
+      "prev_day_pct": 0.28,
+      "close": 116.16,
+      "reason_hi": "The stock fell due to broader market volatility and profit-taking, as there were no specific negative operational catalysts or company-specific news to explain the decline. \n\n**Lesson for traders:** Avoid over-analyzing price dips when there is no fundamental news, as these moves are often driven by general market sent"
+    },
+    {
       "date": "2026-11-05",
       "change_pct": 3.87,
       "prev_day_pct": 0.7,
@@ -987,6 +1022,13 @@
   ],
   "FEDERALBNK": [
     {
+      "date": "2026-08-31",
+      "change_pct": 3.62,
+      "prev_day_pct": -0.16,
+      "close": 356.7,
+      "reason_hi": "Federal Bank shares rose on August 31, 2026, following the company's announcement of equity share allotments under its Employee Stock Option Scheme. \n\n**Trader’s Lesson:** Corporate actions like stock option exercises can trigger positive market sentiment by signaling internal confidence, but always verify if the move"
+    },
+    {
       "date": "2026-11-11",
       "change_pct": 5.09,
       "prev_day_pct": 1.18,
@@ -1016,6 +1058,13 @@
     }
   ],
   "AUBANK": [
+    {
+      "date": "2026-10-26",
+      "change_pct": -6.85,
+      "prev_day_pct": -2.2,
+      "close": 869.0,
+      "reason_hi": "AU Small Finance Bank shares fell due to investor concerns over narrowing profit margins in the second quarter, despite the bank reporting strong year-on-year growth in net profit. The lesson for traders is that market sentiment often prioritizes margin stability and future outlook over headline profit growth."
+    },
     {
       "date": "2026-10-28",
       "change_pct": 3.67,
@@ -1047,6 +1096,13 @@
   ],
   "RBLBANK": [
     {
+      "date": "2026-10-21",
+      "change_pct": -4.51,
+      "prev_day_pct": -0.66,
+      "close": 358.8,
+      "reason_hi": "RBLBANK’s decline was driven by technical retracement and selling pressure rather than any specific corporate news. A key lesson for traders is to avoid \"catching a falling knife\" when a stock is already in a multi-day downtrend, as momentum often continues until a clear support level is established."
+    },
+    {
       "date": "2026-10-23",
       "change_pct": -4.25,
       "prev_day_pct": 0.61,
@@ -1069,6 +1125,13 @@
     }
   ],
   "LICHSGFIN": [
+    {
+      "date": "2026-10-08",
+      "change_pct": 4.19,
+      "prev_day_pct": 2.67,
+      "close": 537.0,
+      "reason_hi": "The stock's rise was driven by technical momentum and speculative buying rather than fundamental news or corporate announcements. A key lesson for traders is to avoid chasing price spikes that lack a clear catalyst, as they are often prone to quick reversals."
+    },
     {
       "date": "2026-10-14",
       "change_pct": -5.14,
@@ -1106,6 +1169,13 @@
     }
   ],
   "SHRIRAMFIN": [
+    {
+      "date": "2026-11-02",
+      "change_pct": 4.88,
+      "prev_day_pct": -2.13,
+      "close": 863.35,
+      "reason_hi": "Shriram Finance shares surged due to positive investor sentiment following its Q2 FY27 earnings report and the declaration of a Rs. 6.50 interim dividend. \n\n**Lesson for traders:** Strong earnings combined with shareholder-friendly actions like dividends often act as a powerful catalyst for a quick recovery after a per"
+    },
     {
       "date": "2026-11-05",
       "change_pct": 6.08,
@@ -2830,6 +2900,13 @@
   ],
   "IOC": [
     {
+      "date": "2026-06-12",
+      "change_pct": 4.99,
+      "prev_day_pct": -1.93,
+      "close": 140.94,
+      "reason_hi": "IOC shares surged primarily due to strong Q2 FY26 financial results and improved operational performance in refining and marketing margins. \n\n**Lesson for traders:** Positive earnings surprises often trigger sharp trend reversals, making it crucial to monitor quarterly results for potential breakout opportunities."
+    },
+    {
       "date": "2026-11-23",
       "change_pct": -3.65,
       "prev_day_pct": 1.83,
@@ -2838,6 +2915,13 @@
     }
   ],
   "RECLTD": [
+    {
+      "date": "2026-10-01",
+      "change_pct": -3.76,
+      "prev_day_pct": 2.24,
+      "close": 287.75,
+      "reason_hi": "RECLTD shares fell due to market uncertainty surrounding regulatory updates regarding its proposed merger with Power Finance Corporation Limited. \n\n**Lesson for traders:** Always monitor regulatory filings closely during merger proceedings, as news regarding approval hurdles can trigger sudden volatility regardless of"
+    },
     {
       "date": "2026-10-27",
       "change_pct": -3.92,
@@ -2855,6 +2939,13 @@
   ],
   "BHEL": [
     {
+      "date": "2026-10-30",
+      "change_pct": -3.57,
+      "prev_day_pct": -0.83,
+      "close": 387.6,
+      "reason_hi": "BHEL shares fell primarily due to the market's negative reaction to the government's 5.3% stake sale (OFS) at a discount to the prevailing market price. \n\n**Lesson for traders:** Always be cautious when the government announces an Offer for Sale, as the discounted floor price often exerts immediate downward pressure on"
+    },
+    {
       "date": "2026-11-04",
       "change_pct": 5.96,
       "prev_day_pct": 1.28,
@@ -2870,6 +2961,13 @@
     }
   ],
   "SAIL": [
+    {
+      "date": "2026-10-28",
+      "change_pct": -5.37,
+      "prev_day_pct": 0.82,
+      "close": 162.0,
+      "reason_hi": "SAIL shares fell because the government announced a stake sale in the company at a discount to the current market price. \n\n**Lesson for traders:** Always monitor government divestment news, as planned stake sales often trigger immediate selling pressure to align the stock price with the discounted offer."
+    },
     {
       "date": "2026-11-16",
       "change_pct": -4.23,
@@ -2887,6 +2985,13 @@
   ],
   "IDFCFIRSTB": [
     {
+      "date": "2026-09-28",
+      "change_pct": -3.88,
+      "prev_day_pct": 0.05,
+      "close": 80.55,
+      "reason_hi": "IDFC First Bank (IDFCFIRSTB) share price fell 2% to Rs 82.16 on 28 September 2026, according to one source. On 26 October 2026, the share price closed down 0.77% at ₹71.74, trading within a range of ₹69.52 and ₹73.27. The decline on 26 October followed a multi-week pullback and w"
+    },
+    {
       "date": "2026-11-05",
       "change_pct": 4.11,
       "prev_day_pct": 2.09,
@@ -2902,6 +3007,13 @@
     }
   ],
   "BANDHANBNK": [
+    {
+      "date": "2026-10-23",
+      "change_pct": -5.4,
+      "prev_day_pct": -0.41,
+      "close": 149.89,
+      "reason_hi": "Bandhan Bank shares dropped because reports emerged that major long-term investors, such as GIC and IFC, are exploring exit options, triggering investor concern over a potential large-scale sell-off. \n\n**Lesson for traders:** Be cautious when news of major institutional stakeholders looking to exit surfaces, as the pro"
+    },
     {
       "date": "2026-10-29",
       "change_pct": 4.17,
@@ -2919,6 +3031,13 @@
   ],
   "MUTHOOTFIN": [
     {
+      "date": "2026-11-04",
+      "change_pct": 7.18,
+      "prev_day_pct": 0.54,
+      "close": 2709.8,
+      "reason_hi": "Muthoot Finance shares surged due to strong second-quarter financial results and a significant rise in gold prices. \n\n**Lesson for traders:** Always monitor the underlying commodity prices (like gold) when trading stocks of companies whose core business model is directly tied to that asset's valuation."
+    },
+    {
       "date": "2026-11-05",
       "change_pct": 4.77,
       "prev_day_pct": 7.18,
@@ -2934,6 +3053,13 @@
     }
   ],
   "M&MFIN": [
+    {
+      "date": "2026-10-23",
+      "change_pct": -3.72,
+      "prev_day_pct": -3.31,
+      "close": 276.9,
+      "reason_hi": "M&M Financial shares fell due to investor concerns over rising funding costs, which overshadowed the company's strong Q2 earnings growth. The lesson for traders is that a stock can drop even on good results if the market focuses on emerging headwinds or margin pressures rather than headline profit figures."
+    },
     {
       "date": "2026-10-27",
       "change_pct": -6.59,
@@ -3231,6 +3357,13 @@
     }
   ],
   "IRCTC": [
+    {
+      "date": "2026-08-03",
+      "change_pct": 4.84,
+      "prev_day_pct": -0.68,
+      "close": 513.5,
+      "reason_hi": "IRCTC shares rose because the Railways Ministry introduced seven-year tenders for train catering services, providing the company with greater long-term revenue stability. \n\n**Lesson for traders:** Policy shifts and regulatory changes in government-linked sectors can act as powerful catalysts for sudden, positive price"
+    },
     {
       "date": "2026-09-18",
       "change_pct": 4.32,
