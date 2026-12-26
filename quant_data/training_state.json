@@ -1,16 +1,16 @@
 {
-  "running": false,
-  "stage": "1y",
+  "running": true,
+  "stage": "1w",
   "mode": "gradual_all",
   "data_source": "HYBRID (INDstocks + Yahoo NSE)",
-  "calls_per_sec": 4.0,
-  "learn_reasons": true,
+  "calls_per_sec": 5.0,
+  "learn_reasons": false,
   "backup_candles_github": true,
-  "current_symbol": "",
-  "current_tf": "",
-  "done_stocks": 136,
+  "current_symbol": "TATAMOTORS,M&M+3",
+  "current_tf": "1wk",
+  "done_stocks": 20,
   "total_stocks": 136,
-  "candles_learned": 1189706,
+  "candles_learned": 1214748,
   "anomalies_learned": 507,
   "github_candle_files": 132,
   "completed_stages": [
@@ -20,7 +20,7 @@
     "6m",
     "1y"
   ],
-  "last_update": "18:11:32 IST",
-  "last_github_sync": "18:11:39 IST",
-  "last_message": "✅ CANBK (YAHOO NSE) के सभी 7 TF (2873 पैटर्न) ट्रेन और GitHub quant_data/candles/CANBK.json में सेव हो गए!"
+  "last_update": "19:32:05 IST",
+  "last_github_sync": "19:32:12 IST",
+  "last_message": "धीमा सुरक्षित स्टेज 1w शुरू (5.0 calls/sec) — सर्वर लोड कम रहेगा..."
 }
