@@ -1,13 +1,13 @@
 {
-  "running": false,
+  "running": true,
   "stage": "1y",
   "mode": "smart_1y",
   "data_source": "HYBRID (INDstocks + Yahoo NSE)",
   "calls_per_sec": 5.0,
   "learn_reasons": false,
   "backup_candles_github": true,
-  "current_symbol": "",
-  "current_tf": "",
+  "current_symbol": "COCHINSHIP",
+  "current_tf": "1wk",
   "done_stocks": 136,
   "total_stocks": 136,
   "candles_learned": 1723954,
@@ -20,11 +20,11 @@
     "6m",
     "1y"
   ],
-  "last_update": "20:02:15 IST",
-  "last_github_sync": "20:02:48 IST",
-  "last_message": "✅ पूरा हुआ (1y)! ⏭️ Skipped: 2 | ⬇️ Synced: 134 | 🆕 नई कैंडल्स: 160676।",
+  "last_update": "20:03:51 IST",
+  "last_github_sync": "20:04:00 IST",
+  "last_message": "✅ पूरा हुआ (1y)! ⏭️ Skipped: 132 | ⬇️ Synced: 4 | 🆕 नई कैंडल्स: 0।",
   "smart_delta": true,
-  "skipped_stocks": 2,
-  "downloaded_stocks": 134,
-  "new_candles_added": 160676
+  "skipped_stocks": 132,
+  "downloaded_stocks": 4,
+  "new_candles_added": 0
 }
