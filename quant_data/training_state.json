@@ -10,8 +10,8 @@
   "current_tf": "",
   "done_stocks": 136,
   "total_stocks": 136,
-  "candles_learned": 1723954,
-  "anomalies_learned": 507,
+  "candles_learned": 1726723,
+  "anomalies_learned": 509,
   "github_candle_files": 136,
   "completed_stages": [
     "1w",
@@ -20,9 +20,9 @@
     "6m",
     "1y"
   ],
-  "last_update": "20:41:23 IST",
-  "last_github_sync": "20:41:43 IST",
-  "last_message": "✅ पूरा हुआ (1y)! ⏭️ Skipped: 132 | ⬇️ Synced: 4 | 🆕 नई कैंडल्स: 0।",
+  "last_update": "20:46:23 IST",
+  "last_github_sync": "20:46:31 IST",
+  "last_message": "✅ BOSCHLTD (SKIPPED (UP-TO-DATE)) के सभी 7 TF (2769 पैटर्न) ट्रेन और GitHub quant_data/candles/BOSCHLTD.json में सेव हो गए!",
   "smart_delta": true,
   "skipped_stocks": 132,
   "downloaded_stocks": 4,
