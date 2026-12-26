@@ -549,6 +549,13 @@
   ],
   "LUPIN": [
     {
+      "date": "2026-11-30",
+      "change_pct": 4.71,
+      "prev_day_pct": 0.55,
+      "close": 2111.0,
+      "reason_hi": "Lupin’s stock surged after the company received U.S. FDA approval and launched Sitagliptin tablets, a generic diabetes medication, in the United States. \n\n**Lesson:** Positive regulatory milestones, such as FDA approvals for key drugs, often act as major catalysts for sudden price jumps in pharmaceutical stocks."
+    },
+    {
       "date": "2026-12-18",
       "change_pct": 3.76,
       "prev_day_pct": 2.38,
@@ -640,6 +647,13 @@
   ],
   "BOSCHLTD": [
     {
+      "date": "2026-12-21",
+      "change_pct": -4.23,
+      "prev_day_pct": 1.98,
+      "close": 2830.0,
+      "reason_hi": "Bosch India’s stock fell due to sector-wide headwinds and broader market anxiety triggered by new US tariff announcements. The key lesson for traders is to monitor how global trade policy shifts can disproportionately impact export-reliant manufacturing stocks."
+    },
+    {
       "date": "2026-12-23",
       "change_pct": 19.48,
       "prev_day_pct": -3.3,
@@ -705,6 +719,13 @@
     }
   ],
   "CROMPTON": [
+    {
+      "date": "2026-12-03",
+      "change_pct": -8.61,
+      "prev_day_pct": -1.13,
+      "close": 193.57,
+      "reason_hi": "Crompton Greaves Consumer Electricals shares dropped sharply due to the sudden resignation of its Group CFO, Kaleeswaran Arunachalam. \n\n**Lesson for traders:** Sudden departures of key management personnel often trigger market uncertainty and volatility, making it essential to monitor leadership stability as a core ris"
+    },
     {
       "date": "2026-12-11",
       "change_pct": 4.97,
