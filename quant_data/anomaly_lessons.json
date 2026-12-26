@@ -1,6 +1,13 @@
 {
   "SWIGGY": [
     {
+      "date": "2026-12-15",
+      "change_pct": 5.78,
+      "prev_day_pct": -5.99,
+      "close": 216.02,
+      "reason_hi": "Swiggy’s stock surged because investors reacted positively to the company's strategic decision to exit operations in smaller cities to improve profitability in its quick commerce arm. \n\n**Lesson for traders:** Market sentiment often favors companies that prioritize operational efficiency and margin improvement over agg"
+    },
+    {
       "date": "2026-12-17",
       "change_pct": -4.67,
       "prev_day_pct": 1.51,
@@ -62,13 +69,6 @@
       "prev_day_pct": 5.75,
       "close": 217.23,
       "reason_hi": "स्विगी के स्टॉक में उछाल आया क्योंकि कंपनी ने घोषणा की कि वह दक्षता में सुधार के लिए छोटे शहरों में अपने इंस्टामार्ट परिचालन को फिर से व्यवस्थित करेगी।\n\n**व्यापारियों के लिए सबक:** बाजार अक्सर उन कंपनियों को पुरस्कृत करते हैं जो लाभहीन विकास से हटकर परिचालन अनुशासन और निचले स्तर की स्थिरता पर ध्यान केंद्रित करती हैं।"
-    },
-    {
-      "date": "2026-12-14",
-      "change_pct": -5.99,
-      "prev_day_pct": 12.67,
-      "close": 204.21,
-      "reason_hi": "पिछले तीन दिनों में 23% की भारी तेजी के बाद निवेशकों द्वारा मुनाफावसूली करने के कारण स्विगी का स्टॉक गिर गया। व्यापारियों के लिए सबक यह है कि अत्यधिक अल्पकालिक लाभ अक्सर तेज गिरावट का कारण बनते हैं क्योंकि निवेशक मुनाफे में फंस जाते हैं, जिससे देर से रैली का पीछा करना जोखिम भरा हो जाता है।"
     }
   ],
   "TCS": [
@@ -487,6 +487,13 @@
   ],
   "HEROMOTOCO": [
     {
+      "date": "2026-11-19",
+      "change_pct": 5.77,
+      "prev_day_pct": -1.43,
+      "close": 5556.0,
+      "reason_hi": "Hero MotoCorp shares rose on November 19, 2026, following a recovery from the previous day's decline as market sentiment shifted positively. A key lesson for traders is that short-term price swings often reflect a \"mean reversion\" pattern, where stocks frequently bounce back after a minor sell-off."
+    },
+    {
       "date": "2026-11-25",
       "change_pct": 3.91,
       "prev_day_pct": -0.02,
@@ -510,6 +517,13 @@
   ],
   "TATACONSUM": [
     {
+      "date": "2026-11-16",
+      "change_pct": 3.57,
+      "prev_day_pct": -0.58,
+      "close": 1117.5,
+      "reason_hi": "Tata Consumer Products shares rose due to better-than-expected quarterly financial results. A key lesson for traders is that positive earnings surprises are often a primary catalyst for strong, immediate upward momentum in stock prices."
+    },
+    {
       "date": "2026-11-25",
       "change_pct": 4.66,
       "prev_day_pct": -1.98,
@@ -526,6 +540,13 @@
   ],
   "TRENT": [
     {
+      "date": "2026-10-06",
+      "change_pct": 12.64,
+      "prev_day_pct": 0.0,
+      "close": 2906.0,
+      "reason_hi": "Trent’s stock surged nearly 13% after the company reported a 23% revenue growth for Q2, which significantly outperformed analyst expectations. \n\n**Lesson for traders:** Positive earnings surprises that beat market estimates are powerful catalysts that can trigger strong, breakout momentum in high-growth stocks."
+    },
+    {
       "date": "2026-10-30",
       "change_pct": 5.44,
       "prev_day_pct": -1.79,
@@ -541,6 +562,13 @@
     }
   ],
   "HAL": [
+    {
+      "date": "2026-09-15",
+      "change_pct": -4.28,
+      "prev_day_pct": -0.91,
+      "close": 4695.0,
+      "reason_hi": "HAL shares fell because the company was not shortlisted for India’s Advanced Multirole Combat Aircraft (AMCA) program, signaling a potential loss in future growth opportunities. The key lesson for traders is that news regarding major government contract exclusions can trigger immediate and sharp negative sentiment, reg"
+    },
     {
       "date": "2026-09-29",
       "change_pct": -3.98,
@@ -565,6 +593,13 @@
   ],
   "VBL": [
     {
+      "date": "2026-08-26",
+      "change_pct": -3.82,
+      "prev_day_pct": 2.34,
+      "close": 421.25,
+      "reason_hi": "Varun Beverages shares fell primarily due to market reaction following the company's announcement of its entry into the alcoholic beverage segment through a new unit, Kiva Spirits. \n\n**Lesson for traders:** Diversification into new, capital-intensive sectors can often trigger short-term volatility as investors weigh th"
+    },
+    {
       "date": "2026-10-30",
       "change_pct": -5.5,
       "prev_day_pct": 2.55,
@@ -588,6 +623,13 @@
   ],
   "SIEMENS": [
     {
+      "date": "2026-11-04",
+      "change_pct": 3.6,
+      "prev_day_pct": -0.52,
+      "close": 3509.0,
+      "reason_hi": "Siemens Energy India shares surged because the company reported strong Q4 FY26 results, highlighted by an 81% jump in profit and a 92% increase in new orders. \n\n**Lesson for traders:** Strong fundamental catalysts, such as significant earnings beats and robust order growth, often trigger powerful breakouts that can sus"
+    },
+    {
       "date": "2026-11-06",
       "change_pct": 3.73,
       "prev_day_pct": -2.19,
@@ -603,6 +645,13 @@
     }
   ],
   "ABB": [
+    {
+      "date": "2026-10-23",
+      "change_pct": -5.02,
+      "prev_day_pct": -1.45,
+      "close": 6140.0,
+      "reason_hi": "ABB India’s share price fell due to broader market weakness and a lack of specific positive news, which exacerbated an ongoing downward trend. A key lesson for traders is to avoid \"catching a falling knife\" when a stock is already in a clear downtrend, as technical momentum can often override the absence of negative fu"
+    },
     {
       "date": "2026-10-26",
       "change_pct": 3.54,
@@ -1930,6 +1979,13 @@
   ],
   "APOLLOHOSP": [
     {
+      "date": "2026-10-28",
+      "change_pct": 4.43,
+      "prev_day_pct": -0.67,
+      "close": 8137.0,
+      "reason_hi": "Apollo Hospitals shares surged due to a positive news catalyst combined with high trading volume and a strong bullish trend. A key lesson for traders is that stocks nearing 52-week highs often gain momentum when supported by significant volume and favorable news."
+    },
+    {
       "date": "2026-11-20",
       "change_pct": 5.29,
       "prev_day_pct": -0.94,
@@ -1938,6 +1994,13 @@
     }
   ],
   "NESTLEIND": [
+    {
+      "date": "2026-11-03",
+      "change_pct": 4.47,
+      "prev_day_pct": 2.4,
+      "close": 1248.4,
+      "reason_hi": "Nestle India shares surged because the company reported a 48% jump in quarterly profit and strong EBITDA margins, fueled by high demand for core brands like Maggi and KitKat. \n\n**Trader Lesson:** Strong earnings that beat market expectations often act as a powerful catalyst for sustained upward momentum, even if the st"
+    },
     {
       "date": "2026-11-25",
       "change_pct": 4.03,
@@ -1948,6 +2011,13 @@
   ],
   "HDFCLIFE": [
     {
+      "date": "2026-11-12",
+      "change_pct": 4.23,
+      "prev_day_pct": 1.44,
+      "close": 597.8,
+      "reason_hi": "HDFC Life shares surged by 4.23% on November 12, 2026, as strong market momentum and high trading volume established the stock as the top gainer on the NSE. A key lesson for traders is that significant price breakouts accompanied by high volume often signal strong institutional interest and potential trend continuation"
+    },
+    {
       "date": "2026-11-25",
       "change_pct": 4.58,
       "prev_day_pct": -2.33,
@@ -1956,6 +2026,13 @@
     }
   ],
   "BAJAJ-AUTO": [
+    {
+      "date": "2026-07-22",
+      "change_pct": 5.72,
+      "prev_day_pct": -1.13,
+      "close": 10998.5,
+      "reason_hi": "Bajaj Auto shares surged after the company reported a strong Q1FY27 performance, featuring a 42% jump in net profit and a 37% increase in revenue. \n\n**Lesson for traders:** Positive earnings surprises often act as a powerful catalyst that allows a stock to decouple from broader market weakness."
+    },
     {
       "date": "2026-10-01",
       "change_pct": -7.62,
@@ -1966,6 +2043,13 @@
   ],
   "BEL": [
     {
+      "date": "2026-09-15",
+      "change_pct": -5.3,
+      "prev_day_pct": -0.16,
+      "close": 382.9,
+      "reason_hi": "BEL shares fell due to a broader market sell-off driven by geopolitical instability and concerns over new US reciprocal tariffs. The key lesson for traders is that even fundamentally strong stocks are vulnerable to sharp corrections when macroeconomic headwinds trigger a widespread market retreat."
+    },
+    {
       "date": "2026-11-04",
       "change_pct": 4.71,
       "prev_day_pct": 0.96,
@@ -1974,6 +2058,13 @@
     }
   ],
   "DLF": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 3.5,
+      "prev_day_pct": 1.55,
+      "close": 745.2,
+      "reason_hi": "DLF shares rose due to falling interest rates and anticipation of new luxury project launches in Gurugram. A key lesson for traders is that real estate stocks are highly sensitive to interest rate cycles, often rallying when borrowing costs decline."
+    },
     {
       "date": "2026-11-12",
       "change_pct": 3.59,
@@ -1984,6 +2075,13 @@
   ],
   "JIOFIN": [
     {
+      "date": "2026-11-02",
+      "change_pct": 4.28,
+      "prev_day_pct": -1.21,
+      "close": 213.25,
+      "reason_hi": "Jio Financial Services shares rose as investor sentiment improved, extending a two-day recovery trend that pushed the stock up by over 4%. \n\n**Lesson for traders:** Momentum often builds over consecutive sessions; look for stocks that show consistent buying pressure rather than reacting to a single day's volatility."
+    },
+    {
       "date": "2026-11-04",
       "change_pct": 3.73,
       "prev_day_pct": 0.48,
@@ -1993,6 +2091,13 @@
   ],
   "INDIGO": [
     {
+      "date": "2026-11-11",
+      "change_pct": 4.33,
+      "prev_day_pct": -0.84,
+      "close": 5665.0,
+      "reason_hi": "IndiGo shares surged because falling Brent crude prices (below $91) lowered operational costs, bolstered by strong foreign buying and a broader market rally. \n\n**Lesson for traders:** Always monitor fuel prices when trading airline stocks, as they are a primary driver of profit margins and investor sentiment."
+    },
+    {
       "date": "2026-11-25",
       "change_pct": 3.57,
       "prev_day_pct": -1.16,
@@ -2001,6 +2106,13 @@
     }
   ],
   "CHOLAFIN": [
+    {
+      "date": "2026-10-29",
+      "change_pct": 3.82,
+      "prev_day_pct": 5.19,
+      "close": 1604.2,
+      "reason_hi": "Cholamandalam Investment rose due to strong disbursement growth across all business segments and its ability to maintain healthy profit margins.\n\n**Lesson for traders:** Consistent growth in core operations (disbursements) combined with stable margins is a powerful signal of financial health that often drives sustained"
+    },
     {
       "date": "2026-11-05",
       "change_pct": 6.15,
@@ -2232,6 +2344,15 @@
       "prev_day_pct": 5.74,
       "close": 1202.0,
       "reason_hi": "Cochin Shipyard shares fell due to profit-booking triggered by reports of delays in executing its existing orders. \n\n**Lesson for traders:** Avoid chasing parabolic rallies, as stocks that rise rapidly on sentiment are highly vulnerable to sharp corrections when negative news emerges."
+    }
+  ],
+  "SBILIFE": [
+    {
+      "date": "2026-09-17",
+      "change_pct": 4.06,
+      "prev_day_pct": 2.65,
+      "close": 1766.9,
+      "reason_hi": "The stock surged due to positive market sentiment and strong buying momentum following a previous day of gains. A key lesson for traders is that stocks often exhibit \"momentum follow-through,\" where a breakout on high volume tends to attract further buying interest in the short term."
     }
   ]
 }
