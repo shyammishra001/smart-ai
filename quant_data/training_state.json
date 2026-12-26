@@ -6,18 +6,18 @@
   "calls_per_sec": 4.0,
   "learn_reasons": true,
   "backup_candles_github": true,
-  "current_symbol": "POLYCAB,DIXON+3",
+  "current_symbol": "LODHA,OBEROIRLTY+3",
   "current_tf": "1wk",
-  "done_stocks": 100,
+  "done_stocks": 120,
   "total_stocks": 136,
-  "candles_learned": 840170,
-  "anomalies_learned": 217,
+  "candles_learned": 886121,
+  "anomalies_learned": 236,
   "github_candle_files": 132,
   "completed_stages": [
     "1w",
     "1m"
   ],
-  "last_update": "16:51:19 IST",
-  "last_github_sync": "16:51:26 IST",
+  "last_update": "16:53:39 IST",
+  "last_github_sync": "16:53:46 IST",
   "last_message": "धीमा सुरक्षित स्टेज 3m शुरू (4.0 calls/sec) — सर्वर लोड कम रहेगा..."
 }
