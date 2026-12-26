@@ -19,7 +19,12 @@
     "closed_by": "OPEN",
     "mode": "PAPER",
     "reasons": "Vol 3.2x, Move -11.31%, Near Day Low",
-    "recovered_from_csv": true
+    "recovered_from_csv": true,
+    "segment": "FO",
+    "price_source": "OPT EST (SPOT-LINKED)",
+    "invested_amount": 21750.0,
+    "current_value": 21750.0,
+    "current_spot": 2900.0
   },
   "LICHSGFIN": {
     "trade_id": "CSV-19-LICHSGFIN",
@@ -41,7 +46,12 @@
     "closed_by": "OPEN",
     "mode": "PAPER",
     "reasons": "Vol 2.1x, Move +5.83%, Near Day High",
-    "recovered_from_csv": true
+    "recovered_from_csv": true,
+    "segment": "FO",
+    "price_source": "OPT EST (SPOT-LINKED)",
+    "invested_amount": 24310.0,
+    "current_value": 24310.0,
+    "current_spot": 572.0
   },
   "VOLTAS": {
     "trade_id": "CSV-20-VOLTAS",
@@ -63,7 +73,12 @@
     "closed_by": "OPEN",
     "mode": "PAPER",
     "reasons": "Move -4.40%, RSI 35, Near Day Low",
-    "recovered_from_csv": true
+    "recovered_from_csv": true,
+    "segment": "FO",
+    "price_source": "OPT EST (SPOT-LINKED)",
+    "invested_amount": 23927.5,
+    "current_value": 23927.5,
+    "current_spot": 1125.5
   },
   "PAYTM": {
     "trade_id": "CSV-21-PAYTM",
@@ -85,7 +100,12 @@
     "closed_by": "OPEN",
     "mode": "PAPER",
     "reasons": "Vol 1.9x, Move -3.91%, RSI 30",
-    "recovered_from_csv": true
+    "recovered_from_csv": true,
+    "segment": "FO",
+    "price_source": "OPT EST (SPOT-LINKED)",
+    "invested_amount": 24180.0,
+    "current_value": 24180.0,
+    "current_spot": 1611.0
   },
   "COLPAL": {
     "trade_id": "CSV-22-COLPAL",
@@ -107,7 +127,12 @@
     "closed_by": "OPEN",
     "mode": "PAPER",
     "reasons": "Vol 1.6x, Move -1.04%, RSI 24, Near Day Low",
-    "recovered_from_csv": true
+    "recovered_from_csv": true,
+    "segment": "FO",
+    "price_source": "OPT EST (SPOT-LINKED)",
+    "invested_amount": 5992.5,
+    "current_value": 5992.5,
+    "current_spot": 1598.2
   },
   "INDUSINDBK": {
     "trade_id": "CSV-26-INDUSINDBK",
@@ -129,7 +154,12 @@
     "closed_by": "OPEN",
     "mode": "PAPER",
     "reasons": "Vol 1.6x, Move +2.20%, RSI 73",
-    "recovered_from_csv": true
+    "recovered_from_csv": true,
+    "segment": "FO",
+    "price_source": "OPT EST (SPOT-LINKED)",
+    "invested_amount": 5080.0,
+    "current_value": 5080.0,
+    "current_spot": 1015.2
   },
   "INDIGO": {
     "trade_id": "CSV-24-INDIGO",
@@ -151,7 +181,12 @@
     "closed_by": "OPEN",
     "mode": "PAPER",
     "reasons": "Vol 1.6x, Move -2.08%, RSI 36, Near Day Low",
-    "recovered_from_csv": true
+    "recovered_from_csv": true,
+    "segment": "FO",
+    "price_source": "OPT EST (SPOT-LINKED)",
+    "invested_amount": 6625.0,
+    "current_value": 6625.0,
+    "current_spot": 5300.0
   },
   "M&MFIN": {
     "trade_id": "CSV-25-M&MFIN",
@@ -173,6 +208,11 @@
     "closed_by": "OPEN",
     "mode": "PAPER",
     "reasons": "Vol 2.5x, Move -0.82%, RSI 20",
-    "recovered_from_csv": true
+    "recovered_from_csv": true,
+    "segment": "FO",
+    "price_source": "OPT EST (SPOT-LINKED)",
+    "invested_amount": 6080.0,
+    "current_value": 6080.0,
+    "current_spot": 255.3
   }
 }
