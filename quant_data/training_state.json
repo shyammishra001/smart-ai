@@ -6,11 +6,11 @@
   "calls_per_sec": 5.0,
   "learn_reasons": false,
   "backup_candles_github": true,
-  "current_symbol": "TVSMOTOR,ASHOKLEY+3",
+  "current_symbol": "LODHA,OBEROIRLTY+3",
   "current_tf": "1wk",
-  "done_stocks": 90,
+  "done_stocks": 120,
   "total_stocks": 136,
-  "candles_learned": 1662304,
+  "candles_learned": 1703404,
   "anomalies_learned": 507,
   "github_candle_files": 135,
   "completed_stages": [
@@ -20,11 +20,11 @@
     "6m",
     "1y"
   ],
-  "last_update": "19:59:47 IST",
-  "last_github_sync": "19:59:55 IST",
+  "last_update": "20:01:19 IST",
+  "last_github_sync": "20:01:28 IST",
   "last_message": "Smart Delta चेक शुरू (1y) — जो डेटा पहले से पूरा है उसे SKIP करके सिर्फ़ आगे का नया डेटा लाएंगे...",
   "smart_delta": true,
   "skipped_stocks": 2,
-  "downloaded_stocks": 88,
-  "new_candles_added": 105367
+  "downloaded_stocks": 118,
+  "new_candles_added": 142241
 }
