@@ -299,6 +299,13 @@
   ],
   "ADANIENT": [
     {
+      "date": "2026-10-08",
+      "change_pct": -5.36,
+      "prev_day_pct": -3.75,
+      "close": 2596.0,
+      "reason_hi": "The stock declined due to a broad market sell-off triggered by negative sentiment surrounding the Adani Group’s debt refinancing concerns and regulatory scrutiny. \n\n**Lesson for traders:** When a stock shows significant relative weakness compared to the broader index, avoid \"catching a falling knife\" until the selling"
+    },
+    {
       "date": "2026-10-29",
       "change_pct": 5.17,
       "prev_day_pct": -0.41,
@@ -321,6 +328,13 @@
     }
   ],
   "HCLTECH": [
+    {
+      "date": "2026-09-15",
+      "change_pct": 3.95,
+      "prev_day_pct": -0.07,
+      "close": 1253.7,
+      "reason_hi": "HCL Technologies surged due to a positive \"Outperform\" initiation by Bernstein, which triggered renewed foreign institutional buying and a broader rally in IT stocks. \n\n**Lesson for traders:** Brokerage initiations from major firms often act as powerful catalysts that can shift market sentiment and drive significant sh"
+    },
     {
       "date": "2026-10-13",
       "change_pct": 8.42,
@@ -359,6 +373,13 @@
   ],
   "WIPRO": [
     {
+      "date": "2026-10-16",
+      "change_pct": 5.95,
+      "prev_day_pct": 1.83,
+      "close": 184.4,
+      "reason_hi": "Wipro’s stock surged due to a broader rally in IT sector shares, which outweighed the company's slightly disappointing quarterly earnings and year-on-year profit decline. \n\n**Lesson for traders:** Market sentiment and sector-wide momentum can often override weak individual company fundamentals in the short term."
+    },
+    {
       "date": "2026-10-21",
       "change_pct": 3.86,
       "prev_day_pct": -1.23,
@@ -382,6 +403,13 @@
   ],
   "GRASIM": [
     {
+      "date": "2026-08-03",
+      "change_pct": 5.13,
+      "prev_day_pct": -0.13,
+      "close": 3260.0,
+      "reason_hi": "Grasim Industries shares surged after the company reported strong Q4FY26 financial results, featuring a 31% increase in both profit and revenue alongside a dividend announcement. \n\n**Lesson for traders:** Strong quarterly earnings that beat expectations often act as a powerful catalyst for breaking through resistance l"
+    },
+    {
       "date": "2026-08-04",
       "change_pct": -3.74,
       "prev_day_pct": 5.13,
@@ -397,6 +425,13 @@
     }
   ],
   "INDUSINDBK": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 5.35,
+      "prev_day_pct": 0.98,
+      "close": 911.45,
+      "reason_hi": "IndusInd Bank shares surged due to a significant spike in trading volume and broad-based strength in the banking sector that pushed the Nifty Bank index to a record high. \n\n**Lesson for traders:** Always monitor sector-wide momentum, as stocks often experience amplified gains when they move in sync with a breakout in t"
+    },
     {
       "date": "2026-11-20",
       "change_pct": 8.59,
@@ -420,6 +455,13 @@
     }
   ],
   "TECHM": [
+    {
+      "date": "2026-10-13",
+      "change_pct": 4.93,
+      "prev_day_pct": -2.85,
+      "close": 771.75,
+      "reason_hi": "Tech Mahindra shares surged because the company reported strong quarterly revenue and significant new deal wins that exceeded market expectations. A key lesson for traders is that positive earnings surprises in major tech stocks often create a \"halo effect,\" frequently lifting the entire sector."
+    },
     {
       "date": "2026-10-15",
       "change_pct": 4.75,
@@ -458,6 +500,13 @@
   ],
   "DRREDDY": [
     {
+      "date": "2026-07-09",
+      "change_pct": -5.89,
+      "prev_day_pct": -0.41,
+      "close": 1269.5,
+      "reason_hi": "Dr. Reddy's stock fell because the company delayed the commercial launch of its semaglutide product due to quality issues with the active pharmaceutical ingredient (API). \n\n**Lesson for traders:** Regulatory and supply chain setbacks in high-stakes drug launches can trigger sharp, immediate sell-offs, highlighting the"
+    },
+    {
       "date": "2026-08-11",
       "change_pct": 3.99,
       "prev_day_pct": -1.13,
@@ -488,6 +537,13 @@
   ],
   "CIPLA": [
     {
+      "date": "2026-06-22",
+      "change_pct": 4.73,
+      "prev_day_pct": -0.27,
+      "close": 1415.7,
+      "reason_hi": "Cipla surged due to strong growth in its domestic prescription business, positive sentiment surrounding its US generics pipeline, and a broader rally in the Indian pharmaceutical sector. \n\n**Lesson for traders:** Sector-wide momentum often acts as a powerful tailwind that can amplify gains for individual stocks with st"
+    },
+    {
       "date": "2026-12-18",
       "change_pct": 4.54,
       "prev_day_pct": 0.8,
@@ -504,6 +560,13 @@
   ],
   "BPCL": [
     {
+      "date": "2026-06-12",
+      "change_pct": 5.59,
+      "prev_day_pct": -0.57,
+      "close": 302.35,
+      "reason_hi": "BPCL shares surged because the 2026 Union Budget provided policy relief by ruling out excise duty hikes on fuel, easing investor concerns for oil marketing companies. \n\n**Lesson for traders:** Always monitor government budget announcements, as policy stability or tax relief can trigger immediate, sector-wide bullish mo"
+    },
+    {
       "date": "2026-11-05",
       "change_pct": 4.07,
       "prev_day_pct": 2.63,
@@ -519,6 +582,13 @@
     }
   ],
   "DIVISLAB": [
+    {
+      "date": "2026-10-27",
+      "change_pct": 5.03,
+      "prev_day_pct": 1.12,
+      "close": 9505.5,
+      "reason_hi": "Divi's Laboratories shares surged because the company reported a strong 35% year-on-year revenue growth, fueled by a significant 44% jump in its custom synthesis business. The lesson for traders is that companies with high-growth, specialized revenue streams often see strong market reactions when they exceed performanc"
+    },
     {
       "date": "2026-11-09",
       "change_pct": 12.06,
@@ -2281,6 +2351,13 @@
   ],
   "ADANIPORTS": [
     {
+      "date": "2026-09-18",
+      "change_pct": 4.93,
+      "prev_day_pct": 0.84,
+      "close": 1824.0,
+      "reason_hi": "Adani Ports shares surged due to strong investor confidence in the company's central role in India’s expanding port-led logistics sector. A key lesson for traders is that stocks often experience significant breakouts when they align with broader national infrastructure growth trends."
+    },
+    {
       "date": "2026-09-29",
       "change_pct": 4.49,
       "prev_day_pct": -2.48,
@@ -2296,6 +2373,13 @@
     }
   ],
   "ASIANPAINT": [
+    {
+      "date": "2026-05-13",
+      "change_pct": 4.47,
+      "prev_day_pct": -2.36,
+      "close": 2617.6,
+      "reason_hi": "Asian Paints shares surged due to a significant increase in buying activity and strong trading participation during the session. A key lesson for traders is that a sharp rebound following a previous day's decline often signals strong institutional interest and a potential shift in momentum."
+    },
     {
       "date": "2026-11-03",
       "change_pct": 3.99,
@@ -2313,6 +2397,13 @@
   ],
   "ULTRACEMCO": [
     {
+      "date": "2026-04-08",
+      "change_pct": 6.1,
+      "prev_day_pct": -0.17,
+      "close": 11603.0,
+      "reason_hi": "The surge in UltraTech Cement’s share price on April 8, 2026, was driven by strong market momentum that pushed the stock to a new 52-week high. A key lesson for traders is that stocks hitting fresh 52-week highs often experience increased buying interest due to positive sentiment and a lack of immediate overhead resist"
+    },
+    {
       "date": "2026-11-05",
       "change_pct": 3.67,
       "prev_day_pct": 0.99,
@@ -2321,6 +2412,13 @@
     }
   ],
   "TITAN": [
+    {
+      "date": "2026-10-07",
+      "change_pct": -3.8,
+      "prev_day_pct": -0.66,
+      "close": 4377.0,
+      "reason_hi": "Titan shares fell due to investor caution despite strong quarterly growth, likely reflecting profit-booking or concerns over high valuations. A key lesson for traders is that even positive earnings reports can trigger a sell-off if the market has already \"priced in\" the growth or if expectations were even higher."
+    },
     {
       "date": "2026-11-04",
       "change_pct": 4.22,
@@ -2338,6 +2436,13 @@
   ],
   "BAJAJFINSV": [
     {
+      "date": "2026-08-07",
+      "change_pct": -3.7,
+      "prev_day_pct": 0.0,
+      "close": 2008.9,
+      "reason_hi": "Bajaj Finserv shares fell because the RBI proposed new draft guidelines that would restrict NBFCs from offering revolving credit products. \n\n**Lesson for traders:** Always monitor regulatory news and policy changes, as they can trigger sudden, sector-wide selling pressure regardless of a company's individual performanc"
+    },
+    {
       "date": "2026-09-24",
       "change_pct": -4.56,
       "prev_day_pct": 1.27,
@@ -2353,6 +2458,13 @@
     }
   ],
   "JSWSTEEL": [
+    {
+      "date": "2026-10-08",
+      "change_pct": -4.46,
+      "prev_day_pct": -2.35,
+      "close": 1175.2,
+      "reason_hi": "JSW Steel shares fell due to a sustained downward trend and broader market weakness that has persisted since early October. The key lesson for traders is to avoid \"catching a falling knife\" during a consolidation phase until clear signs of a trend reversal emerge."
+    },
     {
       "date": "2026-10-26",
       "change_pct": 6.28,
@@ -2370,6 +2482,13 @@
   ],
   "COALINDIA": [
     {
+      "date": "2026-07-28",
+      "change_pct": -4.06,
+      "prev_day_pct": 0.02,
+      "close": 410.15,
+      "reason_hi": "Coal India shares dropped due to technical selling after the stock fell below key moving averages, worsened by a broader downturn in the mining sector. The lesson for traders is to respect technical support levels, as breaking below them often triggers automated stop-loss selling and increased downward momentum."
+    },
+    {
       "date": "2026-09-02",
       "change_pct": 4.05,
       "prev_day_pct": -0.04,
@@ -2385,6 +2504,13 @@
     }
   ],
   "ONGC": [
+    {
+      "date": "2026-07-27",
+      "change_pct": -4.1,
+      "prev_day_pct": -1.42,
+      "close": 238.56,
+      "reason_hi": "ONGC shares fell due to weak Q4FY26 financial results driven by lower-than-expected oil and gas production. A key lesson for traders is that production volume misses often trigger sharp sell-offs, even for established energy giants."
+    },
     {
       "date": "2026-11-02",
       "change_pct": 4.19,
@@ -2402,6 +2528,13 @@
   ],
   "BRITANNIA": [
     {
+      "date": "2026-11-06",
+      "change_pct": -3.92,
+      "prev_day_pct": 0.69,
+      "close": 4785.0,
+      "reason_hi": "Britannia’s stock fell due to a combination of broad foreign institutional selling following US tariff news, sector-wide headwinds in the FMCG space, and investor disappointment over slowing earnings growth. \n\n**Lesson for traders:** When a high-valuation stock faces both sector-wide cooling and earnings deceleration,"
+    },
+    {
       "date": "2026-11-19",
       "change_pct": 4.17,
       "prev_day_pct": -0.57,
@@ -2417,6 +2550,13 @@
     }
   ],
   "EICHERMOT": [
+    {
+      "date": "2026-10-09",
+      "change_pct": 4.17,
+      "prev_day_pct": -2.77,
+      "close": 7050.0,
+      "reason_hi": "The stock moved due to positive market momentum and investor buying interest following a previous day's decline. A key lesson for traders is that short-term price swings often represent a \"mean reversion\" or recovery rather than a fundamental change in the company's value."
+    },
     {
       "date": "2026-11-05",
       "change_pct": 3.95,
