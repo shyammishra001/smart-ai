@@ -11,6 +11,18 @@
       "fallback_reason": "",
       "full_analysis": "1. कम शब्दों में मतलब:\nBosch shares experienced a massive single-day surge of nearly 20%, rising from a previous close of ₹2,735.00 to reach a high of ₹3,275.00. This sharp upward movement indicates a powerful recovery and strong buying interest following a period of decline after the Q3 earnings schedule announcement.\n\n2. शेयर पर असर: तेज़ी (Positive)\nThe significant price jump suggests that investors are reacting positively to underlying value or anticipating strong upcoming financial results despite the previous week's weakness. Such a large percentage gain on the NSE typically signals a shift in market sentiment from cautious to highly optimistic.\n\n3. मुख्य बातें:\n• Monitor if the price holds above the ₹3,270.00 level to confirm a sustained breakout\n• Watch for high trading volume to validate that this 19.56% move has institutional backing\n• Set a stop-loss near the ₹2,765.00 intraday low to protect against a sudden reversal or \"bull trap.\"\n\n4. सारांश (ट्रेडर व्यू):\nThis is a high-momentum breakout that has completely reversed the recent downward trend seen after the earnings schedule news. Traders should look for the stock to consolidate at these new highs before entering, as the rapid move may lead to short-term profit-taking. The practical takeaway is to ride the bullish trend while remaining cautious of the volatility inherent in such a large one-day spike.",
       "cached": false
+    },
+    "407543b44c1b9c5c": {
+      "impact_code": "BULLISH",
+      "impact": "तेज़ी (Positive)",
+      "ai_live": true,
+      "engine": "Gemini (gemini-3-flash-preview) + Tavily",
+      "in_tokens": 222,
+      "out_tokens": 276,
+      "latency_s": 2.83,
+      "fallback_reason": "",
+      "full_analysis": "1. कम शब्दों में मतलब:\nअल्पकालिक तकनीकी संकेतकों द्वारा बिक्री का सुझाव देने के बावजूद केनरा बैंक बाजार विश्लेषकों का मजबूत सकारात्मक दृष्टिकोण दर्शाता है। जबकि तकनीकी चलती औसत वर्तमान में मंदी की स्थिति में है, अधिकांश विश्लेषक महत्वपूर्ण मूल्य Target वृद्धि के साथ खरीदारी करने की सलाह देते हैं।\n\n2. शेयर पर असर: तेज़ी (Positive)\nस्टॉक में वृद्धि के लिए उच्च सहमति है और 20 में से 17 विश्लेषकों ने खरीद रेटिंग जारी की है। यह मौलिक समर्थन बताता है कि मौजूदा कीमत 149.52 के अनुमानित औसत Target की तुलना में कम आंकी गई है।\n\n3. मुख्य बातें:\n• 149.52 Target की ओर मौजूदा स्तरों से ऊपर ब्रेकआउट पर नज़र रखें\n• नकारात्मक तकनीकी संकेतकों को उलटने के लिए खरीदारी की मात्रा बढ़ने पर निगरानी रखें\n• अल्पकालिक मंदी की गति से जोखिमों को प्रबंधित करने के लिए हाल के निचले स्तर के पास SL सेट करें।\n\n4. सारांश (ट्रेडर व्यू):\nकेनरा बैंक के लिए दीर्घकालिक बुनियादी दृष्टिकोण बहुत सकारात्मक है और विशेषज्ञों द्वारा 20% से अधिक की संभावित वृद्धि की भविष्यवाणी की गई है। व्यापारियों को अस्थायी तकनीकी कमजोरी पर ध्यान देना चाहिए और इसे संभावित संचय अवसर पर विचार करना चाहिए। मजबूत विश्लेषक समर्थन बैंकिंग क्षेत्र में विकास चाहने वाले निवेशकों के लिए एक सुरक्षा जाल प्रदान करता है।",
+      "cached": false
     }
   },
   "stock_research": {
