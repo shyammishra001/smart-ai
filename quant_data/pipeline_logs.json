@@ -1,6 +1,6 @@
 [
   {
-    "time": "09:10:54 IST",
+    "time": "09:14:07 IST",
     "symbol": "BOSCHLTD",
     "strike": "BOSCHLTD NO TRADE",
     "score": 46.5,
@@ -20,7 +20,7 @@
     }
   },
   {
-    "time": "09:10:54 IST",
+    "time": "09:14:07 IST",
     "symbol": "PAYTM",
     "strike": "PAYTM NO TRADE",
     "score": 27.1,
@@ -40,7 +40,7 @@
     }
   },
   {
-    "time": "09:10:54 IST",
+    "time": "09:14:06 IST",
     "symbol": "LICHSGFIN",
     "strike": "LICHSGFIN 570 PE",
     "score": 26.9,
@@ -60,7 +60,7 @@
     }
   },
   {
-    "time": "09:10:55 IST",
+    "time": "09:14:05 IST",
     "symbol": "INDUSINDBK",
     "strike": "INDUSINDBK NO TRADE",
     "score": 19.1,
@@ -80,7 +80,7 @@
     }
   },
   {
-    "time": "09:10:56 IST",
+    "time": "09:14:05 IST",
     "symbol": "DRREDDY",
     "strike": "DRREDDY 1300 PE",
     "score": 29.2,
@@ -100,7 +100,7 @@
     }
   },
   {
-    "time": "09:10:54 IST",
+    "time": "09:14:06 IST",
     "symbol": "M&MFIN",
     "strike": "M&MFIN NO TRADE",
     "score": 25.2,
@@ -120,7 +120,7 @@
     }
   },
   {
-    "time": "09:10:55 IST",
+    "time": "09:14:05 IST",
     "symbol": "PNB",
     "strike": "PNB 140 PE",
     "score": 21.8,
@@ -140,7 +140,7 @@
     }
   },
   {
-    "time": "09:10:56 IST",
+    "time": "09:14:05 IST",
     "symbol": "CANBK",
     "strike": "CANBK 120 PE",
     "score": 19.1,
@@ -160,7 +160,7 @@
     }
   },
   {
-    "time": "09:10:55 IST",
+    "time": "09:14:06 IST",
     "symbol": "ADANIGREEN",
     "strike": "ADANIGREEN NO TRADE",
     "score": 17.8,
@@ -180,7 +180,7 @@
     }
   },
   {
-    "time": "09:10:55 IST",
+    "time": "09:14:06 IST",
     "symbol": "TATAPOWER",
     "strike": "TATAPOWER 320 PE",
     "score": 17.0,
@@ -200,27 +200,7 @@
     }
   },
   {
-    "time": "09:10:57 IST",
-    "symbol": "DABUR",
-    "strike": "DABUR 380 PE",
-    "score": 16.4,
-    "stage1_find": "FAIL (<35.0)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+1/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "INSUFFICIENT_CAPITAL",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "09:10:57 IST",
+    "time": "09:14:06 IST",
     "symbol": "GAIL",
     "strike": "GAIL 180 PE",
     "score": 16.4,
@@ -240,7 +220,27 @@
     }
   },
   {
-    "time": "09:10:57 IST",
+    "time": "09:14:06 IST",
+    "symbol": "DABUR",
+    "strike": "DABUR 380 PE",
+    "score": 16.4,
+    "stage1_find": "FAIL (<35.0)",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "PASS",
+    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+1/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "INSUFFICIENT_CAPITAL",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "09:14:06 IST",
     "symbol": "GRASIM",
     "strike": "GRASIM NO TRADE",
     "score": 16.0,
@@ -260,7 +260,7 @@
     }
   },
   {
-    "time": "09:10:57 IST",
+    "time": "09:14:06 IST",
     "symbol": "IDFCFIRSTB",
     "strike": "IDFCFIRSTB 80 PE",
     "score": 15.4,
@@ -280,67 +280,7 @@
     }
   },
   {
-    "time": "09:10:57 IST",
-    "symbol": "GODREJCP",
-    "strike": "GODREJCP NO TRADE",
-    "score": 15.0,
-    "stage1_find": "NO_TRADE (NO_TRADE)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.56x, RSI 14.1)",
-    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "INSUFFICIENT_CAPITAL",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "09:10:57 IST",
-    "symbol": "WIPRO",
-    "strike": "WIPRO NO TRADE",
-    "score": 15.0,
-    "stage1_find": "NO_TRADE (NO_TRADE)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.6x, RSI 19.8)",
-    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+2/-1)",
-    "risk_result": {
-      "approved": false,
-      "reason": "INSUFFICIENT_CAPITAL",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "09:10:57 IST",
-    "symbol": "SUNPHARMA",
-    "strike": "SUNPHARMA NO TRADE",
-    "score": 15.0,
-    "stage1_find": "NO_TRADE (NO_TRADE)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.39x, RSI 80.3)",
-    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-1)",
-    "risk_result": {
-      "approved": false,
-      "reason": "INSUFFICIENT_CAPITAL",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "09:10:57 IST",
+    "time": "09:14:06 IST",
     "symbol": "RELIANCE",
     "strike": "RELIANCE NO TRADE",
     "score": 15.0,
@@ -360,7 +300,27 @@
     }
   },
   {
-    "time": "09:10:58 IST",
+    "time": "09:14:06 IST",
+    "symbol": "SUNPHARMA",
+    "strike": "SUNPHARMA NO TRADE",
+    "score": 15.0,
+    "stage1_find": "NO_TRADE (NO_TRADE)",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "FAIL (RVOL 0.39x, RSI 80.3)",
+    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+0/-1)",
+    "risk_result": {
+      "approved": false,
+      "reason": "INSUFFICIENT_CAPITAL",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "09:14:07 IST",
     "symbol": "VEDL",
     "strike": "VEDL NO TRADE",
     "score": 15.0,
@@ -380,7 +340,47 @@
     }
   },
   {
-    "time": "09:10:58 IST",
+    "time": "09:14:07 IST",
+    "symbol": "WIPRO",
+    "strike": "WIPRO NO TRADE",
+    "score": 15.0,
+    "stage1_find": "NO_TRADE (NO_TRADE)",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "FAIL (RVOL 0.6x, RSI 19.8)",
+    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+2/-1)",
+    "risk_result": {
+      "approved": false,
+      "reason": "INSUFFICIENT_CAPITAL",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "09:14:07 IST",
+    "symbol": "GODREJCP",
+    "strike": "GODREJCP NO TRADE",
+    "score": 15.0,
+    "stage1_find": "NO_TRADE (NO_TRADE)",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "FAIL (RVOL 0.56x, RSI 14.1)",
+    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+0/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "INSUFFICIENT_CAPITAL",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "09:14:07 IST",
     "symbol": "NAUKRI",
     "strike": "NAUKRI 1150 PE",
     "score": 14.9,
