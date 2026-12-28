@@ -1,9 +1,9 @@
 [
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "DRREDDY",
     "strike": "DRREDDY 1350 CE",
-    "score": 63.3,
+    "score": 62.3,
     "stage1_find": "PASS",
     "stage2_news": "PASS (BULLISH)",
     "stage3_tech": "PASS",
@@ -20,10 +20,10 @@
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "NAUKRI",
     "strike": "NAUKRI 1150 PE",
-    "score": 59.9,
+    "score": 60.3,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -40,13 +40,13 @@
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "LICHSGFIN",
     "strike": "LICHSGFIN 560 PE",
-    "score": 40.5,
+    "score": 40.1,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.62x, RSI 33.8)",
+    "stage3_tech": "FAIL (RVOL 0.62x, RSI 33.9)",
     "stage4_risk": "PASS (Qty 519200, Risk ₹1061867.84/4.2475%, Net RR 1:1.59)",
     "decision": "BOUGHT",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -60,10 +60,10 @@
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "ADANIPORTS",
     "strike": "ADANIPORTS 1850 CE",
-    "score": 35.7,
+    "score": 35.5,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -80,10 +80,10 @@
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "PAYTM",
     "strike": "PAYTM 1600 PE",
-    "score": 29.0,
+    "score": 29.1,
     "stage1_find": "FAIL (<35.0)",
     "stage2_news": "PASS (BEARISH)",
     "stage3_tech": "PASS",
@@ -100,14 +100,14 @@
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "INDIGO",
     "strike": "INDIGO 5250 PE",
-    "score": 28.4,
+    "score": 28.3,
     "stage1_find": "FAIL (<35.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (RVOL 0.39x, RSI 33.5)",
-    "stage4_risk": "PASS (Qty 56650, Risk ₹710374.01/2.8415%, Net RR 1:2.17)",
+    "stage4_risk": "PASS (Qty 56650, Risk ₹710374.01/2.8415%, Net RR 1:2.16)",
     "decision": "BOUGHT",
     "news_note": "सामान्य खबर (+0/-0)",
     "risk_result": {
@@ -116,11 +116,31 @@
       "quantity": 56650,
       "planned_loss": 710374.01,
       "capital_risk_pct": 2.8415,
-      "risk_reward": 2.1659
+      "risk_reward": 2.158
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
+    "symbol": "ADANIGREEN",
+    "strike": "ADANIGREEN 1050 PE",
+    "score": 27.7,
+    "stage1_find": "FAIL (<35.0)",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "PASS",
+    "stage4_risk": "PASS (Qty 279100, Risk ₹1023627.16/4.0945%, Net RR 1:1.92)",
+    "decision": "BOUGHT",
+    "news_note": "सामान्य खबर (+0/-0)",
+    "risk_result": {
+      "approved": true,
+      "reason": "APPROVED",
+      "quantity": 279100,
+      "planned_loss": 1023627.16,
+      "capital_risk_pct": 4.0945,
+      "risk_reward": 1.9174
+    }
+  },
+  {
+    "time": "14:16:40 IST",
     "symbol": "SUZLON",
     "strike": "SUZLON 30 CE",
     "score": 65.9,
@@ -140,13 +160,13 @@
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "AMBUJACEM",
     "strike": "AMBUJACEM 330 CE",
-    "score": 53.1,
+    "score": 50.4,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 2.6x, RSI 25.7)",
+    "stage3_tech": "FAIL (RVOL 2.62x, RSI 24.4)",
     "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -160,13 +180,13 @@
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "BIOCON",
     "strike": "BIOCON 430 CE",
-    "score": 47.8,
+    "score": 47.1,
     "stage1_find": "PASS",
     "stage2_news": "PASS (BULLISH)",
-    "stage3_tech": "FAIL (RVOL 0.75x, RSI 79.9)",
+    "stage3_tech": "FAIL (RVOL 0.75x, RSI 79.8)",
     "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
     "decision": "SKIP",
     "news_note": "पॉजिटिव खबर (+2/-0)",
@@ -180,7 +200,7 @@
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "BOSCHLTD",
     "strike": "BOSCHLTD 2800 PE",
     "score": 46.3,
@@ -200,10 +220,10 @@
     }
   },
   {
-    "time": "14:13:32 IST",
+    "time": "14:16:40 IST",
     "symbol": "OBEROIRLTY",
     "strike": "OBEROIRLTY 1750 PE",
-    "score": 40.8,
+    "score": 40.4,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (RVOL 0.48x, RSI 25.8)",
@@ -220,53 +240,13 @@
     }
   },
   {
-    "time": "14:13:31 IST",
-    "symbol": "ASHOKLEY",
-    "strike": "ASHOKLEY 140 PE",
-    "score": 39.1,
-    "stage1_find": "PASS",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "LOW_RISK_REWARD",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "14:13:31 IST",
-    "symbol": "BANDHANBNK",
-    "strike": "BANDHANBNK 150 PE",
-    "score": 37.9,
-    "stage1_find": "PASS",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "LOW_RISK_REWARD",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "14:13:32 IST",
+    "time": "14:16:40 IST",
     "symbol": "ADANIPOWER",
     "strike": "ADANIPOWER 190 PE",
-    "score": 37.4,
+    "score": 37.8,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.46x, RSI 35.0)",
+    "stage3_tech": "FAIL (RVOL 0.47x, RSI 35.0)",
     "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -280,7 +260,47 @@
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
+    "symbol": "BANDHANBNK",
+    "strike": "BANDHANBNK 150 PE",
+    "score": 37.2,
+    "stage1_find": "PASS",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "PASS",
+    "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+0/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "LOW_RISK_REWARD",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "14:16:40 IST",
+    "symbol": "TATACONSUM",
+    "strike": "TATACONSUM 1100 PE",
+    "score": 36.2,
+    "stage1_find": "PASS",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "FAIL (RVOL 0.71x, RSI 44.1)",
+    "stage4_risk": "PASS (Qty 264350, Risk ₹758737.37/3.0349%, Net RR 1:1.79)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+0/-0)",
+    "risk_result": {
+      "approved": true,
+      "reason": "APPROVED",
+      "quantity": 264350,
+      "planned_loss": 758737.37,
+      "capital_risk_pct": 3.0349,
+      "risk_reward": 1.7873
+    }
+  },
+  {
+    "time": "14:16:40 IST",
     "symbol": "SHRIRAMFIN",
     "strike": "SHRIRAMFIN 860 PE",
     "score": 34.9,
@@ -300,30 +320,10 @@
     }
   },
   {
-    "time": "14:13:31 IST",
-    "symbol": "TATACONSUM",
-    "strike": "TATACONSUM 1100 PE",
-    "score": 34.8,
-    "stage1_find": "FAIL (<35.0)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.71x, RSI 44.5)",
-    "stage4_risk": "PASS (Qty 264350, Risk ₹758737.37/3.0349%, Net RR 1:1.79)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-0)",
-    "risk_result": {
-      "approved": true,
-      "reason": "APPROVED",
-      "quantity": 264350,
-      "planned_loss": 758737.37,
-      "capital_risk_pct": 3.0349,
-      "risk_reward": 1.7873
-    }
-  },
-  {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "SAIL",
     "strike": "SAIL 150 PE",
-    "score": 33.9,
+    "score": 33.2,
     "stage1_find": "FAIL (<35.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -340,47 +340,47 @@
     }
   },
   {
-    "time": "14:13:32 IST",
+    "time": "14:16:40 IST",
     "symbol": "MUTHOOTFIN",
     "strike": "MUTHOOTFIN 2450 PE",
-    "score": 31.5,
+    "score": 31.6,
     "stage1_find": "FAIL (<35.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (RVOL 0.43x, RSI 36.5)",
-    "stage4_risk": "PASS (Qty 121650, Risk ₹691507.26/2.766%, Net RR 1:2.03)",
+    "stage4_risk": "PASS (Qty 121750, Risk ₹692051.35/2.7682%, Net RR 1:2.03)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+1/-0)",
     "risk_result": {
       "approved": true,
       "reason": "APPROVED",
-      "quantity": 121650,
-      "planned_loss": 691507.26,
-      "capital_risk_pct": 2.766,
-      "risk_reward": 2.0258
+      "quantity": 121750,
+      "planned_loss": 692051.35,
+      "capital_risk_pct": 2.7682,
+      "risk_reward": 2.0259
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "EICHERMOT",
     "strike": "EICHERMOT 8400 CE",
-    "score": 30.1,
+    "score": 30.0,
     "stage1_find": "FAIL (<35.0)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.83x, RSI 68.6)",
-    "stage4_risk": "PASS (Qty 35550, Risk ₹627873.44/2.5115%, Net RR 1:2.19)",
+    "stage3_tech": "FAIL (RVOL 0.82x, RSI 68.6)",
+    "stage4_risk": "PASS (Qty 35600, Risk ₹628749.4/2.515%, Net RR 1:2.18)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
     "risk_result": {
       "approved": true,
       "reason": "APPROVED",
-      "quantity": 35550,
-      "planned_loss": 627873.44,
-      "capital_risk_pct": 2.5115,
-      "risk_reward": 2.1877
+      "quantity": 35600,
+      "planned_loss": 628749.4,
+      "capital_risk_pct": 2.515,
+      "risk_reward": 2.1849
     }
   },
   {
-    "time": "14:13:31 IST",
+    "time": "14:16:40 IST",
     "symbol": "SIEMENS",
     "strike": "SIEMENS 3750 CE",
     "score": 28.4,
