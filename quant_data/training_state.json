@@ -1,16 +1,16 @@
 {
-  "running": false,
+  "running": true,
   "stage": "1y",
   "mode": "smart_1y",
   "data_source": "HYBRID (INDstocks + Yahoo NSE)",
-  "calls_per_sec": 5.0,
+  "calls_per_sec": 1.5,
   "learn_reasons": false,
   "backup_candles_github": true,
-  "current_symbol": "",
-  "current_tf": "",
-  "done_stocks": 136,
+  "current_symbol": "RELIANCE,TCS+3",
+  "current_tf": "1h",
+  "done_stocks": 0,
   "total_stocks": 136,
-  "candles_learned": 1726723,
+  "candles_learned": 1737279,
   "anomalies_learned": 509,
   "github_candle_files": 136,
   "completed_stages": [
@@ -20,11 +20,11 @@
     "6m",
     "1y"
   ],
-  "last_update": "23:24:10 IST",
-  "last_github_sync": "23:24:26 IST",
-  "last_message": "✅ पूरा हुआ (1y)! ⏭️ Skipped: 132 | ⬇️ Synced: 4 | 🆕 नई कैंडल्स: 0।",
+  "last_update": "23:50:27 IST",
+  "last_github_sync": "23:50:39 IST",
+  "last_message": "ट्रेनिंग रोकने का सिग्नल भेजा गया...",
   "smart_delta": true,
-  "skipped_stocks": 132,
-  "downloaded_stocks": 4,
-  "new_candles_added": 0
+  "skipped_stocks": 0,
+  "downloaded_stocks": 0,
+  "new_candles_added": 399
 }
