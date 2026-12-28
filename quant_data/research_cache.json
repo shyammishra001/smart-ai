@@ -47,6 +47,18 @@
       "fallback_reason": "",
       "full_analysis": "1. कम शब्दों में मतलब:\nसमाचार केनरा बैंक (CANBK) के लिए एक मानक मूल्य अपडेट प्रदान करता है, जिसमें अंतिम बार 123.74 पर कारोबार दिखाया गया है। यह किसी नई घटना या वित्तीय सफलता की रिपोर्ट के बजाय सामान्य बाज़ार सारांश के रूप में कार्य करता है।\n\n2. शेयर पर असर: सामान्य (Neutral)\nयह एक नियमित डेटा अपडेट है जिसमें कीमत को काफी अधिक या कम करने के लिए कोई उत्प्रेरक शामिल नहीं है। निवेशकों को केवल अपने स्वयं के विश्लेषण के लिए तकनीकी उपकरणों और ऐतिहासिक डेटा की ओर निर्देशित किया जा रहा है।\n\n3. मुख्य बातें:\n• तेजी की गति की पुष्टि के लिए 125 से ऊपर के ब्रेकआउट पर नजर रखें\n• यह सुनिश्चित करने के लिए ट्रेडिंग वॉल्यूम की निगरानी करें कि 123.74 के स्तर पर मजबूत समर्थन है\n• बाजार की अस्थिरता से नकारात्मक जोखिम को प्रबंधित करने के लिए 118 के पास SL सेट करें।\n\n4. सारांश (ट्रेडर व्यू):\nयह एक बुनियादी सूचनात्मक अद्यतन है जो नई भावना को प्रस्तुत किए बिना मौजूदा बाजार मूल्य को दर्शाता है। व्यापारियों को केवल इस शीर्षक पर प्रतिक्रिया करने के बजाय विशिष्ट प्रवेश बिंदुओं की पहचान करने के लिए समाचार में उल्लिखित तकनीकी चार्ट का उपयोग करना चाहिए। 123.74 के स्तर से स्पष्ट रुझान उभरने तक स्टॉक एक समेकन चरण में रहता है।",
       "cached": false
+    },
+    "95c47b90e523f02c": {
+      "impact_code": "BEARISH",
+      "impact": "मंदी (Negative)",
+      "ai_live": true,
+      "engine": "Gemini (gemini-3-flash-preview) + Tavily",
+      "in_tokens": 219,
+      "out_tokens": 268,
+      "latency_s": 2.25,
+      "fallback_reason": "",
+      "full_analysis": "1. कम शब्दों में मतलब:\nThe broader market faced a significant decline as the NIFTY 50 dropped nearly 1% with twice as many stocks falling as rising. While domestic institutions tried to support the market, heavy selling by foreign investors created overall downward pressure.\n\n2. शेयर पर असर: मंदी (Negative)\nBroad market weakness and net selling by foreign investors typically lead to reduced liquidity and lower prices for individual stocks. Negative market breadth suggests that most sectors are struggling, which often triggers further technical selling.\n\n3. मुख्य बातें:\n• Watch for a price break below the 25,280 support level\n• Monitor if selling volume decreases to signal a potential trend reversal\n• Set tight stop-losses to protect against continued foreign fund outflows.\n\n4. सारांश (ट्रेडर व्यू):\nThe market is currently in a corrective phase driven by foreign institutional selling despite domestic support. Traders should remain cautious and avoid aggressive buying until the NIFTY stabilizes above key levels. Focus on defensive sectors like Forest Materials if looking for short-term relative strength.",
+      "cached": false
     }
   },
   "stock_research": {
