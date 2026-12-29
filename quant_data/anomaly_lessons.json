@@ -2941,6 +2941,20 @@
   ],
   "BRITANNIA": [
     {
+      "date": "2026-05-08",
+      "change_pct": -5.06,
+      "prev_day_pct": 0.54,
+      "close": 5520.0,
+      "reason_hi": "Britannia’s stock fell due to slower-than-expected Q4 earnings growth and market concerns regarding newly announced US reciprocal tariffs. Lesson: Even if a company is profitable, a stock price can drop if its growth rate fails to meet high market expectations or if new trade policies create economic uncertainty."
+    },
+    {
+      "date": "2026-11-03",
+      "change_pct": 6.36,
+      "prev_day_pct": -0.11,
+      "close": 4930.0,
+      "reason_hi": "Britannia's stock surged because the company reported strong Q2 FY26 financial results that exceeded market expectations. Lesson for traders: Positive earnings surprises are powerful catalysts that can instantly reverse a downward trend and trigger significant price breakouts."
+    },
+    {
       "date": "2026-11-06",
       "change_pct": -3.92,
       "prev_day_pct": 0.69,
