@@ -1,9 +1,9 @@
 [
   {
-    "time": "15:05:41 IST",
+    "time": "15:08:49 IST",
     "symbol": "BANDHANBNK",
     "strike": "BANDHANBNK 145 PE",
-    "score": 92.3,
+    "score": 75.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -20,30 +20,10 @@
     }
   },
   {
-    "time": "15:05:42 IST",
-    "symbol": "TATACONSUM",
-    "strike": "TATACONSUM 1100 CE",
-    "score": 70.5,
-    "stage1_find": "PASS",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-1)",
-    "risk_result": {
-      "approved": false,
-      "reason": "ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "15:05:41 IST",
+    "time": "15:08:49 IST",
     "symbol": "ASHOKLEY",
     "strike": "ASHOKLEY 135 PE",
-    "score": 65.1,
+    "score": 64.7,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -60,10 +40,10 @@
     }
   },
   {
-    "time": "15:05:41 IST",
+    "time": "15:08:50 IST",
     "symbol": "IREDA",
     "strike": "IREDA 120 CE",
-    "score": 57.7,
+    "score": 60.1,
     "stage1_find": "PASS",
     "stage2_news": "PASS (BULLISH)",
     "stage3_tech": "PASS",
@@ -80,10 +60,30 @@
     }
   },
   {
-    "time": "15:05:41 IST",
+    "time": "15:08:49 IST",
+    "symbol": "DABUR",
+    "strike": "DABUR 380 PE",
+    "score": 57.5,
+    "stage1_find": "PASS",
+    "stage2_news": "BLOCK (BULLISH)",
+    "stage3_tech": "PASS",
+    "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
+    "decision": "SKIP",
+    "news_note": "पॉजिटिव खबर (+2/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "LOW_RISK_REWARD",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "15:08:49 IST",
     "symbol": "BEL",
     "strike": "BEL 400 PE",
-    "score": 55.2,
+    "score": 55.4,
     "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
@@ -100,10 +100,10 @@
     }
   },
   {
-    "time": "15:05:42 IST",
+    "time": "15:08:49 IST",
     "symbol": "CANBK",
     "strike": "CANBK 120 PE",
-    "score": 48.7,
+    "score": 48.5,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -120,19 +120,19 @@
     }
   },
   {
-    "time": "15:05:41 IST",
-    "symbol": "MRF",
-    "strike": "MRF 133000 CE",
-    "score": 46.7,
+    "time": "15:08:50 IST",
+    "symbol": "PNB",
+    "strike": "PNB 140 PE",
+    "score": 46.6,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT)",
+    "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+1/-0)",
     "risk_result": {
       "approved": false,
-      "reason": "ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT",
+      "reason": "LOW_RISK_REWARD",
       "quantity": 0,
       "planned_loss": 0.0,
       "capital_risk_pct": 0.0,
@@ -140,7 +140,7 @@
     }
   },
   {
-    "time": "15:05:41 IST",
+    "time": "15:08:49 IST",
     "symbol": "IRFC",
     "strike": "IRFC 75 PE",
     "score": 46.2,
@@ -160,19 +160,19 @@
     }
   },
   {
-    "time": "15:05:41 IST",
-    "symbol": "PNB",
-    "strike": "PNB 140 PE",
+    "time": "15:08:49 IST",
+    "symbol": "MARUTI",
+    "strike": "MARUTI 12950 PE",
     "score": 46.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
+    "stage4_risk": "BLOCK (ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+1/-0)",
     "risk_result": {
       "approved": false,
-      "reason": "LOW_RISK_REWARD",
+      "reason": "ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT",
       "quantity": 0,
       "planned_loss": 0.0,
       "capital_risk_pct": 0.0,
@@ -180,10 +180,50 @@
     }
   },
   {
-    "time": "15:05:41 IST",
+    "time": "15:08:49 IST",
+    "symbol": "MRF",
+    "strike": "MRF 132900 CE",
+    "score": 45.9,
+    "stage1_find": "PASS",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "PASS",
+    "stage4_risk": "BLOCK (ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+1/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "15:08:51 IST",
+    "symbol": "GODREJPROP",
+    "strike": "GODREJPROP 1750 PE",
+    "score": 45.4,
+    "stage1_find": "PASS",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "PASS",
+    "stage4_risk": "BLOCK (ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+1/-1)",
+    "risk_result": {
+      "approved": false,
+      "reason": "ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "15:08:51 IST",
     "symbol": "IDFCFIRSTB",
     "strike": "IDFCFIRSTB 80 PE",
-    "score": 44.5,
+    "score": 44.8,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -200,10 +240,10 @@
     }
   },
   {
-    "time": "15:05:41 IST",
+    "time": "15:08:49 IST",
     "symbol": "RVNL",
     "strike": "RVNL 180 PE",
-    "score": 43.2,
+    "score": 43.5,
     "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
@@ -220,50 +260,10 @@
     }
   },
   {
-    "time": "15:05:41 IST",
-    "symbol": "BPCL",
-    "strike": "BPCL 290 PE",
-    "score": 42.8,
-    "stage1_find": "PASS",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+2/-3)",
-    "risk_result": {
-      "approved": false,
-      "reason": "LOW_RISK_REWARD",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "15:05:41 IST",
-    "symbol": "TORNTPHARM",
-    "strike": "TORNTPHARM 5100 PE",
-    "score": 42.2,
-    "stage1_find": "PASS",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "15:05:41 IST",
+    "time": "15:08:49 IST",
     "symbol": "TATAPOWER",
     "strike": "TATAPOWER 310 PE",
-    "score": 41.7,
+    "score": 43.2,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -280,16 +280,16 @@
     }
   },
   {
-    "time": "15:05:41 IST",
-    "symbol": "MARUTI",
-    "strike": "MARUTI 12900 PE",
+    "time": "15:08:49 IST",
+    "symbol": "TORNTPHARM",
+    "strike": "TORNTPHARM 5100 PE",
     "score": 41.4,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
     "stage4_risk": "BLOCK (ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT)",
     "decision": "SKIP",
-    "news_note": "सामान्य खबर (+1/-0)",
+    "news_note": "सामान्य खबर (+0/-0)",
     "risk_result": {
       "approved": false,
       "reason": "ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT",
@@ -300,10 +300,10 @@
     }
   },
   {
-    "time": "15:05:42 IST",
+    "time": "15:08:49 IST",
     "symbol": "HAL",
     "strike": "HAL 5450 PE",
-    "score": 40.0,
+    "score": 40.8,
     "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
@@ -320,10 +320,10 @@
     }
   },
   {
-    "time": "15:05:41 IST",
+    "time": "15:08:50 IST",
     "symbol": "JIOFIN",
     "strike": "JIOFIN 200 PE",
-    "score": 39.9,
+    "score": 39.8,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -340,27 +340,7 @@
     }
   },
   {
-    "time": "15:05:41 IST",
-    "symbol": "DABUR",
-    "strike": "DABUR 380 PE",
-    "score": 38.9,
-    "stage1_find": "PASS",
-    "stage2_news": "BLOCK (BULLISH)",
-    "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
-    "decision": "SKIP",
-    "news_note": "पॉजिटिव खबर (+2/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "LOW_RISK_REWARD",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "15:05:42 IST",
+    "time": "15:08:50 IST",
     "symbol": "ASIANPAINT",
     "strike": "ASIANPAINT 2450 PE",
     "score": 38.8,
@@ -380,10 +360,30 @@
     }
   },
   {
-    "time": "15:05:41 IST",
+    "time": "15:08:50 IST",
+    "symbol": "DRREDDY",
+    "strike": "DRREDDY 1350 PE",
+    "score": 38.5,
+    "stage1_find": "PASS",
+    "stage2_news": "BLOCK (BULLISH)",
+    "stage3_tech": "PASS",
+    "stage4_risk": "BLOCK (ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT)",
+    "decision": "SKIP",
+    "news_note": "पॉजिटिव खबर (+3/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "ONE_LOT_EXCEEDS_CASH_OR_RISK_LIMIT",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "15:08:50 IST",
     "symbol": "BRITANNIA",
     "strike": "BRITANNIA 4700 CE",
-    "score": 38.6,
+    "score": 38.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
