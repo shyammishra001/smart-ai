@@ -10,8 +10,8 @@
   "current_tf": "",
   "done_stocks": 0,
   "total_stocks": 136,
-  "candles_learned": 1740155,
-  "anomalies_learned": 511,
+  "candles_learned": 1743030,
+  "anomalies_learned": 513,
   "github_candle_files": 136,
   "completed_stages": [
     "1w",
@@ -20,9 +20,9 @@
     "6m",
     "1y"
   ],
-  "last_update": "17:45:00 IST",
-  "last_github_sync": "17:45:09 IST",
-  "last_message": "✅ BRITANNIA (SKIPPED (UP-TO-DATE)) के सभी 7 TF (2876 पैटर्न) ट्रेन और GitHub quant_data/candles/BRITANNIA.json में सेव हो गए!",
+  "last_update": "17:45:40 IST",
+  "last_github_sync": "17:45:48 IST",
+  "last_message": "✅ BAJAJ-AUTO (SKIPPED (UP-TO-DATE)) के सभी 7 TF (2875 पैटर्न) ट्रेन और GitHub quant_data/candles/BAJAJ-AUTO.json में सेव हो गए!",
   "smart_delta": true,
   "skipped_stocks": 0,
   "downloaded_stocks": 0,
