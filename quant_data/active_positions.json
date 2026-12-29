@@ -112,8 +112,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Move -1.57%, RSI 31, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 150, Risk ₹795.45/3.1818%, Net RR 1:2.03)",
-    "est_charges": 29.18,
-    "net_pnl": 168.32
+    "est_charges": 29.1,
+    "net_pnl": 118.4
   },
   "COCHINSHIP": {
     "trade_id": "20261229-101820-COCHINSHIP",
@@ -170,8 +170,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Move -1.51%, RSI 7, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 250, Risk ₹691.8/2.7672%, Net RR 1:1.76)",
-    "est_charges": 26.73,
-    "net_pnl": 55.77
+    "est_charges": 26.69,
+    "net_pnl": 28.31
   },
   "TATACONSUM": {
     "trade_id": "20261229-104032-TATACONSUM",
@@ -286,8 +286,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Move +1.99%, RSI 82, Near Day High",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 100, Risk ₹486.95/1.9478%, Net RR 1:2.00)",
-    "est_charges": 29.69,
-    "net_pnl": -94.69
+    "est_charges": 29.66,
+    "net_pnl": -114.66
   },
   "DALBHARAT": {
     "trade_id": "20261229-112455-DALBHARAT",
@@ -344,8 +344,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Vol 1.5x, Move +4.77%, Near Day High",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 200, Risk ₹756.32/3.0253%, Net RR 1:1.92)",
-    "est_charges": 27.5,
-    "net_pnl": -27.5
+    "est_charges": 27.63,
+    "net_pnl": 54.87
   },
   "DRREDDY": {
     "trade_id": "20261229-112459-DRREDDY",
@@ -402,7 +402,63 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Vol 1.7x, Move +2.47%, Near Day High",
     "pipeline_note": "News:PASS (BULLISH) | Tech:PASS | Risk:PASS (Qty 200, Risk ₹726.24/2.905%, Net RR 1:1.89)",
-    "est_charges": 27.34,
-    "net_pnl": -117.34
+    "est_charges": 27.38,
+    "net_pnl": -92.38
+  },
+  "POLICYBZR": {
+    "trade_id": "20261229-114354-POLICYBZR",
+    "order_id": "PAPER-1798524834",
+    "child_order_id": "",
+    "product": "MARGIN",
+    "entry_date": "2026-12-29",
+    "entry_time": "11:43:54 IST",
+    "symbol": "POLICYBZR",
+    "security_id": "",
+    "scrip_code": "",
+    "option_expiry": "",
+    "delta": 0.45,
+    "oi_at_entry": 0,
+    "oi_chg_at_entry": 0,
+    "strike": "POLICYBZR 1250 CE",
+    "segment": "FO",
+    "price_source": "OPT EST (EXCLUDED FROM AI)",
+    "quote_status": "ESTIMATED",
+    "protection_status": "PAPER_SIM",
+    "reconciliation_required": false,
+    "score": 41.8,
+    "underlying_entry_ltp": 1256.1,
+    "underlying_ltp": 1256.1,
+    "entry_spot": 1256.1,
+    "current_spot": 1256.1,
+    "planned_entry": 31.4,
+    "entry": 31.4,
+    "current_price": 31.4,
+    "planned_sl": 27.45,
+    "broker_sl": 27.45,
+    "sl": 27.45,
+    "planned_target": 40.65,
+    "broker_target": 40.65,
+    "target": 40.65,
+    "target2": 44.0,
+    "tick_size": 0.05,
+    "requested_qty": 50,
+    "filled_qty": 50,
+    "remaining_qty": 0,
+    "protected_qty": 0,
+    "lot_size": 50,
+    "lots": 1,
+    "qty": 50,
+    "planned_loss": 197.5,
+    "invested_amount": 1570.0,
+    "current_value": 1570.0,
+    "free_cash_after": 8061.79,
+    "pnl": 0.0,
+    "pnl_pct": 0.0,
+    "status": "PAPER_EXECUTED",
+    "closed_by": "OPEN",
+    "mode": "PAPER",
+    "paper_profile": "FLEXIBLE",
+    "reasons": "Move +2.64%, RSI 60, Near Day High",
+    "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 200, Risk ₹885.32/3.5413%, Net RR 1:1.98)"
   }
 }
