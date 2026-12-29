@@ -1,6 +1,6 @@
 [
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "TATACONSUM",
     "strike": "TATACONSUM 1050 PE",
     "score": 94.8,
@@ -20,7 +20,7 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "BOSCHLTD",
     "strike": "BOSCHLTD 2850 CE",
     "score": 69.3,
@@ -40,10 +40,10 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "DIVISLAB",
     "strike": "DIVISLAB 13100 CE",
-    "score": 66.3,
+    "score": 66.4,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -60,10 +60,10 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "TVSMOTOR",
     "strike": "TVSMOTOR 4350 CE",
-    "score": 58.7,
+    "score": 58.4,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -80,13 +80,13 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "DRREDDY",
     "strike": "DRREDDY 1350 CE",
-    "score": 33.9,
+    "score": 34.0,
     "stage1_find": "FAIL (<35.0)",
     "stage2_news": "PASS (BULLISH)",
-    "stage3_tech": "FAIL (RVOL 1.78x, RSI 36.5)",
+    "stage3_tech": "FAIL (RVOL 1.79x, RSI 36.4)",
     "stage4_risk": "PASS (Qty 50, Risk ₹181.56/0.0007%, Net RR 1:1.88)",
     "decision": "BOUGHT",
     "news_note": "पॉजिटिव खबर (+3/-0)",
@@ -100,10 +100,10 @@
     }
   },
   {
-    "time": "09:59:42 IST",
+    "time": "10:00:02 IST",
     "symbol": "IREDA",
     "strike": "IREDA 120 CE",
-    "score": 84.6,
+    "score": 85.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (BULLISH)",
     "stage3_tech": "PASS",
@@ -120,10 +120,10 @@
     }
   },
   {
-    "time": "09:59:42 IST",
+    "time": "10:00:02 IST",
     "symbol": "HAL",
     "strike": "HAL 5450 PE",
-    "score": 72.6,
+    "score": 72.3,
     "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
@@ -140,7 +140,7 @@
     }
   },
   {
-    "time": "09:59:42 IST",
+    "time": "10:00:02 IST",
     "symbol": "BANDHANBNK",
     "strike": "BANDHANBNK 150 PE",
     "score": 56.7,
@@ -160,13 +160,13 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "AMBUJACEM",
     "strike": "AMBUJACEM 330 CE",
     "score": 50.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 4.18x, RSI 18.5)",
+    "stage3_tech": "FAIL (RVOL 4.24x, RSI 18.3)",
     "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -180,10 +180,10 @@
     }
   },
   {
-    "time": "09:59:42 IST",
+    "time": "10:00:02 IST",
     "symbol": "RVNL",
     "strike": "RVNL 180 PE",
-    "score": 43.9,
+    "score": 43.8,
     "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
@@ -200,10 +200,10 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "SUNPHARMA",
     "strike": "SUNPHARMA 2150 CE",
-    "score": 43.6,
+    "score": 43.5,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (RVOL 0.73x, RSI 81.6)",
@@ -220,10 +220,10 @@
     }
   },
   {
-    "time": "09:59:42 IST",
+    "time": "10:00:02 IST",
     "symbol": "EICHERMOT",
     "strike": "EICHERMOT 8500 CE",
-    "score": 42.7,
+    "score": 42.4,
     "stage1_find": "PASS",
     "stage2_news": "PASS (BULLISH)",
     "stage3_tech": "PASS",
@@ -240,13 +240,13 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "IRCTC",
     "strike": "IRCTC 430 CE",
-    "score": 39.0,
+    "score": 39.2,
     "stage1_find": "PASS",
     "stage2_news": "PASS (BULLISH)",
-    "stage3_tech": "FAIL (RVOL 1.78x, RSI 29.0)",
+    "stage3_tech": "FAIL (RVOL 1.78x, RSI 29.3)",
     "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
     "decision": "SKIP",
     "news_note": "पॉजिटिव खबर (+9/-0)",
@@ -260,10 +260,10 @@
     }
   },
   {
-    "time": "09:59:42 IST",
+    "time": "10:00:02 IST",
     "symbol": "MOTHERSON",
     "strike": "MOTHERSON 170 CE",
-    "score": 38.0,
+    "score": 37.9,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -280,13 +280,13 @@
     }
   },
   {
-    "time": "09:59:44 IST",
+    "time": "10:00:02 IST",
     "symbol": "COCHINSHIP",
     "strike": "COCHINSHIP 1050 PE",
     "score": 36.8,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.99x, RSI 8.0)",
+    "stage3_tech": "FAIL (RVOL 1.0x, RSI 8.0)",
     "stage4_risk": "PASS (Qty 50, Risk ₹135.88/0.0005%, Net RR 1:1.76)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+1/-0)",
@@ -300,10 +300,10 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "VBL",
     "strike": "VBL 420 PE",
-    "score": 35.9,
+    "score": 36.1,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (RVOL 0.52x, RSI 33.3)",
@@ -320,13 +320,13 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "BIOCON",
     "strike": "BIOCON 430 CE",
-    "score": 35.3,
+    "score": 35.1,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.79x, RSI 78.7)",
+    "stage3_tech": "FAIL (RVOL 0.79x, RSI 78.6)",
     "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+1/-0)",
@@ -340,7 +340,7 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "POLICYBZR",
     "strike": "POLICYBZR 1250 CE",
     "score": 34.0,
@@ -360,10 +360,10 @@
     }
   },
   {
-    "time": "09:59:43 IST",
+    "time": "10:00:02 IST",
     "symbol": "CANBK",
     "strike": "CANBK 125 PE",
-    "score": 33.7,
+    "score": 33.9,
     "stage1_find": "FAIL (<35.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (RVOL 0.84x, RSI 30.3)",
@@ -380,16 +380,16 @@
     }
   },
   {
-    "time": "09:59:43 IST",
-    "symbol": "CROMPTON",
-    "strike": "CROMPTON 220 CE",
-    "score": 31.9,
+    "time": "10:00:02 IST",
+    "symbol": "SUZLON",
+    "strike": "SUZLON 30 PE",
+    "score": 32.1,
     "stage1_find": "FAIL (<35.0)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.6x, RSI 67.7)",
+    "stage2_news": "PASS (BEARISH)",
+    "stage3_tech": "PASS",
     "stage4_risk": "BLOCK (LOW_RISK_REWARD)",
     "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-0)",
+    "news_note": "नेगेटिव खबर (+0/-2)",
     "risk_result": {
       "approved": false,
       "reason": "LOW_RISK_REWARD",
