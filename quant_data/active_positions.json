@@ -54,8 +54,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Move -1.57%, RSI 31, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 150, Risk ₹795.45/3.1818%, Net RR 1:2.03)",
-    "est_charges": 29.06,
-    "net_pnl": 93.44
+    "est_charges": 29.08,
+    "net_pnl": 105.92
   },
   "COCHINSHIP": {
     "trade_id": "20261229-101820-COCHINSHIP",
@@ -112,8 +112,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Move -1.51%, RSI 7, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 250, Risk ₹691.8/2.7672%, Net RR 1:1.76)",
-    "est_charges": 26.65,
-    "net_pnl": 3.35
+    "est_charges": 26.66,
+    "net_pnl": 10.84
   },
   "TATACONSUM": {
     "trade_id": "20261229-104032-TATACONSUM",
@@ -170,8 +170,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Vol 7.1x, Move -3.99%, RSI 32",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 250, Risk ₹767.15/3.0686%, Net RR 1:1.82)",
-    "est_charges": 26.55,
-    "net_pnl": -106.55
+    "est_charges": 26.5,
+    "net_pnl": -136.5
   },
   "SUNPHARMA": {
     "trade_id": "20261229-111213-SUNPHARMA",
@@ -228,8 +228,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Move +1.99%, RSI 82, Near Day High",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 100, Risk ₹486.95/1.9478%, Net RR 1:2.00)",
-    "est_charges": 29.79,
-    "net_pnl": -32.29
+    "est_charges": 29.87,
+    "net_pnl": 15.13
   },
   "DALBHARAT": {
     "trade_id": "20261229-112455-DALBHARAT",
@@ -286,8 +286,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Vol 1.5x, Move +4.77%, Near Day High",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 200, Risk ₹756.32/3.0253%, Net RR 1:1.92)",
-    "est_charges": 27.63,
-    "net_pnl": 52.37
+    "est_charges": 27.62,
+    "net_pnl": 49.88
   },
   "DRREDDY": {
     "trade_id": "20261229-112459-DRREDDY",
@@ -344,8 +344,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Vol 1.7x, Move +2.47%, Near Day High",
     "pipeline_note": "News:PASS (BULLISH) | Tech:PASS | Risk:PASS (Qty 200, Risk ₹726.24/2.905%, Net RR 1:1.89)",
-    "est_charges": 27.4,
-    "net_pnl": -79.9
+    "est_charges": 27.44,
+    "net_pnl": -57.44
   },
   "BOSCHLTD": {
     "trade_id": "20261229-115023-BOSCHLTD",
@@ -402,7 +402,63 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Vol 1.9x, Move +2.35%",
     "pipeline_note": "News:PASS (BULLISH) | Tech:PASS | Risk:PASS (Qty 50, Risk ₹525.28/2.1011%, Net RR 1:2.16)",
-    "est_charges": 31.49,
-    "net_pnl": -143.99
+    "est_charges": 31.13,
+    "net_pnl": -368.63
+  },
+  "OBEROIRLTY": {
+    "trade_id": "20261229-115646-OBEROIRLTY",
+    "order_id": "PAPER-1798525606",
+    "child_order_id": "",
+    "product": "MARGIN",
+    "entry_date": "2026-12-29",
+    "entry_time": "11:56:46 IST",
+    "symbol": "OBEROIRLTY",
+    "security_id": "",
+    "scrip_code": "",
+    "option_expiry": "",
+    "delta": 0.45,
+    "oi_at_entry": 0,
+    "oi_chg_at_entry": 0,
+    "strike": "OBEROIRLTY 1700 PE",
+    "segment": "FO",
+    "price_source": "OPT EST (EXCLUDED FROM AI)",
+    "quote_status": "ESTIMATED",
+    "protection_status": "PAPER_SIM",
+    "reconciliation_required": false,
+    "score": 49.0,
+    "underlying_entry_ltp": 1715.4,
+    "underlying_ltp": 1715.4,
+    "entry_spot": 1715.4,
+    "current_spot": 1715.4,
+    "planned_entry": 42.9,
+    "entry": 42.9,
+    "current_price": 42.9,
+    "planned_sl": 38.4,
+    "broker_sl": 38.4,
+    "sl": 38.4,
+    "planned_target": 53.4,
+    "broker_target": 53.4,
+    "target": 53.4,
+    "target2": 57.2,
+    "tick_size": 0.05,
+    "requested_qty": 50,
+    "filled_qty": 50,
+    "remaining_qty": 0,
+    "protected_qty": 0,
+    "lot_size": 50,
+    "lots": 1,
+    "qty": 50,
+    "planned_loss": 225.0,
+    "invested_amount": 2145.0,
+    "current_value": 2145.0,
+    "free_cash_after": 6681.63,
+    "pnl": 0.0,
+    "pnl_pct": 0.0,
+    "status": "PAPER_EXECUTED",
+    "closed_by": "OPEN",
+    "mode": "PAPER",
+    "paper_profile": "FLEXIBLE",
+    "reasons": "Move -2.56%, RSI 25, Near Day Low",
+    "pipeline_note": "News:PASS (BEARISH) | Tech:PASS | Risk:PASS (Qty 50, Risk ₹249.86/0.9994%, Net RR 1:2.00)"
   }
 }
