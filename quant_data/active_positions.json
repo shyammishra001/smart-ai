@@ -51,6 +51,8 @@
     "mode": "PAPER",
     "paper_profile": "FLEXIBLE",
     "reasons": "Vol 2.0x, Move -3.91%, RSI 30",
-    "pipeline_note": "News:PASS (BEARISH) | Tech:PASS | Risk:PASS (Qty 184050, Risk ₹872838.72/3.4914%, Net RR 1:1.99)"
+    "pipeline_note": "News:PASS (BEARISH) | Tech:PASS | Risk:PASS (Qty 184050, Risk ₹872838.72/3.4914%, Net RR 1:1.99)",
+    "est_charges": 16937.28,
+    "net_pnl": -16937.28
   }
 }
