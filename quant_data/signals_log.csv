@@ -1,1 +1,2 @@
 trade_id,date_ist,time_ist,symbol,segment,price_source,quote_status,order_id,strike,score,tick_size,entry,current_price,sl,target,qty,invested_amount,free_cash_after,pnl,charges,net_pnl,pnl_pct,status,closed_by,mode,reasons
+20261229-100319-TATACONSUM,2026-12-29,10:03:19 IST,TATACONSUM,FO,OPT EST (EXCLUDED FROM AI),ESTIMATED,PAPER-1798518799,TATACONSUM 1050 PE,95.0,0.05,26.7,26.7,24.1,32.75,50,1335.0,23665.0,0.0,0.0,0.0,0.0,PAPER_EXECUTED,OPEN,PAPER,"Vol 7.8x, Move -5.06%, RSI 30, Near Day Low"
