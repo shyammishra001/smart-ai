@@ -5,7 +5,7 @@
   "paper_max_positions": 20,
   "paper_risk_pct": 5.0,
   "paper_daily_loss_pct": 15.0,
-  "paper_profile": "FLEXIBLE",
+  "paper_profile": "STRICT",
   "paper_auto_trade": true,
   "live_min_score": 55.0,
   "live_max_positions": 2,
