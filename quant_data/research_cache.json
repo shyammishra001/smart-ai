@@ -59,6 +59,18 @@
       "fallback_reason": "",
       "full_analysis": "1. कम शब्दों में मतलब:\nThe broader market faced a significant decline as the NIFTY 50 dropped nearly 1% with twice as many stocks falling as rising. While domestic institutions tried to support the market, heavy selling by foreign investors created overall downward pressure.\n\n2. शेयर पर असर: मंदी (Negative)\nBroad market weakness and net selling by foreign investors typically lead to reduced liquidity and lower prices for individual stocks. Negative market breadth suggests that most sectors are struggling, which often triggers further technical selling.\n\n3. मुख्य बातें:\n• Watch for a price break below the 25,280 support level\n• Monitor if selling volume decreases to signal a potential trend reversal\n• Set tight stop-losses to protect against continued foreign fund outflows.\n\n4. सारांश (ट्रेडर व्यू):\nThe market is currently in a corrective phase driven by foreign institutional selling despite domestic support. Traders should remain cautious and avoid aggressive buying until the NIFTY stabilizes above key levels. Focus on defensive sectors like Forest Materials if looking for short-term relative strength.",
       "cached": false
+    },
+    "069145df0b45c783": {
+      "impact_code": "BULLISH",
+      "impact": "तेज़ी (Positive)",
+      "ai_live": true,
+      "engine": "Gemini (gemini-3-flash-preview) + Tavily",
+      "in_tokens": 255,
+      "out_tokens": 323,
+      "latency_s": 2.75,
+      "fallback_reason": "",
+      "full_analysis": "1. कम शब्दों में मतलब:\nBajaj Auto emerged as one of the top gainers in the market, rising 1.08 per cent to reach a price of ₹10,452.00. While the broader Sensex and Nifty indices closed in the red, this stock showed strong resilience by bucking the negative market trend.\n\n2. शेयर पर असर: तेज़ी (Positive)\nThe stock's ability to gain value while major indices fell due to rising crude prices and rupee depreciation suggests strong buying interest and internal strength. Outperforming the benchmark during a market sell-off often indicates that investors view the stock as a safe haven or high-growth opportunity.\n\n3. मुख्य बातें:\n• Monitor if the price sustains above the ₹10,452 level to confirm continued upward momentum\n• Check for an increase in trading volume to validate that this gain has strong institutional backing\n• Watch for broader market volatility or further rupee depreciation which could eventually cap the stock's gains.\n\n4. सारांश (ट्रेडर व्यू):\nBajaj Auto has demonstrated significant relative strength by posting gains during a day of general market weakness. For a trader, this indicates a high-conviction trend that makes the stock a strong candidate for a \"buy on dips\" strategy. The practical takeaway is to stay long while the stock remains above its recent support levels, as it is currently outperforming the Nifty.",
+      "cached": false
     }
   },
   "stock_research": {
