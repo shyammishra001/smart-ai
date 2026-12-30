@@ -1,0 +1,16 @@
+{
+  "vol_w": 34.9,
+  "mom_w": 34.6,
+  "rsi_w": 15.7,
+  "breakout_w": 14.6,
+  "win_rate": 48.9,
+  "target_hit_rate": 40.0,
+  "profitable_rate": 48.9,
+  "sl_first_rate": 46.7,
+  "profit_factor": 3.21,
+  "expectancy_pct": 6.788,
+  "total_closed": 45,
+  "excluded_estimated": 16,
+  "tp_hits": 18,
+  "sl_hits": 21
+}
