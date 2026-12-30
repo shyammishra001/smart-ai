@@ -15,5 +15,5 @@
   "trade_segment": "FO",
   "custom_min_delta": 0.0,
   "paper_default_lots": 1,
-  "live_default_lots": 0
+  "live_default_lots": 1
 }
