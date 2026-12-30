@@ -6,11 +6,11 @@
   "calls_per_sec": 1.5,
   "learn_reasons": false,
   "backup_candles_github": true,
-  "current_symbol": "VBL,SIEMENS+3",
+  "current_symbol": "TVSMOTOR,ASHOKLEY+3",
   "current_tf": "1wk",
-  "done_stocks": 60,
+  "done_stocks": 90,
   "total_stocks": 136,
-  "candles_learned": 1915880,
+  "candles_learned": 1999428,
   "anomalies_learned": 514,
   "github_candle_files": 136,
   "completed_stages": [
@@ -20,11 +20,11 @@
     "6m",
     "1y"
   ],
-  "last_update": "11:01:26 IST",
-  "last_github_sync": "11:01:33 IST",
+  "last_update": "11:03:08 IST",
+  "last_github_sync": "11:03:15 IST",
   "last_message": "Smart Delta चेक शुरू (1y) — जो डेटा पहले से पूरा है उसे SKIP करके सिर्फ़ आगे का नया डेटा लाएंगे...",
   "smart_delta": true,
   "skipped_stocks": 0,
-  "downloaded_stocks": 60,
-  "new_candles_added": 6091
+  "downloaded_stocks": 90,
+  "new_candles_added": 9379
 }
