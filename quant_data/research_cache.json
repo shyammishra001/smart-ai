@@ -79,6 +79,15 @@
       "ai_body_hi": "1. सीधा फैसला:\nEXIT\nThe 2960CE is an extremely deep Out-of-the-Money (OTM) strike that is mathematically unlikely to expire in-the-money despite the Jefferies upgrade news.\n\n2. आज का अनुमान और रेंज:\nThe stock is likely to gap up towards the 480-495 zone, but the 2960CE will see negligible price movement because the strike is nearly 500% away from the current market price. There is a 99% probability that this specific option remains illiquid or loses value even if the stock rallies 5%.\n\n3. Expiry तक संभावना और रिस्क:\nBy the monthly expiry, this option will almost certainly expire worthless (0.00) as the stock cannot reach 2960 from the current 470-480 levels. Theta decay will accelerate rapidly, and you will face a total loss of the premium paid due to the impossible strike price.\n\n4. एक्शन प्लान (SL / Target):\nExit this position immediately at the market opening to salvage whatever residual premium remains. Do not attempt to average this trade; instead, look for At-the-Money (ATM) strikes like 480CE or 500CE if you want to trade the Jefferies upgrade momentum.",
       "engine": "Gemini (gemini-3-flash-preview) + Tavily",
       "saved_at": "28 Dec 03:34"
+    },
+    "1959d621ddb0b8f2|11000CE": {
+      "symbol": null,
+      "news_fp": "051ed0381b05ecf5",
+      "latest_news_hi": "Bajaj Auto Aktie: Aktienkurs, News & Analyse | AktienCheck",
+      "ltp_at_save": 0.0,
+      "ai_body_hi": "1. सीधा फैसला:\nHOLD. The stock is trading below your strike price, but the strong fundamental upside target of ₹13,475 suggests potential for a recovery rally.\n\n2. आज का अनुमान और रेंज:\nThe stock is likely to face immediate resistance at ₹10,500, with a downside support base established near ₹10,200. There is a 60% probability of sideways to positive movement as the market reacts to the significant gap between the current price and analyst targets.\n\n3. Expiry तक संभावना और रिस्क:\nSince the 11000 CE is currently Out-of-the-Money (OTM), rapid Theta decay will erode your premium daily if\nthe spot price stays below ₹11,000. You need a sharp move above ₹11,100 (Strike + Premium) to reach break-even, making this a high-risk trade against the clock.\n\n4. एक्शन प्लान (SL / Target):\nSet a strict Stop-Loss on the option premium at ₹60 to protect your capital from total erosion. Your primary target for the option is ₹160-₹180, but you should exit immediately if the underlying stock fails to cross the ₹10,650 resistance level within the next few sessions.",
+      "engine": "Gemini (gemini-3-flash-preview) + Tavily",
+      "saved_at": "30 Dec 05:20"
     }
   }
 }
