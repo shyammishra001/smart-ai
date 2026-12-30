@@ -1,13 +1,13 @@
 [
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "NATIONALUM",
     "strike": "NATIONALUM-Jan2027-260-PE",
     "score": 100.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
-    "stage4_risk": "PASS (Qty 20625, Risk ₹12163.69/4.8655%, Net RR 1:2.05)",
+    "stage4_risk": "PASS (Qty 20625, Risk ₹12163.69/4.8655%, Net RR 1:2.14)",
     "decision": "BOUGHT",
     "news_note": "सामान्य खबर (+0/-1)",
     "risk_result": {
@@ -16,14 +16,14 @@
       "quantity": 20625,
       "planned_loss": 12163.69,
       "capital_risk_pct": 4.8655,
-      "risk_reward": 2.0521
+      "risk_reward": 2.1369
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:39 IST",
     "symbol": "NMDC",
     "strike": "NMDC-Jan2027-61-PE",
-    "score": 97.8,
+    "score": 99.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -40,70 +40,70 @@
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "BHARATFORG",
     "strike": "BHARATFORG-Jan2027-1740-PE",
-    "score": 89.1,
+    "score": 90.4,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
-    "stage4_risk": "PASS (Qty 4500, Risk ₹11523.87/4.6095%, Net RR 1:2.18)",
+    "stage4_risk": "PASS (Qty 4000, Risk ₹11266.8/4.5067%, Net RR 1:2.21)",
     "decision": "BOUGHT",
     "news_note": "सामान्य खबर (+0/-0)",
     "risk_result": {
       "approved": true,
       "reason": "APPROVED",
-      "quantity": 4500,
-      "planned_loss": 11523.87,
-      "capital_risk_pct": 4.6095,
-      "risk_reward": 2.1825
+      "quantity": 4000,
+      "planned_loss": 11266.8,
+      "capital_risk_pct": 4.5067,
+      "risk_reward": 2.213
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:39 IST",
     "symbol": "MUTHOOTFIN",
     "strike": "MUTHOOTFIN-Jan2027-2350-PE",
-    "score": 86.0,
+    "score": 87.6,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
-    "stage4_risk": "PASS (Qty 2475, Risk ₹11228.51/4.4914%, Net RR 1:2.21)",
+    "stage4_risk": "PASS (Qty 2750, Risk ₹12476.12/4.9905%, Net RR 1:2.21)",
     "decision": "BOUGHT",
     "news_note": "सामान्य खबर (+0/-0)",
     "risk_result": {
       "approved": true,
       "reason": "APPROVED",
-      "quantity": 2475,
-      "planned_loss": 11228.51,
-      "capital_risk_pct": 4.4914,
+      "quantity": 2750,
+      "planned_loss": 12476.12,
+      "capital_risk_pct": 4.9905,
       "risk_reward": 2.2071
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "CHOLAFIN",
     "strike": "CHOLAFIN-Jan2027-1660-PE",
-    "score": 74.5,
+    "score": 74.2,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
-    "stage4_risk": "PASS (Qty 4500, Risk ₹11430.6/4.5722%, Net RR 1:2.15)",
+    "stage4_risk": "PASS (Qty 4800, Risk ₹12192.64/4.8771%, Net RR 1:2.15)",
     "decision": "BOUGHT",
     "news_note": "सामान्य खबर (+0/-0)",
     "risk_result": {
       "approved": true,
       "reason": "APPROVED",
-      "quantity": 4500,
-      "planned_loss": 11430.6,
-      "capital_risk_pct": 4.5722,
+      "quantity": 4800,
+      "planned_loss": 12192.64,
+      "capital_risk_pct": 4.8771,
       "risk_reward": 2.1494
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "TATACONSUM",
     "strike": "TATACONSUM-Jan2027-1050-PE",
-    "score": 72.9,
+    "score": 73.7,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -120,10 +120,10 @@
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "JSWENERGY",
     "strike": "JSWENERGY-Jan2027-460-PE",
-    "score": 68.8,
+    "score": 71.1,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -140,10 +140,10 @@
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:39 IST",
     "symbol": "NYKAA",
     "strike": "NYKAA-Jan2027-400-CE",
-    "score": 66.6,
+    "score": 67.1,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -160,10 +160,10 @@
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "TATASTEEL",
     "strike": "TATASTEEL-Jan2027-150-PE",
-    "score": 64.4,
+    "score": 65.2,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -180,7 +180,7 @@
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "SAIL",
     "strike": "SAIL-Jan2027-165-PE",
     "score": 100.0,
@@ -200,33 +200,33 @@
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "POLYCAB",
     "strike": "POLYCAB-Jan2027-6700-PE",
-    "score": 96.4,
+    "score": 98.2,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 2.59x, RSI 11.0)",
-    "stage4_risk": "PASS (Qty 1125, Risk ₹11512.05/4.6048%, Net RR 1:2.17)",
+    "stage3_tech": "FAIL (RVOL 2.63x, RSI 11.0)",
+    "stage4_risk": "PASS (Qty 1200, Risk ₹12279.52/4.9118%, Net RR 1:2.17)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+1/-0)",
     "risk_result": {
       "approved": true,
       "reason": "APPROVED",
-      "quantity": 1125,
-      "planned_loss": 11512.05,
-      "capital_risk_pct": 4.6048,
+      "quantity": 1200,
+      "planned_loss": 12279.52,
+      "capital_risk_pct": 4.9118,
       "risk_reward": 2.1711
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "JIOFIN",
     "strike": "JIOFIN-Jan2027-190-PE",
-    "score": 92.6,
+    "score": 94.8,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 2.25x, RSI 15.4)",
+    "stage3_tech": "FAIL (RVOL 2.27x, RSI 15.1)",
     "stage4_risk": "PASS (Qty 30550, Risk ₹11788.92/4.7156%, Net RR 1:1.98)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -240,13 +240,13 @@
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "AMBUJACEM",
     "strike": "AMBUJACEM-Jan2027-305-PE",
-    "score": 80.7,
+    "score": 80.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 1.82x, RSI 17.0)",
+    "stage3_tech": "FAIL (RVOL 1.83x, RSI 17.1)",
     "stage4_risk": "PASS (Qty 16200, Risk ₹12060.0/4.824%, Net RR 1:2.09)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -260,10 +260,10 @@
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "RVNL",
     "strike": "RVNL-Jan2027-165-PE",
-    "score": 77.1,
+    "score": 79.2,
     "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
@@ -280,53 +280,73 @@
     }
   },
   {
-    "time": "14:23:20 IST",
+    "time": "14:26:38 IST",
     "symbol": "DIXON",
     "strike": "DIXON-Jan2027-12000-CE",
-    "score": 76.9,
+    "score": 77.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 15.0x, RSI 24.2)",
-    "stage4_risk": "PASS (Qty 400, Risk ₹12263.56/4.9054%, Net RR 1:2.25)",
+    "stage3_tech": "FAIL (RVOL 15.0x, RSI 23.9)",
+    "stage4_risk": "PASS (Qty 350, Risk ₹10943.69/4.3775%, Net RR 1:2.25)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+1/-0)",
     "risk_result": {
       "approved": true,
       "reason": "APPROVED",
-      "quantity": 400,
-      "planned_loss": 12263.56,
-      "capital_risk_pct": 4.9054,
-      "risk_reward": 2.2486
+      "quantity": 350,
+      "planned_loss": 10943.69,
+      "capital_risk_pct": 4.3775,
+      "risk_reward": 2.2494
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:38 IST",
     "symbol": "BHEL",
     "strike": "BHEL-Jan2027-420-PE",
-    "score": 73.3,
+    "score": 73.6,
     "stage1_find": "PASS",
     "stage2_news": "BLOCK (BULLISH)",
-    "stage3_tech": "FAIL (RVOL 1.81x, RSI 53.5)",
-    "stage4_risk": "PASS (Qty 11250, Risk ₹11277.81/4.5111%, Net RR 1:2.14)",
+    "stage3_tech": "FAIL (RVOL 1.83x, RSI 53.0)",
+    "stage4_risk": "PASS (Qty 11250, Risk ₹11846.34/4.7385%, Net RR 1:2.09)",
     "decision": "SKIP",
     "news_note": "पॉजिटिव खबर (+3/-1)",
     "risk_result": {
       "approved": true,
       "reason": "APPROVED",
       "quantity": 11250,
-      "planned_loss": 11277.81,
-      "capital_risk_pct": 4.5111,
-      "risk_reward": 2.1422
+      "planned_loss": 11846.34,
+      "capital_risk_pct": 4.7385,
+      "risk_reward": 2.0864
     }
   },
   {
-    "time": "14:23:19 IST",
-    "symbol": "SUZLON",
-    "strike": "SUZLON-Jan2027-29-PE",
-    "score": 70.7,
+    "time": "14:26:42 IST",
+    "symbol": "MRF",
+    "strike": "MRF 134300 CE",
+    "score": 71.0,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.88x, RSI 24.6)",
+    "stage3_tech": "PASS",
+    "stage4_risk": "BLOCK (NO_REAL_OPT_CHAIN_OR_LOT_SIZE)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+1/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "NO_REAL_OPT_CHAIN_OR_LOT_SIZE",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "14:26:39 IST",
+    "symbol": "SUZLON",
+    "strike": "SUZLON-Jan2027-29-PE",
+    "score": 70.8,
+    "stage1_find": "PASS",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "FAIL (RVOL 0.88x, RSI 24.4)",
     "stage4_risk": "PASS (Qty 101600, Risk ₹12489.12/4.9956%, Net RR 1:1.85)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+2/-2)",
@@ -340,30 +360,10 @@
     }
   },
   {
-    "time": "14:23:21 IST",
-    "symbol": "MRF",
-    "strike": "MRF 134300 CE",
-    "score": 70.3,
-    "stage1_find": "PASS",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (NO_REAL_OPT_CHAIN_OR_LOT_SIZE)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+1/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "NO_REAL_OPT_CHAIN_OR_LOT_SIZE",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "14:23:21 IST",
+    "time": "14:26:41 IST",
     "symbol": "ACC",
     "strike": "ACC 1050 PE",
-    "score": 69.7,
+    "score": 68.6,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -380,23 +380,23 @@
     }
   },
   {
-    "time": "14:23:18 IST",
+    "time": "14:26:39 IST",
     "symbol": "IDFCFIRSTB",
     "strike": "IDFCFIRSTB-Jan2027-85-CE",
-    "score": 68.0,
+    "score": 65.4,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 2.95x, RSI 41.9)",
-    "stage4_risk": "PASS (Qty 64925, Risk ₹11352.53/4.541%, Net RR 1:1.86)",
+    "stage3_tech": "FAIL (RVOL 3.04x, RSI 40.6)",
+    "stage4_risk": "PASS (Qty 64925, Risk ₹11346.72/4.5387%, Net RR 1:1.86)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
     "risk_result": {
       "approved": true,
       "reason": "APPROVED",
       "quantity": 64925,
-      "planned_loss": 11352.53,
-      "capital_risk_pct": 4.541,
-      "risk_reward": 1.8595
+      "planned_loss": 11346.72,
+      "capital_risk_pct": 4.5387,
+      "risk_reward": 1.861
     }
   }
 ]
