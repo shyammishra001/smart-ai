@@ -1,9 +1,29 @@
 [
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
+    "symbol": "TRENT",
+    "strike": "TRENT-Jan2027-3500-CE",
+    "score": 67.7,
+    "stage1_find": "PASS",
+    "stage2_news": "PASS (BULLISH)",
+    "stage3_tech": "PASS",
+    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
+    "decision": "BOUGHT",
+    "news_note": "पॉजिटिव खबर (+2/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "INSUFFICIENT_CAPITAL",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "10:35:20 IST",
     "symbol": "NATIONALUM",
     "strike": "NATIONALUM-Jan2027-275-PE",
-    "score": 58.5,
+    "score": 57.9,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -20,7 +40,7 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
     "symbol": "BANDHANBNK",
     "strike": "BANDHANBNK-Jan2027-140-PE",
     "score": 52.4,
@@ -40,30 +60,10 @@
     }
   },
   {
-    "time": "10:32:56 IST",
-    "symbol": "TRENT",
-    "strike": "TRENT-Jan2027-3500-CE",
-    "score": 51.5,
-    "stage1_find": "FAIL (<55.0)",
-    "stage2_news": "PASS (BULLISH)",
-    "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
-    "decision": "BOUGHT",
-    "news_note": "पॉजिटिव खबर (+2/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "INSUFFICIENT_CAPITAL",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
     "symbol": "GRASIM",
     "strike": "GRASIM-Jan2027-3260-CE",
-    "score": 48.3,
+    "score": 49.6,
     "stage1_find": "FAIL (<55.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -80,13 +80,13 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
     "symbol": "DIXON",
     "strike": "DIXON-Jan2027-12000-CE",
-    "score": 77.3,
+    "score": 77.2,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 15.0x, RSI 23.4)",
+    "stage3_tech": "FAIL (RVOL 15.0x, RSI 23.7)",
     "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+1/-0)",
@@ -100,10 +100,10 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
     "symbol": "SAIL",
     "strike": "SAIL-Jan2027-150-PE",
-    "score": 65.4,
+    "score": 65.3,
     "stage1_find": "FNO_BAN",
     "stage2_news": "SKIP",
     "stage3_tech": "SKIP",
@@ -120,10 +120,10 @@
     }
   },
   {
-    "time": "10:33:00 IST",
+    "time": "10:35:26 IST",
     "symbol": "MRF",
-    "strike": "MRF 134100 CE",
-    "score": 62.1,
+    "strike": "MRF 134150 CE",
+    "score": 63.1,
     "stage1_find": "PASS",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -140,13 +140,13 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
     "symbol": "IDFCFIRSTB",
     "strike": "IDFCFIRSTB-Jan2027-85-CE",
-    "score": 53.4,
+    "score": 54.6,
     "stage1_find": "FAIL (<55.0)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 2.16x, RSI 41.1)",
+    "stage3_tech": "FAIL (RVOL 2.23x, RSI 41.3)",
     "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -160,13 +160,13 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
     "symbol": "POLYCAB",
     "strike": "POLYCAB-Jan2027-6900-PE",
-    "score": 53.0,
+    "score": 53.2,
     "stage1_find": "FAIL (<55.0)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 1.25x, RSI 10.8)",
+    "stage3_tech": "FAIL (RVOL 1.27x, RSI 10.8)",
     "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -180,33 +180,13 @@
     }
   },
   {
-    "time": "10:32:56 IST",
-    "symbol": "SUZLON",
-    "strike": "SUZLON-Jan2027-30-PE",
-    "score": 51.8,
-    "stage1_find": "FAIL (<55.0)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.78x, RSI 27.2)",
-    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+2/-2)",
-    "risk_result": {
-      "approved": false,
-      "reason": "INSUFFICIENT_CAPITAL",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "10:33:01 IST",
+    "time": "10:35:26 IST",
     "symbol": "M&MFIN",
     "strike": "M&MFIN 270 CE",
-    "score": 51.8,
+    "score": 52.6,
     "stage1_find": "FAIL (<55.0)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 4.13x, RSI 40.3)",
+    "stage3_tech": "FAIL (RVOL 4.15x, RSI 40.4)",
     "stage4_risk": "BLOCK (NO_REAL_OPT_CHAIN_OR_LOT_SIZE)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+1/-0)",
@@ -220,10 +200,30 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
+    "symbol": "SUZLON",
+    "strike": "SUZLON-Jan2027-30-PE",
+    "score": 51.5,
+    "stage1_find": "FAIL (<55.0)",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "FAIL (RVOL 0.79x, RSI 27.3)",
+    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+2/-2)",
+    "risk_result": {
+      "approved": false,
+      "reason": "INSUFFICIENT_CAPITAL",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "10:35:20 IST",
     "symbol": "RVNL",
     "strike": "RVNL-Jan2027-172.5-PE",
-    "score": 49.8,
+    "score": 49.7,
     "stage1_find": "FAIL (<55.0)",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
@@ -240,13 +240,13 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
     "symbol": "VOLTAS",
     "strike": "VOLTAS-Jan2027-1100-PE",
-    "score": 48.0,
+    "score": 47.3,
     "stage1_find": "FAIL (<55.0)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.5x, RSI 23.0)",
+    "stage3_tech": "FAIL (RVOL 0.51x, RSI 23.1)",
     "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -260,13 +260,13 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:21 IST",
     "symbol": "BAJAJFINSV",
     "strike": "BAJAJFINSV NO TRADE",
-    "score": 45.0,
+    "score": 46.1,
     "stage1_find": "NO_TRADE (NO_TRADE)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 3.97x, RSI 51.1)",
+    "stage3_tech": "FAIL (RVOL 4.02x, RSI 51.7)",
     "stage4_risk": "BLOCK (NO_REAL_OPT_CHAIN_OR_LOT_SIZE)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
@@ -280,10 +280,30 @@
     }
   },
   {
-    "time": "10:33:01 IST",
+    "time": "10:35:20 IST",
+    "symbol": "TATACONSUM",
+    "strike": "TATACONSUM-Jan2027-1160-CE",
+    "score": 45.6,
+    "stage1_find": "FAIL (<55.0)",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "FAIL (RVOL 2.65x, RSI 39.8)",
+    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+0/-1)",
+    "risk_result": {
+      "approved": false,
+      "reason": "INSUFFICIENT_CAPITAL",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "10:35:26 IST",
     "symbol": "ACC",
     "strike": "ACC 1050 PE",
-    "score": 44.6,
+    "score": 45.1,
     "stage1_find": "FAIL (<55.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -300,16 +320,16 @@
     }
   },
   {
-    "time": "10:32:56 IST",
-    "symbol": "TATACONSUM",
-    "strike": "TATACONSUM-Jan2027-1160-CE",
-    "score": 43.6,
+    "time": "10:35:20 IST",
+    "symbol": "AMBUJACEM",
+    "strike": "AMBUJACEM-Jan2027-380-PE",
+    "score": 43.2,
     "stage1_find": "FAIL (<55.0)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 2.5x, RSI 40.1)",
+    "stage3_tech": "PASS",
     "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
     "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-1)",
+    "news_note": "सामान्य खबर (+0/-0)",
     "risk_result": {
       "approved": false,
       "reason": "INSUFFICIENT_CAPITAL",
@@ -320,7 +340,7 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
     "symbol": "DIVISLAB",
     "strike": "DIVISLAB-Jan2027-13800-CE",
     "score": 43.0,
@@ -340,19 +360,19 @@
     }
   },
   {
-    "time": "10:32:56 IST",
-    "symbol": "AMBUJACEM",
-    "strike": "AMBUJACEM-Jan2027-380-PE",
-    "score": 42.9,
-    "stage1_find": "FAIL (<55.0)",
-    "stage2_news": "PASS (NEUTRAL)",
+    "time": "10:35:27 IST",
+    "symbol": "DALBHARAT",
+    "strike": "DALBHARAT NO TRADE",
+    "score": 41.8,
+    "stage1_find": "NO_TRADE (NO_TRADE)",
+    "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
-    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
+    "stage4_risk": "BLOCK (NO_REAL_OPT_CHAIN_OR_LOT_SIZE)",
     "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-0)",
+    "news_note": "पॉजिटिव खबर (+2/-0)",
     "risk_result": {
       "approved": false,
-      "reason": "INSUFFICIENT_CAPITAL",
+      "reason": "NO_REAL_OPT_CHAIN_OR_LOT_SIZE",
       "quantity": 0,
       "planned_loss": 0.0,
       "capital_risk_pct": 0.0,
@@ -360,33 +380,13 @@
     }
   },
   {
-    "time": "10:32:56 IST",
+    "time": "10:35:20 IST",
     "symbol": "PRESTIGE",
     "strike": "PRESTIGE-Jan2027-1780-CE",
-    "score": 41.6,
+    "score": 41.4,
     "stage1_find": "FAIL (<55.0)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 1.65x, RSI 37.4)",
-    "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "INSUFFICIENT_CAPITAL",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "10:32:57 IST",
-    "symbol": "NMDC",
-    "strike": "NMDC-Jan2027-63-PE",
-    "score": 41.2,
-    "stage1_find": "FAIL (<55.0)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 1.11x, RSI 26.3)",
+    "stage3_tech": "FAIL (RVOL 1.7x, RSI 37.0)",
     "stage4_risk": "BLOCK (INSUFFICIENT_CAPITAL)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+0/-0)",
