@@ -10,7 +10,7 @@
   "current_tf": "",
   "done_stocks": 0,
   "total_stocks": 136,
-  "candles_learned": 1745905,
+  "candles_learned": 1748780,
   "anomalies_learned": 514,
   "github_candle_files": 136,
   "completed_stages": [
@@ -20,8 +20,8 @@
     "6m",
     "1y"
   ],
-  "last_update": "17:46:35 IST",
-  "last_github_sync": "17:46:42 IST",
+  "last_update": "09:08:06 IST",
+  "last_github_sync": "09:08:14 IST",
   "last_message": "✅ BAJAJ-AUTO (SKIPPED (UP-TO-DATE)) के सभी 7 TF (2875 पैटर्न) ट्रेन और GitHub quant_data/candles/BAJAJ-AUTO.json में सेव हो गए!",
   "smart_delta": true,
   "skipped_stocks": 0,
