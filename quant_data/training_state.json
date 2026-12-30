@@ -6,11 +6,11 @@
   "calls_per_sec": 1.5,
   "learn_reasons": false,
   "backup_candles_github": true,
-  "current_symbol": "LODHA,OBEROIRLTY+3",
+  "current_symbol": "COCHINSHIP",
   "current_tf": "1wk",
-  "done_stocks": 120,
+  "done_stocks": 136,
   "total_stocks": 136,
-  "candles_learned": 2085857,
+  "candles_learned": 2129071,
   "anomalies_learned": 514,
   "github_candle_files": 136,
   "completed_stages": [
@@ -20,11 +20,11 @@
     "6m",
     "1y"
   ],
-  "last_update": "11:04:45 IST",
-  "last_github_sync": "11:04:52 IST",
+  "last_update": "11:05:49 IST",
+  "last_github_sync": "11:05:57 IST",
   "last_message": "Smart Delta चेक शुरू (1y) — जो डेटा पहले से पूरा है उसे SKIP करके सिर्फ़ आगे का नया डेटा लाएंगे...",
   "smart_delta": true,
   "skipped_stocks": 0,
-  "downloaded_stocks": 120,
-  "new_candles_added": 12790
+  "downloaded_stocks": 136,
+  "new_candles_added": 14545
 }
