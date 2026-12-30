@@ -113,8 +113,8 @@
     "paper_profile": "STRICT",
     "reasons": "Vol 2.4x, Move -1.65%, RSI 39, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 4500, Risk ₹11888.7/4.7555%, Net RR 1:2.14)",
-    "est_charges": 43.14,
-    "net_pnl": 556.86,
+    "est_charges": 43.33,
+    "net_pnl": 676.67,
     "trailed_to_cost": true
   },
   "JSWENERGY": {
@@ -289,8 +289,8 @@
     "paper_profile": "STRICT",
     "reasons": "Vol 2.3x, Move +2.03%, Near Day High",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 20475, Risk ₹12146.29/4.8585%, Net RR 1:2.03)",
-    "est_charges": 46.46,
-    "net_pnl": 741.04,
+    "est_charges": 46.33,
+    "net_pnl": 662.42,
     "trailed_to_cost": true
   },
   "MAZDOCK": {
@@ -406,8 +406,8 @@
     "paper_profile": "STRICT",
     "reasons": "Vol 1.9x, Move -1.99%, RSI 32, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 6600, Risk ₹11790.36/4.7161%, Net RR 1:2.16)",
-    "est_charges": 43.23,
-    "net_pnl": -868.23
+    "est_charges": 43.5,
+    "net_pnl": -703.5
   },
   "MUTHOOTFIN": {
     "trade_id": "20261230-141315-MUTHOOTFIN",
@@ -464,8 +464,8 @@
     "paper_profile": "STRICT",
     "reasons": "Vol 2.1x, Move -3.13%, RSI 25, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 2750, Risk ₹12194.52/4.8778%, Net RR 1:2.21)",
-    "est_charges": 56.4,
-    "net_pnl": 94.85
+    "est_charges": 56.0,
+    "net_pnl": -152.25
   },
   "HINDALCO": {
     "trade_id": "20261230-141319-HINDALCO",
@@ -522,8 +522,8 @@
     "paper_profile": "STRICT",
     "reasons": "Vol 1.3x, Move -2.27%, RSI 30, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 10500, Risk ₹11777.85/4.7111%, Net RR 1:2.12)",
-    "est_charges": 43.0,
-    "net_pnl": 587.0,
+    "est_charges": 42.72,
+    "net_pnl": 412.28,
     "trailed_to_cost": true
   },
   "NATIONALUM": {
@@ -581,8 +581,8 @@
     "paper_profile": "STRICT",
     "reasons": "Vol 5.1x, Move -6.02%, RSI 22, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 20625, Risk ₹12163.69/4.8655%, Net RR 1:2.14)",
-    "est_charges": 45.62,
-    "net_pnl": -326.87
+    "est_charges": 45.31,
+    "net_pnl": -514.06
   },
   "TATASTEEL": {
     "trade_id": "20261230-142647-TATASTEEL",
@@ -639,8 +639,8 @@
     "paper_profile": "STRICT",
     "reasons": "Vol 1.5x, Move -2.41%, RSI 20, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 52250, Risk ₹12100.72/4.8403%, Net RR 1:2.02)",
-    "est_charges": 40.73,
-    "net_pnl": 646.77,
+    "est_charges": 40.28,
+    "net_pnl": 372.22,
     "trailed_to_cost": true
   },
   "ASIANPAINT": {
@@ -698,7 +698,63 @@
     "paper_profile": "STRICT",
     "reasons": "Vol 1.7x, Move -0.86%, RSI 30, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 4500, Risk ₹12412.44/4.965%, Net RR 1:2.15)",
-    "est_charges": 44.25,
-    "net_pnl": -156.75
+    "est_charges": 44.37,
+    "net_pnl": -81.87
+  },
+  "BANDHANBNK": {
+    "trade_id": "20261230-144344-BANDHANBNK",
+    "order_id": "PAPER-1798622024",
+    "child_order_id": "",
+    "product": "MARGIN",
+    "entry_date": "2026-12-30",
+    "entry_time": "14:43:44 IST",
+    "symbol": "BANDHANBNK",
+    "security_id": "75212",
+    "scrip_code": "NFO_75212",
+    "option_expiry": "2027-01-25",
+    "delta": 0.28,
+    "oi_at_entry": 914400,
+    "oi_chg_at_entry": 131,
+    "strike": "BANDHANBNK-Jan2027-140-PE",
+    "segment": "FO",
+    "price_source": "LIVE INDSTOCKS OPT (Δ0.28)",
+    "quote_status": "LIVE_VERIFIED",
+    "protection_status": "PAPER_SIM",
+    "reconciliation_required": false,
+    "score": 55.0,
+    "underlying_entry_ltp": 147.94,
+    "underlying_ltp": 147.94,
+    "entry_spot": 147.94,
+    "current_spot": 147.94,
+    "planned_entry": 3.25,
+    "entry": 3.25,
+    "current_price": 3.25,
+    "planned_sl": 2.85,
+    "broker_sl": 2.85,
+    "sl": 2.85,
+    "planned_target": 4.15,
+    "broker_target": 4.15,
+    "target": 4.15,
+    "target2": 4.5,
+    "tick_size": 0.05,
+    "requested_qty": 3600,
+    "filled_qty": 3600,
+    "remaining_qty": 0,
+    "protected_qty": 0,
+    "lot_size": 3600,
+    "lots": 1,
+    "qty": 3600,
+    "planned_loss": 1440.0,
+    "invested_amount": 11700.0,
+    "current_value": 11700.0,
+    "free_cash_after": 147007.78,
+    "pnl": 0.0,
+    "pnl_pct": 0.0,
+    "status": "PAPER_EXECUTED",
+    "closed_by": "OPEN",
+    "mode": "PAPER",
+    "paper_profile": "STRICT",
+    "reasons": "Vol 2.9x, Move +1.95%",
+    "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 28800, Risk ₹12427.04/4.9708%, Net RR 1:2.01)"
   }
 }
