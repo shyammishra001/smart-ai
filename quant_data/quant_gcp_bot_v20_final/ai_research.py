@@ -514,20 +514,36 @@ def run_live_ai_diagnostics() -> dict:
     }
 
 
+def _count_keyword_hits(text: str, words: list[str]) -> int:
+    hits = 0
+    for w in words:
+        if any("ऀ" <= ch <= "ॿ" for ch in w):
+            if w in text:
+                hits += 1
+        else:
+            # Strict whole-word match so 'up' never matches 'group'/'update' & 'win' never matches 'showing'!
+            if re.search(rf"\b{re.escape(w)}\b", text):
+                hits += 1
+    return hits
+
+
 def quick_news_sentiment(news_items: list[dict]) -> tuple[str, str]:
     if not news_items:
         return "NEUTRAL", "कोई नेगेटिव खबर नहीं"
     b_score = 0
     s_score = 0
+    # Drop ultra-generic words ('up', 'down', 'high', 'order') from hard trade-blocking gate
+    strong_bull = [w for w in BULLISH_WORDS if w not in ("up", "high", "order", "buy")]
+    strong_bear = [w for w in BEARISH_WORDS if w not in ("down", "sell", "cut")]
     for item in news_items[:5]:
         low = ((item.get("raw_title") or item.get("title") or "") + " " + (item.get("snippet") or "")).lower()
-        b_score += sum(1 for w in BULLISH_WORDS if w in low)
-        s_score += sum(1 for w in BEARISH_WORDS if w in low)
-    if b_score > s_score:
+        b_score += _count_keyword_hits(low, strong_bull)
+        s_score += _count_keyword_hits(low, strong_bear)
+    if b_score >= s_score + 2:
         return "BULLISH", f"पॉजिटिव खबर (+{b_score}/-{s_score})"
-    if s_score > b_score:
+    if s_score >= b_score + 2:
         return "BEARISH", f"नेगेटिव खबर (+{b_score}/-{s_score})"
-    return "NEUTRAL", "सामान्य खबर"
+    return "NEUTRAL", f"सामान्य खबर (+{b_score}/-{s_score})"
 
 
 def analyze_news_hindi(title: str, source: str = "", symbol: str = "", snippet: str = "", force_refresh: bool = False) -> dict:

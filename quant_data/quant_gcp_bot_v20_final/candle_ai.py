@@ -3,6 +3,7 @@ import gc
 import json
 import math
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -23,6 +24,16 @@ YAHOO_HEADERS = {
 }
 
 ALL_TIMEFRAMES = ["1m", "3m", "5m", "15m", "1h", "4h", "1d", "1wk"]
+TF_SECONDS = {
+    "1m": 60,
+    "3m": 180,
+    "5m": 300,
+    "15m": 900,
+    "1h": 3600,
+    "4h": 14400,
+    "1d": 86400,
+    "1wk": 604800,
+}
 HORIZON_STAGES = ["1w", "1m", "3m", "6m", "1y"]
 
 # Yahoo Finance v8 fallback range mapping (note Yahoo has no native 3m -> resampled or 5m fallback)
@@ -123,6 +134,7 @@ def assess_sync_need(
     stage: str,
     last_synced_ts: int = 0,
     now_dt: datetime.datetime | None = None,
+    force_live: bool = False,
 ) -> dict:
     """
     Strict Smart Delta Check (NEVER re-downloads already-fetched history!):
@@ -159,9 +171,9 @@ def assess_sync_need(
         if tf == "1wk" and day_diff <= 7:
             return {"action": "SKIP", "start_ts": last_bar_ts + 1, "yahoo_range": "1mo", "reason": "up_to_date_week"}
 
-    # 3) If market is OPEN right now, skip if checked very recently
-    if is_open:
-        fresh_gap = 120 if tf in ("1m", "3m", "5m") else (600 if tf in ("15m", "1h") else 1800)
+    # 3) If market is OPEN right now, use snappy live refresh gaps (and never skip if force_live=True!)
+    if is_open and not force_live:
+        fresh_gap = 20 if tf in ("1m", "3m", "5m") else (45 if tf in ("15m", "1h") else 60)
         if last_synced_ts > 0 and (now_ts - last_synced_ts) < fresh_gap:
             return {"action": "SKIP", "start_ts": last_bar_ts + 1, "yahoo_range": "1d", "reason": "recently_checked"}
 
@@ -180,9 +192,12 @@ def assess_sync_need(
     if tf == "1m" and gap_days > 7:
         y_rng = "7d"
 
+    # During live market hours, include the currently forming candle timestamp so its live H/L/C/V updates!
+    tf_step = TF_SECONDS.get(tf, 300)
+    delta_start = max(0, last_bar_ts - tf_step) if is_open else (last_bar_ts + 1)
     return {
         "action": "DELTA",
-        "start_ts": last_bar_ts + 1,
+        "start_ts": delta_start,
         "yahoo_range": y_rng,
         "reason": f"delta_from_{last_bar_dt.strftime('%Y-%m-%d')} (+{gap_days}d)",
     }
@@ -233,6 +248,14 @@ def sanitize_candles(raw_bars: list[dict], symbol: str = "", tf: str = "1d") -> 
                 continue
             hi = max(o, h, l, c)
             lo = min(o, h, l, c)
+            # v30 FIX: Drop NSE post-close synthetic 15:30+ flat/zero-volume intraday ticks (e.g. Yahoo '24 Dec 15:30 Doji 0% Vol 0')!
+            if tf in ("1m", "3m", "5m", "15m", "1h", "4h"):
+                bar_dt = datetime.datetime.fromtimestamp(t_val, tz=IST)
+                bar_mins = bar_dt.hour * 60 + bar_dt.minute
+                if bar_mins >= (15 * 60 + 30) and (v == 0 or hi == lo):
+                    continue
+                if bar_mins < (9 * 60 + 15) or bar_mins > (15 * 60 + 30):
+                    continue
             eq_t = get_tick_size(c, "EQ", symbol)
             dedup[t_val] = {
                 "t": t_val,
@@ -485,6 +508,7 @@ class CandleAIEngine:
         self.model: dict = self.store.load_json("candle_ai_model.json", {"global": {}, "meta": {"candles_learned": 0, "stocks_trained": 0}})
         self.stock_profiles: dict = self.store.load_json("stock_ai_profiles.json", {})
         self.anomaly_lessons: dict = self.store.load_json("anomaly_lessons.json", {})
+        self.pred_verify_log: dict = self.store.load_json("prediction_verify_log.json", {"pending": {}, "verified": 0, "hits": 0})
         self.training_state: dict = self.store.load_json(
             "training_state.json",
             {
@@ -514,8 +538,17 @@ class CandleAIEngine:
         )
         self.training_state["running"] = False
 
+    @staticmethod
+    def sanitize_symbol(symbol: str) -> str:
+        """v32 Security: Strictly allow only valid NSE symbol chars [A-Z0-9&-], blocking path traversal (../, \)."""
+        s = (symbol or "").strip().upper()
+        if not re.fullmatch(r"[A-Z0-9&-]{1,20}", s):
+            raise ValueError(f"Invalid symbol: {symbol!r}")
+        return s
+
     def _bundle_rel_path(self, symbol: str) -> str:
-        safe = symbol.replace("/", "_").replace("&", "_").upper()
+        clean = self.sanitize_symbol(symbol)
+        safe = clean.replace("&", "_")
         return f"candles/{safe}.json"
 
     def load_stock_bundle(self, symbol: str) -> dict:
@@ -624,6 +657,7 @@ class CandleAIEngine:
         use_cache_if_fresh_sec: int = 0,
         sync_github_bundle: bool = False,
         smart_delta: bool = True,
+        force_live: bool = False,
     ) -> tuple[list[dict], str]:
         """
         Smart Delta Hybrid Accurate Candle Fetcher:
@@ -640,12 +674,25 @@ class CandleAIEngine:
         existing_bars = unpack_bars((bundle.get("tfs") or {}).get(tf) or [])
         last_synced = int((bundle.get("tf_synced_at") or {}).get(tf, 0) or 0)
 
-        if use_cache_if_fresh_sec > 0 and len(existing_bars) >= 10:
-            cp = self.candles_dir / f"{sym.replace('/', '_').replace('&', '_')}.json"
-            if cp.exists() and (time.time() - cp.stat().st_mtime) < use_cache_if_fresh_sec:
+        # Clean any legacy cached 15:30 flat ticks immediately!
+        if existing_bars:
+            existing_bars = sanitize_candles(existing_bars, symbol=sym, tf=tf)
+
+        # v30 CRITICAL FIX: NEVER use shared JSON file mtime (touching 1d used to trick 5m into returning 5-day-old Dec 24 bars!).
+        # Check THIS timeframe's own `tf_synced_at[tf]` AND verify the latest bar isn't from a stale past day during open market!
+        if (not force_live) and use_cache_if_fresh_sec > 0 and len(existing_bars) >= 10 and last_synced > 0:
+            now_ist = datetime.datetime.now(IST)
+            last_sess_dt, mkt_open = get_last_nse_market_close(now_ist)
+            last_bar_dt = datetime.datetime.fromtimestamp(int(existing_bars[-1]["t"]), tz=IST)
+            is_fresh_enough = (time.time() - last_synced) < use_cache_if_fresh_sec
+            if mkt_open:
+                is_bar_current = (last_bar_dt.date() == now_ist.date())
+            else:
+                is_bar_current = ((last_sess_dt.date() - last_bar_dt.date()).days <= (7 if tf == "1wk" else 1))
+            if is_fresh_enough and is_bar_current:
                 return existing_bars, bundle.get("source") or "GITHUB/LOCAL CACHE"
 
-        need = assess_sync_need(existing_bars, tf=tf, stage=stage, last_synced_ts=last_synced) if smart_delta else {
+        need = assess_sync_need(existing_bars, tf=tf, stage=stage, last_synced_ts=last_synced, force_live=force_live) if smart_delta else {
             "action": "FULL", "start_ts": 0, "yahoo_range": TF_RANGE_MAP[tf][stage], "reason": "force_full"
         }
         if need["action"] == "SKIP":
@@ -811,8 +858,10 @@ class CandleAIEngine:
                     f"Web Context: {context}\n"
                     "In 1-2 short plain English sentences, state the exact reason why this stock moved that day and 1 lesson for traders."
                 )
-                ai_txt, _, _, _, _, _ = _call_gemini(prompt, max_tokens=220)
-                reason_hi = translate_to_hindi((ai_txt or context)[:320])
+                ai_txt, _, _, _, _, _ = _call_gemini(prompt, max_tokens=320)
+                clean_en = re.sub(r"\*\*?", "", (ai_txt or context)).replace("#", "").strip()
+                clean_en = re.sub(r"\s+", " ", clean_en)[:500]
+                reason_hi = translate_to_hindi(clean_en)
             else:
                 reason_hi = (
                     f"{dt_str} को {symbol} में {chg:+.2f}% का बड़ा मूव (पिछले दिन {prev_chg:+.2f}%) बिना बड़ी पब्लिक न्यूज़ के आया — "
@@ -835,11 +884,427 @@ class CandleAIEngine:
                 self.training_state["anomalies_learned"] = sum(len(v) for v in self.anomaly_lessons.values())
         return learned_new
 
-    def predict_next_candle(self, symbol: str, tf: str = "1d", bars: list[dict] | None = None) -> dict:
+    def _fetch_live_ohlc_snapshot(self, symbol: str) -> dict | None:
+        """Fetches real-time live OHLCV quote (INDstocks first, Yahoo 1d/1m fallback) for live-candle anchoring."""
+        sym = symbol.strip().upper()
+        # 1) Official INDstocks full quote if connected
+        if self.broker and getattr(self.broker, "token", "") and not getattr(self.broker, "expired", True):
+            try:
+                code = self.broker.get_scrip_code(sym)
+                if code:
+                    qmap = self.broker.get_quotes_full([code])
+                    q = qmap.get(code) if isinstance(qmap, dict) else None
+                    if q and float(q.get("live_price") or 0) > 0:
+                        ltp = float(q["live_price"])
+                        day_o = float(q.get("day_open") or q.get("open_price") or q.get("open") or 0.0)
+                        day_h = float(q.get("day_high") or q.get("high") or ltp)
+                        day_l = float(q.get("day_low") or q.get("low") or ltp)
+                        prev_c = float(q.get("prev_close") or 0.0)
+                        vol = int(float(q.get("volume") or 0))
+                        return {
+                            "open": day_o if day_o > 0 else ltp,
+                            "high": max(day_h, ltp, day_o if day_o > 0 else ltp),
+                            "low": min(day_l, ltp, day_o if day_o > 0 else ltp),
+                            "ltp": ltp,
+                            "prev_close": prev_c,
+                            "volume": vol,
+                            "source": "INDSTOCKS LIVE",
+                        }
+            except Exception:
+                pass
+
+        # 2) Yahoo Finance real-time 1d/1m meta fallback
+        try:
+            res = requests.get(
+                f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}.NS",
+                params={"range": "1d", "interval": "1m"},
+                headers=YAHOO_HEADERS,
+                timeout=5,
+            )
+            if res.status_code == 200:
+                rlist = ((res.json() or {}).get("chart") or {}).get("result") or []
+                if rlist:
+                    r0 = rlist[0]
+                    meta = r0.get("meta") or {}
+                    q0 = ((r0.get("indicators") or {}).get("quote") or [{}])[0]
+                    opens = [float(x) for x in (q0.get("open") or []) if x is not None and float(x) > 0]
+                    closes = [float(x) for x in (q0.get("close") or []) if x is not None and float(x) > 0]
+                    highs = [float(x) for x in (q0.get("high") or []) if x is not None and float(x) > 0]
+                    lows = [float(x) for x in (q0.get("low") or []) if x is not None and float(x) > 0]
+                    ltp = float(meta.get("regularMarketPrice") or (closes[-1] if closes else 0.0))
+                    if ltp > 0:
+                        day_o = float(meta.get("regularMarketOpen") or (opens[0] if opens else ltp))
+                        day_h = float(meta.get("regularMarketDayHigh") or (max(highs) if highs else ltp))
+                        day_l = float(meta.get("regularMarketDayLow") or (min(lows) if lows else ltp))
+                        prev_c = float(meta.get("chartPreviousClose") or meta.get("previousClose") or 0.0)
+                        vol = int(float(meta.get("regularMarketVolume") or 0))
+                        return {
+                            "open": day_o,
+                            "high": max(day_h, ltp, day_o),
+                            "low": min(day_l, ltp, day_o),
+                            "ltp": ltp,
+                            "prev_close": prev_c,
+                            "volume": vol,
+                            "source": "YAHOO LIVE",
+                        }
+        except Exception:
+            pass
+        return None
+
+    @staticmethod
+    def _split_completed_and_live_candle(
+        bars: list[dict],
+        tf: str,
+        now_dt: datetime.datetime | None = None,
+        live_quote: dict | None = None,
+    ) -> tuple[list[dict], dict | None, float, bool]:
+        """
+        v30 Clean Separation of Completed Historical Candles ('back wala sara') vs Active Forming Live Candle:
+        - When NSE market is OPEN (Mon-Fri 09:15-15:30 IST):
+          * Identifies if `bars[-1]` is the currently forming bar for timeframe `tf` (1m..1wk).
+          * Separates `completed_bars = bars[:-1]` so pattern recognition NEVER misreads a 0-vol
+            forming tick as 'Doji (0%) Vol 0.0x'!
+          * Overlays freshest `live_quote` (Actual Open, Live High, Live Low, Live LTP) onto `live_bar`!
+        - When NSE market is CLOSED:
+          * Strips any trailing corrupt 0-volume flat dummy bar (`o == h == l == c` and `v == 0`).
+          * Returns `(completed_bars, None, 0.0, False)`.
+        """
+        if not bars:
+            return [], None, 0.0, False
+
+        now = (now_dt.astimezone(IST) if now_dt else datetime.datetime.now(IST))
+        _, is_open = get_last_nse_market_close(now)
+        now_ts = int(now.timestamp())
+        now_mins = now.hour * 60 + now.minute
+        tf_sec = TF_SECONDS.get(tf, 300)
+
+        clean_bars = []
+        for b in bars:
+            bd = dict(b)
+            if tf in ("1m", "3m", "5m", "15m", "1h", "4h"):
+                b_dt = datetime.datetime.fromtimestamp(int(bd["t"]), tz=IST)
+                b_mins = b_dt.hour * 60 + b_dt.minute
+                if b_mins >= (15 * 60 + 30) and (int(bd.get("v") or 0) == 0 or float(bd["h"]) == float(bd["l"])):
+                    continue
+            clean_bars.append(bd)
+        if not clean_bars:
+            clean_bars = [dict(b) for b in bars]
+
+        if not is_open:
+            # Strip trailing corrupt zero-volume flat synthetic tick if present
+            while len(clean_bars) >= 6:
+                last = clean_bars[-1]
+                if int(last.get("v") or 0) == 0 and float(last["h"]) == float(last["l"]) == float(last["o"]) == float(last["c"]):
+                    clean_bars.pop()
+                else:
+                    break
+            return clean_bars, None, 0.0, False
+
+        # Market IS OPEN right now! Check if last bar is the active forming candle for this TF.
+        last = clean_bars[-1]
+        last_ts = int(last["t"])
+        last_dt = datetime.datetime.fromtimestamp(last_ts, tz=IST)
+
+        is_forming = False
+        elapsed_frac = 0.25
+
+        if tf == "1d":
+            if last_dt.date() == now.date():
+                is_forming = True
+                elapsed_frac = max(0.02, min(0.99, (now_mins - 555) / 375.0))
+        elif tf == "1wk":
+            if last_dt.isocalendar()[:2] == now.isocalendar()[:2]:
+                is_forming = True
+                elapsed_frac = max(0.05, min(0.99, (now.weekday() + max(0.0, (now_mins - 555) / 375.0)) / 5.0))
+        else:
+            age = now_ts - last_ts
+            # Intraday candle is forming if its start timestamp is within the current TF bucket
+            if -60 <= age < tf_sec:
+                is_forming = True
+                elapsed_frac = max(0.02, min(0.99, max(0, age) / float(tf_sec)))
+            elif age < tf_sec * 2 and int(last.get("v") or 0) == 0 and float(last["h"]) == float(last["l"]):
+                # Yahoo occasionally emits a flat 0-vol current tick slightly offset
+                is_forming = True
+                elapsed_frac = max(0.02, min(0.99, (now_ts % tf_sec) / float(tf_sec)))
+
+        if is_forming and len(clean_bars) >= 5:
+            completed = clean_bars[:-1]
+            live_bar = dict(last)
+            # Strip any extra trailing 0-vol flat corrupt bar right behind live_bar
+            while len(completed) >= 6:
+                c_end = completed[-1]
+                if int(c_end.get("v") or 0) == 0 and float(c_end["h"]) == float(c_end["l"]) == float(c_end["o"]) == float(c_end["c"]):
+                    completed.pop()
+                else:
+                    break
+        else:
+            completed = clean_bars
+            live_bar = None
+            # For 1d during live market hours: if today's bar wasn't in cache yet but live_quote has today's Open/H/L/LTP, synthesize live_bar!
+            if tf == "1d" and live_quote and float(live_quote.get("ltp") or 0) > 0:
+                lq_o = float(live_quote.get("open") or live_quote["ltp"])
+                lq_ltp = float(live_quote["ltp"])
+                lq_h = max(float(live_quote.get("high") or lq_ltp), lq_o, lq_ltp)
+                lq_l = min(float(live_quote.get("low") or lq_ltp), lq_o, lq_ltp)
+                today_open_ts = int(now.replace(hour=9, minute=15, second=0, microsecond=0).timestamp())
+                live_bar = {"t": today_open_ts, "o": lq_o, "h": lq_h, "l": lq_l, "c": lq_ltp, "v": int(live_quote.get("volume") or 0)}
+                elapsed_frac = max(0.02, min(0.99, (now_mins - 555) / 375.0))
+            elif tf in ("1m", "3m", "5m", "15m", "1h", "4h") and live_quote and float(live_quote.get("ltp") or 0) > 0:
+                # Intraday bucket already started after last closed bar
+                bucket_start = (now_ts // tf_sec) * tf_sec
+                if bucket_start > int(completed[-1]["t"]):
+                    lq_ltp = float(live_quote["ltp"])
+                    live_bar = {"t": bucket_start, "o": lq_ltp, "h": lq_ltp, "l": lq_ltp, "c": lq_ltp, "v": 0}
+                    elapsed_frac = max(0.02, min(0.99, max(0, now_ts - bucket_start) / float(tf_sec)))
+
+        # Overlay freshest live_quote onto live_bar so Actual Open / High / Low / LTP are 100% up-to-the-second!
+        if live_bar is not None and live_quote and float(live_quote.get("ltp") or 0) > 0:
+            lq_ltp = float(live_quote["ltp"])
+            if tf == "1d":
+                lq_o = float(live_quote.get("open") or 0.0)
+                if lq_o > 0:
+                    live_bar["o"] = lq_o
+                live_bar["h"] = max(float(live_bar["h"]), float(live_quote.get("high") or lq_ltp), float(live_bar["o"]), lq_ltp)
+                live_bar["l"] = min(float(live_bar["l"]), float(live_quote.get("low") or lq_ltp), float(live_bar["o"]), lq_ltp)
+                live_bar["c"] = lq_ltp
+                if int(live_quote.get("volume") or 0) > int(live_bar.get("v") or 0):
+                    live_bar["v"] = int(live_quote["volume"])
+            else:
+                # Intraday live bar: preserve its own bucket Open, update live running High / Low / LTP!
+                live_bar["h"] = max(float(live_bar["h"]), float(live_bar["o"]), lq_ltp)
+                live_bar["l"] = min(float(live_bar["l"]), float(live_bar["o"]), lq_ltp)
+                live_bar["c"] = lq_ltp
+
+        return completed, live_bar, round(elapsed_frac, 3), True
+
+    @staticmethod
+    def _compute_gap_and_range_stats(completed_bars: list[dict], open_gap_pct: float) -> dict:
+        """
+        v30 Back-Candle Open-Gap & Volatility Analyzer:
+        Scans ALL completed historical candles behind the current live candle to compute:
+        - Historical Open->Close, Open->High, Open->Low, and Up% specifically when the candle opened
+          with a similar Open Gap (Gap Up > +0.15%, Gap Down < -0.15%, or Flat)!
+        - Recent 14-bar ATR% and typical upper/lower wick % so predicted High/Low are realistic!
+        """
+        if len(completed_bars) < 5:
+            return {
+                "gap_matches": 0, "gap_up_prob": 50.0, "cond_o2c": 0.0, "cond_o2h": 0.5, "cond_o2l": -0.5,
+                "recent_atr_pct": 1.0, "avg_up_wick_pct": 0.18, "avg_dn_wick_pct": 0.18,
+            }
+
+        def _gap_bucket(g: float) -> str:
+            if g >= 0.15:
+                return "GAP_UP"
+            if g <= -0.15:
+                return "GAP_DN"
+            return "FLAT"
+
+        target_b = _gap_bucket(open_gap_pct)
+        gap_o2c, gap_o2h, gap_o2l, gap_up = [], [], [], 0
+        all_o2c, all_o2h, all_o2l = [], [], []
+        up_wicks, dn_wicks = [], []
+
+        for i in range(1, len(completed_bars)):
+            pb = completed_bars[i - 1]
+            b = completed_bars[i]
+            po = float(b["o"])
+            pc = float(pb["c"])
+            if po <= 0 or pc <= 0:
+                continue
+            h, l, c = float(b["h"]), float(b["l"]), float(b["c"])
+            o2c = ((c - po) / po) * 100.0
+            o2h = max(0.0, ((h - po) / po) * 100.0)
+            o2l = min(0.0, ((l - po) / po) * 100.0)
+            all_o2c.append(o2c)
+            all_o2h.append(o2h)
+            all_o2l.append(o2l)
+            up_wicks.append(max(0.0, ((h - max(po, c)) / po) * 100.0))
+            dn_wicks.append(max(0.0, ((min(po, c) - l) / po) * 100.0))
+
+            g = ((po - pc) / pc) * 100.0
+            if _gap_bucket(g) == target_b:
+                gap_o2c.append(o2c)
+                gap_o2h.append(o2h)
+                gap_o2l.append(o2l)
+                if c >= po:
+                    gap_up += 1
+
+        # Recent 14-bar ATR%
+        trs = []
+        start_i = max(1, len(completed_bars) - 14)
+        for i in range(start_i, len(completed_bars)):
+            b, pb = completed_bars[i], completed_bars[i - 1]
+            tr = max(float(b["h"]) - float(b["l"]), abs(float(b["h"]) - float(pb["c"])), abs(float(b["l"]) - float(pb["c"])))
+            if float(b["c"]) > 0:
+                trs.append((tr / float(b["c"])) * 100.0)
+        recent_atr = sum(trs) / len(trs) if trs else 1.0
+
+        n_gap = len(gap_o2c)
+        if n_gap >= 4:
+            cond_o2c = sum(gap_o2c) / n_gap
+            cond_o2h = sum(gap_o2h) / n_gap
+            cond_o2l = sum(gap_o2l) / n_gap
+            gap_up_prob = (gap_up / n_gap) * 100.0
+        elif all_o2c:
+            cond_o2c = sum(all_o2c) / len(all_o2c)
+            cond_o2h = sum(all_o2h) / len(all_o2h)
+            cond_o2l = sum(all_o2l) / len(all_o2l)
+            gap_up_prob = (sum(1 for x in all_o2c if x >= 0) / len(all_o2c)) * 100.0
+        else:
+            cond_o2c, cond_o2h, cond_o2l, gap_up_prob = 0.0, recent_atr * 0.55, -recent_atr * 0.55, 50.0
+
+        avg_uw = (sum(up_wicks[-30:]) / len(up_wicks[-30:])) if up_wicks else recent_atr * 0.18
+        avg_dw = (sum(dn_wicks[-30:]) / len(dn_wicks[-30:])) if dn_wicks else recent_atr * 0.18
+        return {
+            "gap_matches": n_gap,
+            "gap_up_prob": round(gap_up_prob, 1),
+            "cond_o2c": round(cond_o2c, 3),
+            "cond_o2h": round(max(0.05, cond_o2h), 3),
+            "cond_o2l": round(min(-0.05, cond_o2l), 3),
+            "recent_atr_pct": round(max(0.12, recent_atr), 3),
+            "avg_up_wick_pct": round(max(0.04, avg_uw), 3),
+            "avg_dn_wick_pct": round(max(0.04, avg_dw), 3),
+        }
+
+
+    @staticmethod
+    def compute_vwap_dist_pct(bars: list[dict], tf: str) -> float:
+        """v34: Computes intraday VWAP distance % for the latest session in `bars`."""
+        if not bars or tf in ("1d", "1wk"):
+            return 0.0
+        last_day = datetime.datetime.fromtimestamp(int(bars[-1]["t"]), tz=IST).date()
+        cum_pv = 0.0
+        cum_v = 0.0
+        for b in bars:
+            if datetime.datetime.fromtimestamp(int(b["t"]), tz=IST).date() != last_day:
+                continue
+            tp = (float(b["h"]) + float(b["l"]) + float(b["c"])) / 3.0
+            v = max(0.0, float(b.get("v") or 0.0))
+            cum_pv += tp * v
+            cum_v += v
+        if cum_v <= 0:
+            return 0.0
+        vwap = cum_pv / cum_v
+        ltp = float(bars[-1]["c"])
+        return round(((ltp - vwap) / vwap) * 100.0, 2) if vwap > 0 else 0.0
+
+    def compute_mtf_ema20_score(self, symbol: str) -> dict:
+        """
+        v34 Weighted Multi-Timeframe 20-EMA Alignment Score:
+        1d (40%) + 1h (30%) + 15m (20%) + 5m (10%) -> score in [-1.0, +1.0].
+        Used as a smart Score Booster (NOT a hard block) so good trades still execute!
+        """
+        weights_tf = [("1d", 0.40), ("1h", 0.30), ("15m", 0.20), ("5m", 0.10)]
+        total_w = 0.0
+        weighted_sum = 0.0
+        details = {}
+        for tf_k, w in weights_tf:
+            b_list = self.load_cached_candles(symbol, tf_k)
+            if len(b_list) < 10:
+                continue
+            closes = [float(x["c"]) for x in b_list[-60:]]
+            span = min(20, len(closes))
+            alpha = 2.0 / (span + 1.0)
+            ema = closes[0]
+            for px in closes[1:]:
+                ema = alpha * px + (1.0 - alpha) * ema
+            ltp = closes[-1]
+            diff_pct = ((ltp - ema) / ema) * 100.0 if ema > 0 else 0.0
+            vote = 1.0 if diff_pct > 0.10 else (-1.0 if diff_pct < -0.10 else 0.0)
+            weighted_sum += vote * w
+            total_w += w
+            details[tf_k] = round(diff_pct, 2)
+        score = round(weighted_sum / total_w, 2) if total_w > 0 else 0.0
+        if score >= 0.60:
+            lbl = "STRONG BULL"
+        elif score >= 0.20:
+            lbl = "BULL"
+        elif score <= -0.60:
+            lbl = "STRONG BEAR"
+        elif score <= -0.20:
+            lbl = "BEAR"
+        else:
+            lbl = "MIXED"
+        return {"score": score, "label": lbl, "details": details, "tfs_used": len(details)}
+
+    def _record_and_verify_prediction(self, symbol: str, tf: str, completed_bars: list[dict], dir_code: str, pred_close: float) -> dict:
+        """
+        v34 Predict -> Save -> Auto-Verify Tracker:
+        Grades any previously logged prediction whose target candle has now closed,
+        then logs the current prediction for future verification!
+        """
+        if not completed_bars:
+            return {"verified_count": 0, "live_accuracy_pct": 0.0}
+        key = f"{symbol.upper()}:{tf}"
+        by_ts = {int(b["t"]): b for b in completed_bars}
+        changed = False
+
+        with self._lock:
+            pending = self.pred_verify_log.setdefault("pending", {})
+            prev = pending.get(key)
+            if isinstance(prev, dict):
+                t_ts = int(prev.get("target_ts") or 0)
+                if t_ts in by_ts:
+                    actual_b = by_ts[t_ts]
+                    ao, ac = float(actual_b["o"]), float(actual_b["c"])
+                    actual_dir = "BULL" if ac > ao * 1.0005 else ("BEAR" if ac < ao * 0.9995 else "NEUTRAL")
+                    self.pred_verify_log["verified"] = int(self.pred_verify_log.get("verified", 0)) + 1
+                    if prev.get("pred_dir") == actual_dir:
+                        self.pred_verify_log["hits"] = int(self.pred_verify_log.get("hits", 0)) + 1
+                    pending.pop(key, None)
+                    changed = True
+
+            # Record next target candle timestamp
+            tf_sec = TF_SECONDS.get(tf, 300)
+            next_ts = int(completed_bars[-1]["t"]) + tf_sec
+            if key not in pending or int(pending[key].get("target_ts", 0)) != next_ts:
+                pending[key] = {"target_ts": next_ts, "pred_dir": dir_code, "pred_close": round(float(pred_close), 2)}
+                if len(pending) > 300:
+                    oldest = next(iter(pending))
+                    pending.pop(oldest, None)
+                changed = True
+
+            ver = int(self.pred_verify_log.get("verified", 0))
+            hits = int(self.pred_verify_log.get("hits", 0))
+            acc = round((hits / ver) * 100.0, 1) if ver > 0 else 0.0
+
+        if changed:
+            self.store.save_json("prediction_verify_log.json", self.pred_verify_log, sync_github=False)
+        return {"verified_count": ver, "hits": hits, "live_accuracy_pct": acc}
+
+    def predict_next_candle(
+        self,
+        symbol: str,
+        tf: str = "1d",
+        bars: list[dict] | None = None,
+        live_quote: dict | None = None,
+        now_dt: datetime.datetime | None = None,
+        force_live: bool = False,
+    ) -> dict:
+        """
+        v30 Live-Candle Reality-Anchored Prediction Engine:
+        - When NSE market is OPEN:
+          1) Separates ALL completed back candles (`completed_bars = bars[:-1]`) from the currently forming
+             `live_bar` (`bars[-1]`) so pattern recognition NEVER produces fake `Doji (0%) Vol 0.0x`!
+          2) Locks `predicted_candle.open` to the **ACTUAL LIVE OPEN PRICE** (auto-fixing wrong predicted open!).
+          3) Runs full historical pattern + F5 ML + F2 Momentum + Back-Candle Open-Gap analysis on `completed_bars`
+             AND blends with real-time live candle progress (`actual_open`, `actual_high`, `actual_low`, `actual_ltp`)!
+          4) Guarantees `predicted_high >= max(actual_high, actual_open, predicted_close)` and
+             `predicted_low <= min(actual_low, actual_open, predicted_close)` with realistic wicks!
+        - When NSE market is CLOSED:
+          * Predicts the next upcoming session/candle cleanly from completed bars (with realistic wicks!).
+        """
         tf = tf if tf in ALL_TIMEFRAMES else "1d"
+        now = (now_dt.astimezone(IST) if now_dt else datetime.datetime.now(IST))
+        _, is_market_open = get_last_nse_market_close(now)
+
+        bars_was_none = (bars is None)
         source_lbl = "GITHUB/LOCAL CACHE"
         if bars is None:
-            bars, source_lbl = self.fetch_historical_candles(symbol, tf=tf, stage="1y", use_cache_if_fresh_sec=600)
+            cache_sec = (15 if tf in ("1m", "3m", "5m") else 30) if is_market_open else 600
+            bars, source_lbl = self.fetch_historical_candles(
+                symbol, tf=tf, stage="1y", use_cache_if_fresh_sec=cache_sec, force_live=force_live
+            )
         if len(bars) < 5:
             return {
                 "ok": False,
@@ -848,18 +1313,31 @@ class CandleAIEngine:
                 "message": "इस टाइमफ्रेम के लिए अभी पर्याप्त कैंडल डेटा नहीं मिला।",
             }
 
-        if symbol not in self.stock_profiles or tf not in self.stock_profiles.get(symbol, {}):
-            self.learn_from_candles(symbol, tf, bars)
+        if is_market_open and live_quote is None and bars_was_none:
+            live_quote = self._fetch_live_ohlc_snapshot(symbol)
 
-        closes = [float(b["c"]) for b in bars]
-        vols = [float(b["v"]) for b in bars]
+        completed_bars, live_bar, elapsed_frac, is_open_flag = self._split_completed_and_live_candle(
+            bars, tf=tf, now_dt=now, live_quote=live_quote
+        )
+        if len(completed_bars) < 4:
+            completed_bars = list(bars)
+            live_bar = None
+
+        live_anchored = bool(is_open_flag and live_bar is not None and float(live_bar.get("o") or 0) > 0)
+
+        if symbol not in self.stock_profiles or tf not in self.stock_profiles.get(symbol, {}):
+            self.learn_from_candles(symbol, tf, completed_bars)
+
+        # Analyze ALL back completed candles (`completed_bars`) — NEVER a 0-volume forming tick!
+        closes = [float(b["c"]) for b in completed_bars]
+        vols = [float(b["v"]) for b in completed_bars]
         rsis = _compute_rsi_series(closes, 14)
 
-        curr = bars[-1]
-        prev = bars[-2] if len(bars) >= 2 else None
+        curr_closed = completed_bars[-1]
+        prev_closed = completed_bars[-2] if len(completed_bars) >= 2 else None
         avg_v = sum(vols[max(0, len(vols) - 15) : -1]) / max(1, min(14, len(vols) - 1))
-        fine, med, coarse, meta = build_state_keys(curr, avg_v, rsis[-1])
-        pat_name, close_pos = classify_candle_pattern(curr, prev)
+        fine, med, coarse, meta = build_state_keys(curr_closed, avg_v, rsis[-1])
+        pat_name, close_pos = classify_candle_pattern(curr_closed, prev_closed)
 
         sp_tf = (self.stock_profiles.get(symbol) or {}).get(tf) or {}
         gl_tf = (self.model.get("global") or {}).get(tf) or {}
@@ -895,68 +1373,236 @@ class CandleAIEngine:
         tot_ud = max(1.0, up_p + dn_p)
         candle_up_0_1 = max(0.01, min(0.99, up_p / tot_ud))
         bars_1h_ref = self.load_cached_candles(symbol, "1h") if tf == "1d" else None
-        conf = self.ml_engine.evaluate_confluence(bars, candle_up_0_1, bars_1h=bars_1h_ref)
-        up_prob = conf["final_up_prob"]
-        dn_prob = round(100.0 - up_prob, 1)
+        conf = self.ml_engine.evaluate_confluence(completed_bars, candle_up_0_1, bars_1h=bars_1h_ref)
+        prior_up_prob = float(conf["final_up_prob"])
 
-        c_price = float(curr["c"])
-        eq_tick = get_tick_size(c_price, "EQ", symbol)
-        pred_o = round_to_tick(c_price, eq_tick)
-        pred_c = round_to_tick(c_price * (1.0 + exp_ret / 100.0), eq_tick)
-        pred_h = round_to_tick(max(pred_o, pred_c, c_price * (1.0 + max(0.15, exp_hi) / 100.0)), eq_tick, mode="up")
-        pred_l = round_to_tick(min(pred_o, pred_c, c_price * (1.0 + min(-0.15, exp_lo) / 100.0)), eq_tick, mode="down")
-        pred_3_price = round_to_tick(c_price * (1.0 + exp_3bar / 100.0), eq_tick)
+        prev_c_price = float(curr_closed["c"])
+        eq_tick = get_tick_size(prev_c_price, "EQ", symbol)
+        orig_pred_o = round_to_tick(prev_c_price, eq_tick)
 
-        if up_prob >= 55.0:
-            direction, dir_code = "BULLISH (तेज़ी)", "BULL"
-            shape = "Green Continuation / Breakout Candle" if up_prob >= 60 else "Mild Green Candle"
-            if exp_ret <= 0:
-                exp_ret = round(max(0.25, (up_prob - 50.0) * 0.08), 2)
-                pred_c = round_to_tick(c_price * (1.0 + exp_ret / 100.0), eq_tick)
-                pred_h = round_to_tick(max(pred_h, pred_c), eq_tick, mode="up")
-        elif dn_prob >= 55.0:
-            direction, dir_code = "BEARISH (मंदी)", "BEAR"
-            shape = "Red Continuation / Breakdown Candle" if dn_prob >= 60 else "Mild Red Candle"
-            if exp_ret >= 0:
-                exp_ret = round(-max(0.25, (dn_prob - 50.0) * 0.08), 2)
-                pred_c = round_to_tick(c_price * (1.0 + exp_ret / 100.0), eq_tick)
-                pred_l = round_to_tick(min(pred_l, pred_c), eq_tick, mode="down")
+        live_cal_info = {
+            "active": False,
+            "actual_open": orig_pred_o,
+            "orig_predicted_open": orig_pred_o,
+            "open_was_adjusted": False,
+            "open_gap_pct": 0.0,
+            "actual_high": orig_pred_o,
+            "actual_low": orig_pred_o,
+            "actual_ltp": orig_pred_o,
+            "live_move_from_open_pct": 0.0,
+            "vs_prev_close_pct": 0.0,
+            "elapsed_pct": 0.0,
+            "gap_matched_samples": 0,
+            "prev_closed_pattern": pat_name,
+            "prev_closed_close_pos": close_pos,
+            "prev_closed_close": round_to_tick(prev_c_price, eq_tick),
+        }
+
+        if live_anchored and live_bar is not None:
+            actual_open = round_to_tick(float(live_bar["o"]), eq_tick)
+            actual_ltp = round_to_tick(float(live_bar["c"]), eq_tick)
+            actual_high = round_to_tick(max(float(live_bar["h"]), actual_open, actual_ltp), eq_tick)
+            actual_low = round_to_tick(min(float(live_bar["l"]), actual_open, actual_ltp), eq_tick)
+
+            open_gap_pct = ((actual_open - prev_c_price) / prev_c_price) * 100.0 if prev_c_price > 0 else 0.0
+            open_was_adjusted = abs(actual_open - orig_pred_o) >= eq_tick
+            gap_stats = self._compute_gap_and_range_stats(completed_bars, open_gap_pct)
+            recent_atr = gap_stats["recent_atr_pct"]
+            avg_uw_pct = gap_stats["avg_up_wick_pct"]
+            avg_dw_pct = gap_stats["avg_dn_wick_pct"]
+
+            # Live candle real-time evidence from ACTUAL OPEN -> ACTUAL LTP
+            live_move_pct = ((actual_ltp - actual_open) / actual_open) * 100.0 if actual_open > 0 else 0.0
+            live_rng = max(0.0, actual_high - actual_low)
+            live_pos = ((actual_ltp - actual_low) / live_rng * 100.0) if live_rng > 1e-6 else 50.0
+
+            # Smooth live directional probability from real price action inside current candle
+            norm_move = max(-2.5, min(2.5, live_move_pct / max(0.15, recent_atr * 0.45)))
+            move_prob = 50.0 + math.tanh(norm_move) * 34.0
+            pos_bias = (live_pos - 50.0) * 0.28 if live_rng > actual_open * 0.0008 else 0.0
+            gap_hold_bias = 0.0
+            if open_gap_pct >= 0.15:
+                gap_hold_bias = 6.0 if live_move_pct >= 0 else -7.0  # Gap-Up holding vs Gap-Up fading!
+            elif open_gap_pct <= -0.15:
+                gap_hold_bias = -6.0 if live_move_pct <= 0 else 7.0  # Gap-Down continuing vs Gap-Down recovering!
+            live_up_prob = max(8.0, min(92.0, move_prob + pos_bias + gap_hold_bias))
+
+            # Blend Prior Completed Setup + Back-Candle Gap Stats + Live Candle Reality!
+            gap_w = 0.28 if gap_stats["gap_matches"] >= 5 else 0.12
+            base_up_prob = (1.0 - gap_w) * prior_up_prob + gap_w * gap_stats["gap_up_prob"]
+            has_live_action = (live_rng > actual_open * 0.0005) or (abs(live_move_pct) >= 0.05) or (int(live_bar.get("v") or 0) > 0)
+            live_w = max(0.20, min(0.80, 0.18 + 0.62 * elapsed_frac)) if has_live_action else 0.10
+            up_prob = round(max(6.0, min(94.0, (1.0 - live_w) * base_up_prob + live_w * live_up_prob)), 1)
+            dn_prob = round(100.0 - up_prob, 1)
+
+            # Anchor Predicted Open STRICTLY to ACTUAL LIVE OPEN!
+            pred_o = actual_open
+            rem_frac = max(0.05, 1.0 - elapsed_frac)
+
+            # Expected Open-to-Close % blending historical gap-conditional O->C with prior setup
+            hist_o2c = 0.55 * gap_stats["cond_o2c"] + 0.45 * exp_ret
+            hist_target_c = actual_open * (1.0 + hist_o2c / 100.0)
+            # Remaining drift smoothly blends current live LTP toward conditional target + live momentum
+            mom_carry = (actual_ltp - actual_open) * (0.28 * rem_frac)
+            raw_pred_c = actual_ltp + (hist_target_c - actual_ltp) * (0.45 * rem_frac) + mom_carry
+
+            # Direction consistency while strictly respecting actual live candle reality
+            if up_prob >= 55.0:
+                direction, dir_code = "BULLISH (तेज़ी)", "BULL"
+                shape = "Green Continuation / Breakout Candle" if up_prob >= 60 else "Mild Green Candle"
+                min_bull_c = actual_ltp + actual_open * (max(0.04, (up_prob - 50.0) * 0.015 * rem_frac) / 100.0)
+                if actual_ltp >= actual_open:
+                    raw_pred_c = max(raw_pred_c, min_bull_c)
+            elif dn_prob >= 55.0:
+                direction, dir_code = "BEARISH (मंदी)", "BEAR"
+                shape = "Red Continuation / Breakdown Candle" if dn_prob >= 60 else "Mild Red Candle"
+                max_bear_c = actual_ltp - actual_open * (max(0.04, (dn_prob - 50.0) * 0.015 * rem_frac) / 100.0)
+                if actual_ltp <= actual_open:
+                    raw_pred_c = min(raw_pred_c, max_bear_c)
+            else:
+                direction, dir_code = "SIDEWAYS (रेंज-बाउंड)", "NEUTRAL"
+                shape = "Doji / Consolidation Candle"
+
+            pred_c = round_to_tick(max(eq_tick, raw_pred_c), eq_tick)
+
+            # Predicted High & Low MUST respect ALREADY-HIT Live High & Live Low + realistic remaining room & wick!
+            hist_o2h_px = actual_open * (1.0 + max(gap_stats["cond_o2h"], max(0.10, exp_hi)) / 100.0)
+            hist_o2l_px = actual_open * (1.0 + min(gap_stats["cond_o2l"], min(-0.10, exp_lo)) / 100.0)
+            rem_room = actual_ltp * (max(0.06, recent_atr * 0.42 * math.sqrt(rem_frac)) / 100.0)
+            uw_cushion = max(eq_tick, actual_open * (avg_uw_pct * 0.65 * math.sqrt(rem_frac) / 100.0))
+            dw_cushion = max(eq_tick, actual_open * (avg_dw_pct * 0.65 * math.sqrt(rem_frac) / 100.0))
+
+            proj_hi = max(actual_high, pred_o, pred_c + (uw_cushion if rem_frac > 0.12 else 0.0))
+            if hist_o2h_px > proj_hi:
+                proj_hi = min(hist_o2h_px, max(actual_high, actual_ltp) + rem_room * 1.8)
+            pred_h = round_to_tick(max(actual_high, pred_o, pred_c, proj_hi), eq_tick, mode="up")
+            if pred_c >= pred_h and rem_frac > 0.12:
+                pred_h = round_to_tick(pred_c + uw_cushion, eq_tick, mode="up")
+
+            proj_lo = min(actual_low, pred_o, pred_c - (dw_cushion if rem_frac > 0.12 else 0.0))
+            if hist_o2l_px < proj_lo:
+                proj_lo = max(hist_o2l_px, min(actual_low, actual_ltp) - rem_room * 1.8)
+            pred_l = round_to_tick(max(eq_tick, min(actual_low, pred_o, pred_c, proj_lo)), eq_tick, mode="down")
+            if pred_c <= pred_l and rem_frac > 0.12:
+                pred_l = round_to_tick(max(eq_tick, pred_c - dw_cushion), eq_tick, mode="down")
+
+            exp_ret = round(((pred_c - pred_o) / pred_o) * 100.0, 2) if pred_o > 0 else 0.0
+            vs_prev_pct = round(((pred_c - prev_c_price) / prev_c_price) * 100.0, 2) if prev_c_price > 0 else exp_ret
+            pred_3_price = round_to_tick(actual_ltp * (1.0 + exp_3bar / 100.0), eq_tick)
+
+            live_cal_info = {
+                "active": True,
+                "actual_open": actual_open,
+                "orig_predicted_open": orig_pred_o,
+                "open_was_adjusted": open_was_adjusted,
+                "open_gap_pct": round(open_gap_pct, 2),
+                "actual_high": actual_high,
+                "actual_low": actual_low,
+                "actual_ltp": actual_ltp,
+                "live_move_from_open_pct": round(live_move_pct, 2),
+                "vs_prev_close_pct": vs_prev_pct,
+                "elapsed_pct": round(elapsed_frac * 100.0, 1),
+                "gap_matched_samples": gap_stats["gap_matches"],
+                "prev_closed_pattern": pat_name,
+                "prev_closed_close_pos": close_pos,
+                "prev_closed_close": round_to_tick(prev_c_price, eq_tick),
+            }
         else:
-            direction, dir_code = "SIDEWAYS (रेंज-बाउंड)", "NEUTRAL"
-            shape = "Doji / Consolidation Candle"
+            # Market CLOSED -> Predict next upcoming candle from completed bars (with realistic wicks!)
+            up_prob = round(prior_up_prob, 1)
+            dn_prob = round(100.0 - up_prob, 1)
+            gap_stats = self._compute_gap_and_range_stats(completed_bars, 0.0)
+            uw_cushion = max(eq_tick, prev_c_price * (gap_stats["avg_up_wick_pct"] * 0.7 / 100.0))
+            dw_cushion = max(eq_tick, prev_c_price * (gap_stats["avg_dn_wick_pct"] * 0.7 / 100.0))
+
+            pred_o = orig_pred_o
+            pred_c = round_to_tick(prev_c_price * (1.0 + exp_ret / 100.0), eq_tick)
+            pred_h = round_to_tick(max(pred_o, pred_c, prev_c_price * (1.0 + max(0.15, exp_hi) / 100.0)), eq_tick, mode="up")
+            pred_l = round_to_tick(max(eq_tick, min(pred_o, pred_c, prev_c_price * (1.0 + min(-0.15, exp_lo) / 100.0))), eq_tick, mode="down")
+            pred_3_price = round_to_tick(prev_c_price * (1.0 + exp_3bar / 100.0), eq_tick)
+
+            if up_prob >= 55.0:
+                direction, dir_code = "BULLISH (तेज़ी)", "BULL"
+                shape = "Green Continuation / Breakout Candle" if up_prob >= 60 else "Mild Green Candle"
+                if exp_ret <= 0:
+                    exp_ret = round(max(0.25, (up_prob - 50.0) * 0.08), 2)
+                    pred_c = round_to_tick(prev_c_price * (1.0 + exp_ret / 100.0), eq_tick)
+                if pred_h <= pred_c:
+                    pred_h = round_to_tick(pred_c + uw_cushion, eq_tick, mode="up")
+            elif dn_prob >= 55.0:
+                direction, dir_code = "BEARISH (मंदी)", "BEAR"
+                shape = "Red Continuation / Breakdown Candle" if dn_prob >= 60 else "Mild Red Candle"
+                if exp_ret >= 0:
+                    exp_ret = round(-max(0.25, (dn_prob - 50.0) * 0.08), 2)
+                    pred_c = round_to_tick(prev_c_price * (1.0 + exp_ret / 100.0), eq_tick)
+                if pred_l >= pred_c:
+                    pred_l = round_to_tick(max(eq_tick, pred_c - dw_cushion), eq_tick, mode="down")
+            else:
+                direction, dir_code = "SIDEWAYS (रेंज-बाउंड)", "NEUTRAL"
+                shape = "Doji / Consolidation Candle"
 
         sample_factor = min(1.0, math.log10(max(1, total_matches) + 1) / 3.0)
         edge_factor = abs(up_prob - 50.0) / 50.0
-        confidence = round(min(92.0, max(28.0, 35.0 + sample_factor * 32.0 + edge_factor * 38.0)), 1)
+        live_bonus = (elapsed_frac * 8.0) if live_anchored else 0.0
+        confidence = round(min(94.0, max(28.0, 35.0 + sample_factor * 32.0 + edge_factor * 38.0 + live_bonus)), 1)
 
         tf_hindi = {
             "1m": "अगले 1 मिनट", "3m": "अगले 3 मिनट", "5m": "अगले 5 मिनट", "15m": "अगले 15 मिनट",
             "1h": "अगले 1 घंटे", "4h": "अगले 4 घंटे", "1d": "अगले ट्रेडिंग दिन", "1wk": "अगले सप्ताह",
         }.get(tf, tf)
+        tf_curr_hi = {
+            "1m": "चालू 1m कैंडल", "3m": "चालू 3m कैंडल", "5m": "चालू 5m कैंडल", "15m": "चालू 15m कैंडल",
+            "1h": "चालू 1h कैंडल", "4h": "चालू 4h कैंडल", "1d": "आज के लाइव डेली कैंडल", "1wk": "इस सप्ताह के लाइव कैंडल",
+        }.get(tf, f"चालू {tf} कैंडल")
 
-        explanation_hi = normalize_digits(
-            f"पिछले {total_matches} मिलते-जुलते ऐतिहासिक कैंडल्स ({source_lbl}) के अध्ययन के आधार पर: "
-            f"मौजूदा {tf} कैंडल '{pat_name}' है जो अपनी रेंज के {close_pos}% स्तर पर बंद हुआ है "
-            f"(Volume {meta['vol_ratio']}x, RSI {meta['rsi']})। "
-            f"ऐसी स्थिति में {tf_hindi} में {direction} की संभावना {max(up_prob, dn_prob)}% रही है "
-            f"(अनुमानित भाव: ₹{pred_c:.2f}, रेंज: ₹{pred_l:.2f} - ₹{pred_h:.2f})। "
-            f"अगले 3 कैंडल का अनुमानित लक्ष्य ₹{pred_3_price:.2f} ({exp_3bar:+.2f}%) दिख रहा है। "
-            f"[Verified AI स्कोर: F5 ML {conf['ml_up_prob'] if conf['ml_up_prob'] is not None else '--'}% | "
-            f"F2 Momentum {conf['mom_up_prob'] if conf['mom_up_prob'] is not None else '--'}% | "
-            f"F1 Candle {conf['candle_up_prob']}% → {conf['signal_grade']}]"
-        )
+        if live_anchored:
+            gap_note = (
+                f" (अनुमानित Open ₹{orig_pred_o:.2f} से {live_cal_info['open_gap_pct']:+.2f}% Gap — Actual Open पर Auto-Re-Calibrated)"
+                if live_cal_info["open_was_adjusted"]
+                else " (Actual Open लॉक)"
+            )
+            explanation_hi = normalize_digits(
+                f"⚡ LIVE मार्केट री-कैलिब्रेशन ({source_lbl}): {tf_curr_hi} का असली Open ₹{pred_o:.2f} है{gap_note}, "
+                f"अभी भाव ₹{live_cal_info['actual_ltp']:.2f} (रेंज ₹{live_cal_info['actual_low']:.2f}–₹{live_cal_info['actual_high']:.2f}, "
+                f"{live_cal_info['elapsed_pct']:.0f}% पूरा) चल रहा है। "
+                f"पीछे के सभी पूरे कैंडल्स (आखिरी क्लोज़्ड {tf}: '{pat_name}', Close {close_pos}%, Vol {meta['vol_ratio']}x, RSI {meta['rsi']}) "
+                f"और {total_matches} ऐतिहासिक पैटर्न + {live_cal_info['gap_matched_samples']} समान Open-Gap मामलों के विश्लेषण से: "
+                f"{direction} की संभावना {max(up_prob, dn_prob)}% है "
+                f"(सही अनुमानित Close: ₹{pred_c:.2f} [{exp_ret:+.2f}% vs Open], संभावित रेंज: ₹{pred_l:.2f} – ₹{pred_h:.2f})। "
+                f"[Verified AI: F5 ML {conf['ml_up_prob'] if conf['ml_up_prob'] is not None else '--'}% | "
+                f"F2 Mom {conf['mom_up_prob'] if conf['mom_up_prob'] is not None else '--'}% | "
+                f"F1 Candle {conf['candle_up_prob']}% → {conf['signal_grade']}]"
+            )
+        else:
+            explanation_hi = normalize_digits(
+                f"पिछले {total_matches} मिलते-जुलते ऐतिहासिक कैंडल्स ({source_lbl}) के अध्ययन के आधार पर: "
+                f"मौजूदा {tf} कैंडल '{pat_name}' है जो अपनी रेंज के {close_pos}% स्तर पर बंद हुआ है "
+                f"(Volume {meta['vol_ratio']}x, RSI {meta['rsi']})। "
+                f"ऐसी स्थिति में {tf_hindi} में {direction} की संभावना {max(up_prob, dn_prob)}% रही है "
+                f"(अनुमानित भाव: ₹{pred_c:.2f}, रेंज: ₹{pred_l:.2f} - ₹{pred_h:.2f})। "
+                f"अगले 3 कैंडल का अनुमानित लक्ष्य ₹{pred_3_price:.2f} ({exp_3bar:+.2f}%) दिख रहा है। "
+                f"[Verified AI स्कोर: F5 ML {conf['ml_up_prob'] if conf['ml_up_prob'] is not None else '--'}% | "
+                f"F2 Momentum {conf['mom_up_prob'] if conf['mom_up_prob'] is not None else '--'}% | "
+                f"F1 Candle {conf['candle_up_prob']}% → {conf['signal_grade']}]"
+            )
 
+        # Build recent table from completed bars + live forming bar clearly tagged as LIVE!
+        display_bars = list(completed_bars) + ([live_bar] if live_anchored and live_bar is not None else [])
         recent_table = []
-        for idx in range(max(0, len(bars) - 20), len(bars)):
-            b = bars[idx]
-            pb = bars[idx - 1] if idx > 0 else None
+        for idx in range(max(0, len(display_bars) - 20), len(display_bars)):
+            b = display_bars[idx]
+            pb = display_bars[idx - 1] if idx > 0 else None
+            is_live_row = bool(live_anchored and idx == len(display_bars) - 1)
             pn, cpos = classify_candle_pattern(b, pb)
+            if is_live_row:
+                pn = f"🔴 LIVE FORMING ({live_cal_info['elapsed_pct']:.0f}%)"
             dt_lbl = datetime.datetime.fromtimestamp(int(b["t"]), tz=IST).strftime(
-                "%d %b %H:%M" if tf in ("1m", "5m", "15m", "1h", "4h") else "%d %b %Y"
+                "%d %b %H:%M" if tf in ("1m", "3m", "5m", "15m", "1h", "4h") else "%d %b %Y"
             )
             recent_table.append({
-                "time": dt_lbl, "t": int(b["t"]), "o": b["o"], "h": b["h"],
-                "l": b["l"], "c": b["c"], "v": b["v"], "close_pos": cpos, "pattern": pn,
+                "time": dt_lbl, "t": int(b["t"]), "o": round(float(b["o"]), 2), "h": round(float(b["h"]), 2),
+                "l": round(float(b["l"]), 2), "c": round(float(b["c"]), 2), "v": int(b.get("v") or 0),
+                "close_pos": cpos, "pattern": pn, "is_live": is_live_row,
             })
 
         return {
@@ -964,6 +1610,9 @@ class CandleAIEngine:
             "symbol": symbol,
             "tf": tf,
             "data_source": source_lbl,
+            "market_open": is_open_flag,
+            "live_anchored": live_anchored,
+            "live_calibration": live_cal_info,
             "current_pattern": pat_name,
             "current_close_pos": close_pos,
             "current_meta": meta,
@@ -971,6 +1620,14 @@ class CandleAIEngine:
             "dir_code": dir_code,
             "up_prob": up_prob,
             "down_prob": dn_prob,
+            "three_class": {
+                "green_pct": round(up_prob * (1.0 - max(0.06, min(0.32, 0.30 - abs(up_prob - 50.0) * 0.008))), 1),
+                "red_pct": round(dn_prob * (1.0 - max(0.06, min(0.32, 0.30 - abs(up_prob - 50.0) * 0.008))), 1),
+                "sideways_pct": round(100.0 - round(up_prob * (1.0 - max(0.06, min(0.32, 0.30 - abs(up_prob - 50.0) * 0.008))), 1) - round(dn_prob * (1.0 - max(0.06, min(0.32, 0.30 - abs(up_prob - 50.0) * 0.008))), 1), 1),
+            },
+            "vwap_dist_pct": self.compute_vwap_dist_pct(display_bars, tf),
+            "mtf_trend": self.compute_mtf_ema20_score(symbol),
+            "auto_verify": self._record_and_verify_prediction(symbol, tf, completed_bars, dir_code, pred_c),
             "ml_up_prob": conf["ml_up_prob"],
             "mom_up_prob": conf["mom_up_prob"],
             "candle_up_prob": conf["candle_up_prob"],
@@ -987,10 +1644,37 @@ class CandleAIEngine:
                 "open": pred_o, "high": pred_h, "low": pred_l, "close": pred_c, "shape": shape,
             },
             "explanation_hi": explanation_hi,
-            "chart_bars": bars[-120:],
+            "chart_bars": display_bars[-120:],
             "recent_table": recent_table[::-1],
-            "anomalies": self.anomaly_lessons.get(symbol) or [],
+            "anomalies": self._clean_anomalies_hindi(symbol),
         }
+
+    def _clean_anomalies_hindi(self, symbol: str) -> list[dict]:
+        """Strips raw markdown (**...**) and auto-translates legacy English anomaly lessons into clean Hindi!"""
+        items = self.anomaly_lessons.get(symbol) or []
+        if not items:
+            return []
+        changed = False
+        cleaned = []
+        for a in items:
+            item = dict(a)
+            txt = str(item.get("reason_hi") or "").strip()
+            no_md = re.sub(r"\*\*?", "", txt).replace("#", "").strip()
+            if no_md != txt:
+                txt = no_md
+                changed = True
+            has_hi = any("\u0900" <= ch <= "\u097f" for ch in txt)
+            if txt and not has_hi:
+                tr = translate_to_hindi(txt)
+                if tr and tr != txt:
+                    txt = tr
+                    changed = True
+            item["reason_hi"] = normalize_digits(txt)
+            cleaned.append(item)
+        if changed:
+            with self._lock:
+                self.anomaly_lessons[symbol] = cleaned
+        return cleaned
 
     def get_daily_ml_signal(self, symbol: str) -> dict:
         """Ultra-fast (<1ms) verified F5_ML + F2_Momentum check for main Scanner ranking."""
@@ -1010,11 +1694,14 @@ class CandleAIEngine:
 
     def get_multi_tf_outlook(self, symbol: str) -> dict:
         out = {}
+        _, is_open = get_last_nse_market_close()
+        live_q = self._fetch_live_ohlc_snapshot(symbol) if is_open else None
         for tf in ("5m", "1h", "4h", "1d"):
-            bars = self.load_cached_candles(symbol, tf)
-            if len(bars) < 15:
-                bars, _ = self.fetch_historical_candles(symbol, tf=tf, stage="3m" if tf != "1d" else "1y", use_cache_if_fresh_sec=900)
-            pred = self.predict_next_candle(symbol, tf=tf, bars=bars)
+            fresh_sec = (30 if tf == "5m" else 60) if is_open else 900
+            bars, _ = self.fetch_historical_candles(
+                symbol, tf=tf, stage="3m" if tf != "1d" else "1y", use_cache_if_fresh_sec=fresh_sec
+            )
+            pred = self.predict_next_candle(symbol, tf=tf, bars=bars, live_quote=live_q)
             if pred.get("ok"):
                 out[tf] = {
                     "direction": pred["direction"],

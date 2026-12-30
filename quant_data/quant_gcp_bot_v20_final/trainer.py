@@ -34,7 +34,7 @@ def _is_verified_trade_row(r: dict) -> bool:
     """AUDIT FIX #10/#13: Exclude estimated/unverified trades from AI accuracy & weight calibration."""
     ps = str(r.get("price_source") or "").upper()
     qs = str(r.get("quote_status") or "").upper()
-    if "EST" in ps or "ESTIMATED" in qs or "UNAVAILABLE" in qs:
+    if "EST" in ps or "ESTIMATED" in qs or "UNAVAILABLE" in qs or "INCOMPLETE" in qs:
         return False
     return True
 

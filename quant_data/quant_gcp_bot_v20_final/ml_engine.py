@@ -36,21 +36,23 @@ def compute_rsi(closes: np.ndarray, period: int = 14) -> np.ndarray:
     return rsis
 
 
-def extract_latest_features(bars: list[dict], bars_1h: list[dict] | None = None) -> dict | None:
-    """Computes the exact 12 causal features from the latest candle (requires >= 22 bars)."""
-    if not bars or len(bars) < 22:
+def extract_features_at_index(
+    opens: np.ndarray,
+    highs: np.ndarray,
+    lows: np.ndarray,
+    closes: np.ndarray,
+    vols: np.ndarray,
+    ema9: np.ndarray,
+    ema21: np.ndarray,
+    rsi14: np.ndarray,
+    i: int,
+) -> dict | None:
+    """
+    v26 UNIFIED Feature Extractor — used IDENTICALLY in BOTH Training & Live Inference!
+    Guarantees ZERO train-serve skew (fixes v25 `intraday_bias` mismatch).
+    """
+    if i < 21 or i >= len(closes):
         return None
-    opens = np.array([float(b["o"]) for b in bars], dtype=np.float64)
-    highs = np.array([float(b["h"]) for b in bars], dtype=np.float64)
-    lows = np.array([float(b["l"]) for b in bars], dtype=np.float64)
-    closes = np.array([float(b["c"]) for b in bars], dtype=np.float64)
-    vols = np.array([float(b.get("v", 0) or 0) for b in bars], dtype=np.float64)
-
-    ema9 = compute_ema(closes, 9)
-    ema21 = compute_ema(closes, 21)
-    rsi14 = compute_rsi(closes, 14)
-
-    i = len(bars) - 1
     c, o, h, l, v = closes[i], opens[i], highs[i], lows[i], vols[i]
     if c <= 0 or o <= 0:
         return None
@@ -71,14 +73,11 @@ def extract_latest_features(bars: list[dict], bars_1h: list[dict] | None = None)
     lo20 = float(np.min(lows[i - 19 : i + 1]))
     pos20 = (c - lo20) / max(hi20 - lo20, 1e-6)
 
-    intraday_bias = (close_pos - 50.0) / 50.0
-    if bars_1h and len(bars_1h) >= 2:
-        last_hb = bars_1h[-1]
-        prev_hb = bars_1h[-2]
-        rng_h = max(float(last_hb["h"]) - float(last_hb["l"]), 1e-6)
-        cpos_h = (float(last_hb["c"]) - float(last_hb["l"])) / rng_h
-        ret_2h = ((float(last_hb["c"]) - float(prev_hb["o"])) / max(float(prev_hb["o"]), 1e-6)) * 100.0
-        intraday_bias = (cpos_h - 0.5) * 2.0 + max(-1.0, min(1.0, ret_2h / 1.5))
+    # Consistent 12th feature: daily range expansion vs 14-day average range (identical in train & live!)
+    prev_ranges = (highs[max(0, i - 14) : i] - lows[max(0, i - 14) : i]) / np.maximum(closes[max(0, i - 14) : i], 1e-6)
+    avg_rng_pct = float(np.mean(prev_ranges)) if len(prev_ranges) > 0 else 0.02
+    curr_rng_pct = rng / max(c, 1e-6)
+    range_expansion = (curr_rng_pct / max(avg_rng_pct, 1e-4)) - 1.0
 
     return {
         "close_pos": close_pos,
@@ -93,11 +92,28 @@ def extract_latest_features(bars: list[dict], bars_1h: list[dict] | None = None)
         "ema_gap": ema_gap,
         "dist_ema21": dist_ema21,
         "pos20": pos20,
-        "intraday_bias": intraday_bias,
+        "range_expansion": range_expansion,
     }
 
 
+def extract_latest_features(bars: list[dict], bars_1h: list[dict] | None = None) -> dict | None:
+    """Computes the exact 12 causal features from the latest candle (requires >= 22 bars)."""
+    if not bars or len(bars) < 22:
+        return None
+    opens = np.array([float(b["o"]) for b in bars], dtype=np.float64)
+    highs = np.array([float(b["h"]) for b in bars], dtype=np.float64)
+    lows = np.array([float(b["l"]) for b in bars], dtype=np.float64)
+    closes = np.array([float(b["c"]) for b in bars], dtype=np.float64)
+    vols = np.array([float(b.get("v", 0) or 0) for b in bars], dtype=np.float64)
+
+    ema9 = compute_ema(closes, 9)
+    ema21 = compute_ema(closes, 21)
+    rsi14 = compute_rsi(closes, 14)
+    return extract_features_at_index(opens, highs, lows, closes, vols, ema9, ema21, rsi14, len(bars) - 1)
+
+
 def feature_vector(r: dict) -> list[float]:
+    rexp = float(r.get("range_expansion", r.get("intraday_bias", 0.0)))
     return [
         (r["close_pos"] - 50.0) / 50.0,
         max(-5.0, min(5.0, r["body_pct"])) / 5.0,
@@ -110,12 +126,12 @@ def feature_vector(r: dict) -> list[float]:
         max(-5.0, min(5.0, r["ema_gap"])) / 5.0,
         max(-8.0, min(8.0, r["dist_ema21"])) / 8.0,
         (r["pos20"] - 0.5) * 2.0,
-        max(-2.0, min(2.0, r["intraday_bias"])) / 2.0,
+        max(-2.0, min(2.0, rexp)) / 2.0,
     ]
 
 
 def compute_f2_momentum_prob(r: dict) -> float:
-    """Verified F2_Momentum_EMA breakout scorer (Top-5 Acc 58.89%, +12.68% Dec Holdout)."""
+    """EMA + Close-Position + Volume-Return + RSI momentum scorer."""
     s = 0.0
     s += 0.30 if r["ema_gap"] > 0.25 else (-0.30 if r["ema_gap"] < -0.25 else 0.0)
     s += 0.25 if r["close_pos"] >= 65 else (-0.25 if r["close_pos"] <= 35 else 0.0)
@@ -126,10 +142,11 @@ def compute_f2_momentum_prob(r: dict) -> float:
 
 class VerifiedMLEngine:
     """
-    Production F5_ML_Weighted + F2_Momentum_EMA Confluence Engine:
-    - Loads trained weights automatically from `quant_data/best_formula_config.json` (or trains directly from `candles/*.json`).
-    - Backtested on 132 NSE stocks (27,318 train rows -> 2,376 blind Dec 2026 rows):
-      F5_ML_Weighted achieved 56.65% All Acc, 71.43% High-Confidence Acc, and 4.50 Profit Factor!
+    v26 Honest Walk-Forward Validated ML Engine:
+    - Exact 100% parity between training features and live inference features (ZERO train-serve skew).
+    - Computes blind chronological Out-of-Sample (OOS) accuracy on the last 20% of dates.
+    - If OOS accuracy < 52.0% (no statistical edge over coin-flip), sets `has_real_edge = False`
+      and automatically zeroes `score_bonus` so weak ML never corrupts scanner rankings!
     """
 
     def __init__(self, store):
@@ -138,11 +155,23 @@ class VerifiedMLEngine:
         self.b: float = 0.0
         self.mu: np.ndarray | None = None
         self.sd: np.ndarray | None = None
-        self.meta: dict = {"trained_rows": 0, "trained_stocks": 0, "updated_ist": "Not trained"}
+        self.meta: dict = {
+            "trained_rows": 0,
+            "trained_stocks": 0,
+            "oos_rows": 0,
+            "oos_accuracy_pct": 0.0,
+            "oos_hiconf_accuracy_pct": 0.0,
+            "has_real_edge": False,
+            "feature_schema": "v26_unified",
+            "updated_ist": "Not trained",
+        }
         self.load_weights()
 
     def is_ready(self) -> bool:
         return self.w is not None and self.mu is not None and self.sd is not None and len(self.w) == 12
+
+    def has_verified_edge(self) -> bool:
+        return bool(self.is_ready() and self.meta.get("has_real_edge") is True and float(self.meta.get("oos_accuracy_pct") or 0.0) >= 52.0)
 
     def load_weights(self) -> bool:
         cfg = self.store.load_json("best_formula_config.json", {})
@@ -157,10 +186,19 @@ class VerifiedMLEngine:
             self.b = float(mw.get("b", 0.0))
             self.mu = np.array(mu, dtype=np.float64)
             self.sd = np.array(sd, dtype=np.float64)
+            oos_acc = float(cfg.get("oos_accuracy_pct") or 0.0)
+            schema = str(cfg.get("feature_schema") or "legacy")
+            # Legacy pre-v26 weights without verified OOS validation are treated as unverified (no bonus)!
+            has_edge = bool(schema == "v26_unified" and oos_acc >= 52.0)
             self.meta = {
                 "trained_rows": int(cfg.get("trained_rows") or cfg.get("stocks_tested", 0) * 200),
                 "trained_stocks": int(cfg.get("stocks_tested") or 0),
-                "updated_ist": cfg.get("updated_ist") or cfg.get("cutoff_date") or "Loaded from backtest",
+                "oos_rows": int(cfg.get("oos_rows") or 0),
+                "oos_accuracy_pct": round(oos_acc, 2),
+                "oos_hiconf_accuracy_pct": round(float(cfg.get("oos_hiconf_accuracy_pct") or 0.0), 2),
+                "has_real_edge": has_edge,
+                "feature_schema": schema,
+                "updated_ist": cfg.get("updated_ist") or cfg.get("cutoff_date") or "Loaded",
             }
             return True
         return False
@@ -173,17 +211,12 @@ class VerifiedMLEngine:
         return 1.0 / (1.0 + math.exp(-z))
 
     def evaluate_confluence(self, bars: list[dict], candle_up_prob_0_1: float, bars_1h: list[dict] | None = None) -> dict:
-        """
-        Combines:
-        - F5_ML_Weighted (Primary: 71.43% HiConf / PF 4.50)
-        - F2_Momentum_EMA (Top-5 Breakout Confirmation: 58.89% Top-5 Acc)
-        - F1_CandleAI (Historical candle anatomy)
-        """
-        feat = extract_latest_features(bars, bars_1h=bars_1h)
+        feat = extract_latest_features(bars, bars_1h=None)
         if not feat:
             up_p = round(candle_up_prob_0_1 * 100.0, 1)
             return {
                 "ml_ready": False,
+                "ml_has_edge": False,
                 "ml_up_prob": None,
                 "mom_up_prob": None,
                 "candle_up_prob": up_p,
@@ -195,44 +228,56 @@ class VerifiedMLEngine:
 
         mom_p = compute_f2_momentum_prob(feat)
         ml_p = self.predict_f5_ml_prob(feat)
+        has_edge = self.has_verified_edge()
 
         if ml_p is not None:
-            # High-confidence F5_ML zone (>=57% or <=43%) gets stronger primary weight!
-            ml_hiconf_bull = ml_p >= 0.57
-            ml_hiconf_bear = ml_p <= 0.43
-            mom_bull = mom_p >= 0.58
-            mom_bear = mom_p <= 0.42
+            ml_hiconf_bull = ml_p >= 0.55
+            ml_hiconf_bear = ml_p <= 0.45
+            mom_bull = mom_p >= 0.56
+            mom_bear = mom_p <= 0.44
 
-            if ml_hiconf_bull or ml_hiconf_bear:
-                final_p = 0.72 * ml_p + 0.18 * mom_p + 0.10 * candle_up_prob_0_1
-            else:
-                final_p = 0.60 * ml_p + 0.25 * mom_p + 0.15 * candle_up_prob_0_1
+            if has_edge:
+                if ml_hiconf_bull or ml_hiconf_bear:
+                    final_p = 0.65 * ml_p + 0.25 * mom_p + 0.10 * candle_up_prob_0_1
+                else:
+                    final_p = 0.50 * ml_p + 0.35 * mom_p + 0.15 * candle_up_prob_0_1
 
-            if ml_hiconf_bull and mom_bull:
-                grade, gcode, bonus = "🔥 A+ PRO BUY (ML+MOM)", "A_PLUS_BUY", 16.0
-            elif ml_hiconf_bear and mom_bear:
-                grade, gcode, bonus = "🔥 A+ PRO SELL (ML+MOM)", "A_PLUS_SELL", 16.0
-            elif ml_hiconf_bull:
-                grade, gcode, bonus = "✅ ML STRONG BUY", "ML_BUY", 11.0
-            elif ml_hiconf_bear:
-                grade, gcode, bonus = "✅ ML STRONG SELL", "ML_SELL", 11.0
-            elif mom_p >= 0.66 and ml_p >= 0.50:
-                grade, gcode, bonus = "⚡ MOM BREAKOUT BUY", "MOM_BUY", 7.0
-            elif mom_p <= 0.34 and ml_p <= 0.50:
-                grade, gcode, bonus = "⚡ MOM BREAKDOWN SELL", "MOM_SELL", 7.0
+                if ml_hiconf_bull and mom_bull:
+                    grade, gcode, bonus = "🔥 A+ PRO BUY (ML+MOM)", "A_PLUS_BUY", 12.0
+                elif ml_hiconf_bear and mom_bear:
+                    grade, gcode, bonus = "🔥 A+ PRO SELL (ML+MOM)", "A_PLUS_SELL", 12.0
+                elif ml_hiconf_bull:
+                    grade, gcode, bonus = "✅ ML STRONG BUY", "ML_BUY", 8.0
+                elif ml_hiconf_bear:
+                    grade, gcode, bonus = "✅ ML STRONG SELL", "ML_SELL", 8.0
+                elif mom_p >= 0.66 and ml_p >= 0.50:
+                    grade, gcode, bonus = "⚡ MOM BREAKOUT BUY", "MOM_BUY", 6.0
+                elif mom_p <= 0.34 and ml_p <= 0.50:
+                    grade, gcode, bonus = "⚡ MOM BREAKDOWN SELL", "MOM_SELL", 6.0
+                else:
+                    grade, gcode, bonus = "⏸ NEUTRAL / WAIT", "NEUTRAL", 0.0
             else:
-                grade, gcode, bonus = "⏸ NEUTRAL / WAIT", "NEUTRAL", 0.0
+                # Honest guard: when OOS accuracy < 52%, ML gets ZERO score bonus (won't bias rankings!)
+                final_p = 0.55 * mom_p + 0.25 * candle_up_prob_0_1 + 0.20 * ml_p
+                bonus = 0.0
+                if mom_p >= 0.66:
+                    grade, gcode = "⚡ MOM BUY (ML Low-Edge)", "MOM_BUY"
+                elif mom_p <= 0.34:
+                    grade, gcode = "⚡ MOM SELL (ML Low-Edge)", "MOM_SELL"
+                else:
+                    grade, gcode = "⏸ NEUTRAL (ML Low-Edge)", "NEUTRAL"
         else:
             final_p = 0.55 * mom_p + 0.45 * candle_up_prob_0_1
             if mom_p >= 0.68:
-                grade, gcode, bonus = "⚡ MOM BUY (Train ML)", "MOM_BUY", 5.0
+                grade, gcode, bonus = "⚡ MOM BUY (Train ML)", "MOM_BUY", 4.0
             elif mom_p <= 0.32:
-                grade, gcode, bonus = "⚡ MOM SELL (Train ML)", "MOM_SELL", 5.0
+                grade, gcode, bonus = "⚡ MOM SELL (Train ML)", "MOM_SELL", 4.0
             else:
                 grade, gcode, bonus = "⏸ NEUTRAL", "NEUTRAL", 0.0
 
         return {
             "ml_ready": ml_p is not None,
+            "ml_has_edge": has_edge,
             "ml_up_prob": round(ml_p * 100.0, 1) if ml_p is not None else None,
             "mom_up_prob": round(mom_p * 100.0, 1),
             "candle_up_prob": round(candle_up_prob_0_1 * 100.0, 1),
@@ -244,11 +289,12 @@ class VerifiedMLEngine:
 
     def retrain_from_candles_dir(self, candles_dir: Path, sync_github: bool = True) -> dict:
         """
-        Re-trains F5_ML_Weighted across ALL 1-year `1d` (+ `1h`) candles in `quant_data/candles/*.json`
-        in ~1-2 seconds using pure NumPy and saves weights to `quant_data/best_formula_config.json` + GitHub!
+        v26 Walk-Forward Validated Trainer:
+        - Uses the EXACT same `extract_features_at_index()` as live inference (0% train-serve skew!).
+        - Chronological 80% Train / 20% Blind Out-of-Sample Test split per stock so reported accuracy is 100% honest!
         """
-        X_rows = []
-        y_rows = []
+        X_train_rows, y_train_rows = [], []
+        X_test_rows, y_test_rows = [], []
         stocks_used = 0
 
         for fp in sorted(candles_dir.glob("*.json")):
@@ -278,65 +324,81 @@ class VerifiedMLEngine:
                 ema21 = compute_ema(closes, 21)
                 rsi14 = compute_rsi(closes, 14)
 
+                split_idx = max(25, int(21 + (n - 22) * 0.80))
                 stocks_used += 1
                 for i in range(21, n - 1):
-                    c, o, h, l, v = closes[i], opens[i], highs[i], lows[i], vols[i]
-                    if c <= 0 or o <= 0:
+                    feat = extract_features_at_index(opens, highs, lows, closes, vols, ema9, ema21, rsi14, i)
+                    if not feat:
                         continue
-                    rng = max(h - l, 1e-6)
-                    cpos = max(0.0, min(100.0, ((c - l) / rng) * 100.0))
-                    avg_v = float(np.mean(vols[max(0, i - 14) : i]))
-                    hi20 = float(np.max(highs[i - 19 : i + 1]))
-                    lo20 = float(np.min(lows[i - 19 : i + 1]))
-                    feat = {
-                        "close_pos": cpos,
-                        "body_pct": ((c - o) / o) * 100.0,
-                        "ret1": ((c - closes[i - 1]) / max(closes[i - 1], 1e-6)) * 100.0,
-                        "ret3": ((c - closes[i - 3]) / max(closes[i - 3], 1e-6)) * 100.0,
-                        "ret5": ((c - closes[i - 5]) / max(closes[i - 5], 1e-6)) * 100.0,
-                        "vol_ratio": (v / avg_v) if avg_v > 0 else 1.0,
-                        "rsi": float(rsi14[i]),
-                        "upper_wick": ((h - max(o, c)) / rng) * 100.0,
-                        "lower_wick": ((min(o, c) - l) / rng) * 100.0,
-                        "ema_gap": ((ema9[i] - ema21[i]) / max(ema21[i], 1e-6)) * 100.0,
-                        "dist_ema21": ((c - ema21[i]) / max(ema21[i], 1e-6)) * 100.0,
-                        "pos20": (c - lo20) / max(hi20 - lo20, 1e-6),
-                        "intraday_bias": (cpos - 50.0) / 50.0,
-                    }
-                    X_rows.append(feature_vector(feat))
-                    y_rows.append(1.0 if closes[i + 1] > c else 0.0)
+                    fv = feature_vector(feat)
+                    lbl = 1.0 if closes[i + 1] > closes[i] else 0.0
+                    if i < split_idx:
+                        X_train_rows.append(fv)
+                        y_train_rows.append(lbl)
+                    else:
+                        X_test_rows.append(fv)
+                        y_test_rows.append(lbl)
             except Exception:
                 continue
 
-        if len(X_rows) < 100:
-            return {"ok": False, "message": f"ML ट्रेनिंग के लिए पर्याप्त 1Y डेली कैंडल्स नहीं मिले ({len(X_rows)} rows)।"}
+        if len(X_train_rows) < 80:
+            return {"ok": False, "message": f"ML ट्रेनिंग के लिए पर्याप्त 1Y डेली कैंडल्स नहीं मिले ({len(X_train_rows)} rows)।"}
 
-        X = np.array(X_rows, dtype=np.float64)
-        y = np.array(y_rows, dtype=np.float64)
-        mu = np.mean(X, axis=0)
-        sd = np.std(X, axis=0) + 1e-6
-        Xn = (X - mu) / sd
-        n, d = Xn.shape
+        X_tr = np.array(X_train_rows, dtype=np.float64)
+        y_tr = np.array(y_train_rows, dtype=np.float64)
+        mu = np.mean(X_tr, axis=0)
+        sd = np.std(X_tr, axis=0) + 1e-6
+        Xn_tr = (X_tr - mu) / sd
+        n_tr, d = Xn_tr.shape
         w = np.zeros(d, dtype=np.float64)
         b = 0.0
         for _ in range(400):
-            z = np.clip(Xn @ w + b, -20.0, 20.0)
+            z = np.clip(Xn_tr @ w + b, -20.0, 20.0)
             p = 1.0 / (1.0 + np.exp(-z))
-            err = p - y
-            w -= 0.08 * ((Xn.T @ err) / n + 0.03 * w)
+            err = p - y_tr
+            w -= 0.08 * ((Xn_tr.T @ err) / n_tr + 0.05 * w)
             b -= 0.08 * float(np.mean(err))
 
+        # Blind Out-of-Sample evaluation (last 20% chronological dates!)
+        oos_acc = 0.0
+        oos_hi_acc = 0.0
+        n_te = len(X_test_rows)
+        if n_te >= 20:
+            X_te = (np.array(X_test_rows, dtype=np.float64) - mu) / sd
+            y_te = np.array(y_test_rows, dtype=np.float64)
+            p_te = 1.0 / (1.0 + np.exp(-np.clip(X_te @ w + b, -20.0, 20.0)))
+            preds = (p_te >= 0.5).astype(np.float64)
+            oos_acc = round(float(np.mean(preds == y_te)) * 100.0, 2)
+            hi_mask = (p_te >= 0.55) | (p_te <= 0.45)
+            if int(np.sum(hi_mask)) >= 5:
+                oos_hi_acc = round(float(np.mean(preds[hi_mask] == y_te[hi_mask])) * 100.0, 2)
+
+        has_edge = bool(oos_acc >= 52.0)
         self.w, self.b, self.mu, self.sd = w, b, mu, sd
         ts = datetime.datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
-        self.meta = {"trained_rows": int(n), "trained_stocks": stocks_used, "updated_ist": ts}
+        self.meta = {
+            "trained_rows": int(n_tr),
+            "trained_stocks": stocks_used,
+            "oos_rows": int(n_te),
+            "oos_accuracy_pct": oos_acc,
+            "oos_hiconf_accuracy_pct": oos_hi_acc,
+            "has_real_edge": has_edge,
+            "feature_schema": "v26_unified",
+            "updated_ist": ts,
+        }
 
         existing = self.store.load_json("best_formula_config.json", {})
         if not isinstance(existing, dict):
             existing = {}
         existing.update({
-            "winner_formula": "F5_ML_Weighted + F2_Momentum_EMA Confluence",
+            "winner_formula": "v26 Unified Walk-Forward ML",
+            "feature_schema": "v26_unified",
             "stocks_tested": stocks_used,
-            "trained_rows": int(n),
+            "trained_rows": int(n_tr),
+            "oos_rows": int(n_te),
+            "oos_accuracy_pct": oos_acc,
+            "oos_hiconf_accuracy_pct": oos_hi_acc,
+            "has_real_edge": has_edge,
             "updated_ist": ts,
             "ml_weights": {
                 "w": [round(float(x), 5) for x in w.tolist()],
@@ -349,12 +411,17 @@ class VerifiedMLEngine:
             "best_formula_config.json",
             existing,
             sync_github=sync_github,
-            commit_msg=f"chore(ml): retrain verified F5_ML weights on {stocks_used} stocks ({n} rows) [skip ci]",
+            commit_msg=f"chore(ml): walk-forward retrain v26 OOS {oos_acc}% on {stocks_used} stocks [skip ci]",
         )
+        edge_note = "✅ Verified Edge" if has_edge else "⚠️ Low Edge (<52%) — Score Bonus OFF (Safe)"
         return {
             "ok": True,
             "stocks": stocks_used,
-            "rows": int(n),
+            "rows": int(n_tr),
+            "oos_rows": int(n_te),
+            "oos_accuracy_pct": oos_acc,
+            "oos_hiconf_accuracy_pct": oos_hi_acc,
+            "has_real_edge": has_edge,
             "updated_ist": ts,
-            "message": f"✅ F5_ML_Weighted ({stocks_used} स्टॉक्स, {n} कैंडल्स) ट्रेन होकर GitHub पर सेव हो गया!",
+            "message": f"ML ट्रेन हुआ ({stocks_used} स्टॉक्स) | Blind OOS Accuracy: {oos_acc}% (HiConf: {oos_hi_acc}%) — {edge_note}",
         }
