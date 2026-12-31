@@ -1,7 +1,7 @@
 {
   "capital": 25000.0,
   "paper_mode": true,
-  "paper_min_score": 35.0,
+  "paper_min_score": 55.0,
   "paper_max_positions": 20,
   "paper_risk_pct": 5.0,
   "paper_daily_loss_pct": 15.0,
