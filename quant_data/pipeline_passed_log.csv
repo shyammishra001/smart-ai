@@ -1,3 +1,4 @@
 date_ist,time_ist,symbol,strike,segment,direction,ltp,entry,sl,target,score,ml_up_prob,mtf_score,rsi_14,rvol,nifty_trend,nifty_chg_pct,reasons
 2026-12-31,15:11:24 IST,ULTRACEMCO,ULTRACEMCO-Jan2027-11300-PE,FO,PE,11577.0,148.05,135.8,176.8,81.6,48.8,-1.0,32.4,2.7,NEUTRAL,-0.19,"Vol 2.7x, Move -3.48%, RSI 32"
 2026-12-31,15:11:25 IST,NATIONALUM,NATIONALUM-Jan2027-275-PE,FO,PE,282.3,6.0,5.3,7.65,75.5,52.6,-1.0,36.5,4.46,NEUTRAL,-0.19,"Vol 4.5x, Move +4.00%"
+2026-12-31,15:11:26 IST,BAJAJ-AUTO,BAJAJ-AUTO-Jan2027-11100-CE,FO,CE,10687.0,133.7,123.0,158.85,75.1,46.9,0.7,64.5,2.25,NEUTRAL,-0.19,"Vol 2.2x, Move +2.76%, RSI 64, Near Day High"
