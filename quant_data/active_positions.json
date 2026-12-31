@@ -21,9 +21,9 @@
     "reconciliation_required": false,
     "score": 66.9,
     "underlying_entry_ltp": 3099.4,
-    "underlying_ltp": 3128.6,
+    "underlying_ltp": 3127.7,
     "entry_spot": 3099.4,
-    "current_spot": 3128.6,
+    "current_spot": 3127.7,
     "planned_entry": 27.3,
     "entry": 27.3,
     "current_price": 27.3,
@@ -79,9 +79,9 @@
     "reconciliation_required": false,
     "score": 65.1,
     "underlying_entry_ltp": 215.4,
-    "underlying_ltp": 215.92,
+    "underlying_ltp": 215.9,
     "entry_spot": 215.4,
-    "current_spot": 215.92,
+    "current_spot": 215.9,
     "planned_entry": 2.3,
     "entry": 2.3,
     "current_price": 2.25,
@@ -112,7 +112,7 @@
     "paper_profile": "STRICT",
     "reasons": "Vol 2.2x, Move -1.85%, RSI 37, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 2250, Risk ₹524.31/2.0972%, Net RR 1:1.79)",
-    "est_charges": 35.05,
-    "net_pnl": -260.05
+    "est_charges": 35.23,
+    "net_pnl": -147.73
   }
 }
