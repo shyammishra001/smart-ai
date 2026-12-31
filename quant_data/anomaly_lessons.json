@@ -3860,5 +3860,21 @@
       "close": 1149.7,
       "reason_hi": "Hindalco shares surged due to a record quarterly profit of ₹7,013 crore driven by high aluminium prices and a strong performance from its subsidiary, Novelis, alongside a bullish upgrade from JPMorgan. \n\n**Trader’s Lesson:** Institutional upgrades (like JPMorgan’s \"overweight\" rating) combined with strong fundamental e"
     }
+  ],
+  "HINDZINC": [
+    {
+      "date": "2026-11-05",
+      "change_pct": 3.74,
+      "prev_day_pct": 4.49,
+      "close": 570.75,
+      "reason_hi": "Hindustan Zinc's stock rose because strong global zinc and silver prices, driven by tight supplies and falling inventories, improved the company’s earnings outlook. Lesson for traders: Monitor commodity price trends and inventory levels, as they directly impact the profitability and stock performance of raw material producers."
+    },
+    {
+      "date": "2026-11-18",
+      "change_pct": -4.18,
+      "prev_day_pct": -0.04,
+      "close": 527.0,
+      "reason_hi": "Hindustan Zinc’s stock fell due to broader weakness in the Nifty Metal sector, which triggered a period of consolidation across the industry. Lesson: Always monitor sector-wide trends, as individual stocks often move in sympathy with their industry index regardless of company-specific news."
+    }
   ]
 }
