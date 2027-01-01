@@ -12,7 +12,7 @@
   "live_risk_pct": 3.0,
   "live_daily_loss_pct": 8.0,
   "live_auto_trade": false,
-  "trade_segment": "EQ",
+  "trade_segment": "FO",
   "custom_min_delta": 0.0,
   "paper_default_lots": 1,
   "live_default_lots": 1
