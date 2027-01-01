@@ -21,9 +21,9 @@
     "reconciliation_required": false,
     "score": 77.2,
     "underlying_entry_ltp": 186.65,
-    "underlying_ltp": 187.01,
+    "underlying_ltp": 187.04,
     "entry_spot": 186.65,
-    "current_spot": 187.01,
+    "current_spot": 187.04,
     "planned_entry": 5.75,
     "entry": 5.75,
     "current_price": 5.4,
@@ -54,8 +54,8 @@
     "paper_profile": "FLEXIBLE",
     "reasons": "Vol 1.5x, Move -7.67%, RSI 31, Near Day Low",
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
-    "est_charges": 47.62,
-    "net_pnl": -817.62,
+    "est_charges": 47.78,
+    "net_pnl": -721.53,
     "peak_price": 5.75
   }
 }
