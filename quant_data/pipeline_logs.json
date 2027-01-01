@@ -1,26 +1,6 @@
 [
   {
-    "time": "14:52:18 IST",
-    "symbol": "DELHIVERY",
-    "strike": "DELHIVERY-Jan2027-420-PE",
-    "score": 100.0,
-    "stage1_find": "COOLDOWN",
-    "stage2_news": "SKIP",
-    "stage3_tech": "SKIP",
-    "stage4_risk": "BLOCK (MAX_2_TRADES_TODAY (DELHIVERY))",
-    "decision": "SKIP",
-    "news_note": "MAX_2_TRADES_TODAY (DELHIVERY)",
-    "risk_result": {
-      "approved": false,
-      "reason": "MAX_2_TRADES_TODAY (DELHIVERY)",
-      "quantity": 0,
-      "planned_loss": 0,
-      "capital_risk_pct": 0,
-      "risk_reward": 0
-    }
-  },
-  {
-    "time": "14:52:18 IST",
+    "time": "14:54:03 IST",
     "symbol": "EICHERMOT",
     "strike": "EICHERMOT-Jan2027-9200-CE",
     "score": 100.0,
@@ -40,7 +20,27 @@
     }
   },
   {
-    "time": "14:52:18 IST",
+    "time": "14:54:03 IST",
+    "symbol": "DELHIVERY",
+    "strike": "DELHIVERY-Jan2027-420-PE",
+    "score": 100.0,
+    "stage1_find": "COOLDOWN",
+    "stage2_news": "SKIP",
+    "stage3_tech": "SKIP",
+    "stage4_risk": "BLOCK (MAX_2_TRADES_TODAY (DELHIVERY))",
+    "decision": "SKIP",
+    "news_note": "MAX_2_TRADES_TODAY (DELHIVERY)",
+    "risk_result": {
+      "approved": false,
+      "reason": "MAX_2_TRADES_TODAY (DELHIVERY)",
+      "quantity": 0,
+      "planned_loss": 0,
+      "capital_risk_pct": 0,
+      "risk_reward": 0
+    }
+  },
+  {
+    "time": "14:54:03 IST",
     "symbol": "CUPID",
     "strike": "CUPID-Jan2027-280-CE",
     "score": 77.2,
@@ -60,7 +60,7 @@
     }
   },
   {
-    "time": "14:52:18 IST",
+    "time": "14:54:03 IST",
     "symbol": "PATANJALI",
     "strike": "PATANJALI-Jan2027-295-CE",
     "score": 75.5,
@@ -80,10 +80,10 @@
     }
   },
   {
-    "time": "14:52:18 IST",
+    "time": "14:54:03 IST",
     "symbol": "SBILIFE",
     "strike": "SBILIFE-Jan2027-1640-PE",
-    "score": 65.7,
+    "score": 65.8,
     "stage1_find": "COOLDOWN",
     "stage2_news": "SKIP",
     "stage3_tech": "SKIP",
@@ -100,10 +100,10 @@
     }
   },
   {
-    "time": "14:52:18 IST",
+    "time": "14:54:03 IST",
     "symbol": "SWIGGY",
     "strike": "SWIGGY-Jan2027-180-PE",
-    "score": 63.6,
+    "score": 63.9,
     "stage1_find": "COOLDOWN",
     "stage2_news": "SKIP",
     "stage3_tech": "SKIP",
@@ -120,13 +120,13 @@
     }
   },
   {
-    "time": "14:52:19 IST",
+    "time": "14:54:03 IST",
     "symbol": "BPCL",
     "strike": "BPCL-Jan2027-280-PE",
-    "score": 54.1,
+    "score": 54.8,
     "stage1_find": "FAIL (<75.0)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.83x, RSI 22.2)",
+    "stage3_tech": "PASS",
     "stage4_risk": "PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+2/-1)",
@@ -140,10 +140,10 @@
     }
   },
   {
-    "time": "14:52:19 IST",
+    "time": "14:54:03 IST",
     "symbol": "VBL",
     "strike": "VBL-Jan2027-395-PE",
-    "score": 53.8,
+    "score": 53.6,
     "stage1_find": "FAIL (<75.0)",
     "stage2_news": "BLOCK (BULLISH)",
     "stage3_tech": "PASS",
@@ -160,33 +160,13 @@
     }
   },
   {
-    "time": "14:52:18 IST",
-    "symbol": "GAIL",
-    "strike": "GAIL-Jan2027-175-PE",
-    "score": 51.1,
-    "stage1_find": "FAIL (<75.0)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.28x, RSI 19.1)",
-    "stage4_risk": "PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+2/-1)",
-    "risk_result": {
-      "approved": false,
-      "reason": "DAILY_RISK_EXHAUSTED",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "14:52:19 IST",
+    "time": "14:54:03 IST",
     "symbol": "ADANIPORTS",
     "strike": "ADANIPORTS-Jan2027-1780-PE",
-    "score": 50.9,
+    "score": 51.2,
     "stage1_find": "FAIL (<75.0)",
     "stage2_news": "BLOCK (BULLISH)",
-    "stage3_tech": "FAIL (RVOL 0.72x, RSI 38.2)",
+    "stage3_tech": "FAIL (RVOL 0.73x, RSI 38.1)",
     "stage4_risk": "PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
     "decision": "SKIP",
     "news_note": "पॉजिटिव खबर (+3/-0)",
@@ -200,10 +180,30 @@
     }
   },
   {
-    "time": "14:52:19 IST",
+    "time": "14:54:03 IST",
+    "symbol": "GAIL",
+    "strike": "GAIL-Jan2027-175-PE",
+    "score": 50.7,
+    "stage1_find": "FAIL (<75.0)",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "FAIL (RVOL 0.28x, RSI 19.2)",
+    "stage4_risk": "PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
+    "decision": "SKIP",
+    "news_note": "सामान्य खबर (+2/-1)",
+    "risk_result": {
+      "approved": false,
+      "reason": "DAILY_RISK_EXHAUSTED",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "14:54:03 IST",
     "symbol": "LICHSGFIN",
     "strike": "LICHSGFIN-Jan2027-540-PE",
-    "score": 49.5,
+    "score": 49.4,
     "stage1_find": "FAIL (<75.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -220,10 +220,10 @@
     }
   },
   {
-    "time": "14:52:18 IST",
+    "time": "14:54:03 IST",
     "symbol": "BHEL",
     "strike": "BHEL-Jan2027-420-PE",
-    "score": 45.0,
+    "score": 44.8,
     "stage1_find": "FAIL (<75.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
@@ -240,7 +240,7 @@
     }
   },
   {
-    "time": "14:52:19 IST",
+    "time": "14:54:03 IST",
     "symbol": "INFY",
     "strike": "INFY-Jan2027-1040-PE",
     "score": 44.1,
@@ -260,53 +260,13 @@
     }
   },
   {
-    "time": "14:52:22 IST",
-    "symbol": "M&MFIN",
-    "strike": "M&MFIN 270 CE",
-    "score": 41.8,
-    "stage1_find": "FAIL (<70.0)",
-    "stage2_news": "PASS (BULLISH)",
-    "stage3_tech": "FAIL (RVOL 0.29x, RSI 42.5)",
-    "stage4_risk": "BLOCK (NO_REAL_OPT_CHAIN_OR_LOT_SIZE)",
-    "decision": "SKIP",
-    "news_note": "पॉजिटिव खबर (+2/-0)",
-    "risk_result": {
-      "approved": false,
-      "reason": "NO_REAL_OPT_CHAIN_OR_LOT_SIZE",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "14:52:19 IST",
-    "symbol": "INDIGO",
-    "strike": "INDIGO-Jan2027-5150-PE",
-    "score": 40.5,
-    "stage1_find": "FAIL (<75.0)",
-    "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.28x, RSI 18.5)",
-    "stage4_risk": "PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
-    "decision": "SKIP",
-    "news_note": "सामान्य खबर (+0/-1)",
-    "risk_result": {
-      "approved": false,
-      "reason": "DAILY_RISK_EXHAUSTED",
-      "quantity": 0,
-      "planned_loss": 0.0,
-      "capital_risk_pct": 0.0,
-      "risk_reward": 0.0
-    }
-  },
-  {
-    "time": "14:52:19 IST",
+    "time": "14:54:03 IST",
     "symbol": "CROMPTON",
     "strike": "CROMPTON-Jan2027-230-CE",
-    "score": 39.8,
+    "score": 42.0,
     "stage1_find": "FAIL (<70.0)",
     "stage2_news": "PASS (NEUTRAL)",
-    "stage3_tech": "FAIL (RVOL 0.23x, RSI 61.2)",
+    "stage3_tech": "PASS",
     "stage4_risk": "PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
     "decision": "SKIP",
     "news_note": "सामान्य खबर (+2/-1)",
@@ -320,16 +280,36 @@
     }
   },
   {
-    "time": "14:52:19 IST",
-    "symbol": "WIPRO",
-    "strike": "WIPRO-Jan2027-177.5-PE",
-    "score": 35.7,
+    "time": "14:54:07 IST",
+    "symbol": "M&MFIN",
+    "strike": "M&MFIN 270 CE",
+    "score": 40.1,
+    "stage1_find": "FAIL (<70.0)",
+    "stage2_news": "PASS (BULLISH)",
+    "stage3_tech": "FAIL (RVOL 0.3x, RSI 42.4)",
+    "stage4_risk": "BLOCK (NO_REAL_OPT_CHAIN_OR_LOT_SIZE)",
+    "decision": "SKIP",
+    "news_note": "पॉजिटिव खबर (+2/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "NO_REAL_OPT_CHAIN_OR_LOT_SIZE",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "14:54:03 IST",
+    "symbol": "INDIGO",
+    "strike": "INDIGO-Jan2027-5150-PE",
+    "score": 40.0,
     "stage1_find": "FAIL (<75.0)",
-    "stage2_news": "BLOCK (BULLISH)",
-    "stage3_tech": "FAIL (RVOL 0.48x, RSI 28.2)",
+    "stage2_news": "PASS (NEUTRAL)",
+    "stage3_tech": "FAIL (RVOL 0.29x, RSI 18.6)",
     "stage4_risk": "PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
     "decision": "SKIP",
-    "news_note": "पॉजिटिव खबर (+3/-1)",
+    "news_note": "सामान्य खबर (+0/-1)",
     "risk_result": {
       "approved": false,
       "reason": "DAILY_RISK_EXHAUSTED",
@@ -340,13 +320,13 @@
     }
   },
   {
-    "time": "14:52:19 IST",
+    "time": "14:54:03 IST",
     "symbol": "POLICYBZR",
     "strike": "POLICYBZR-Jan2027-1360-CE",
-    "score": 35.0,
+    "score": 35.5,
     "stage1_find": "FAIL (<70.0)",
     "stage2_news": "BLOCK (BEARISH)",
-    "stage3_tech": "FAIL (RVOL 0.5x, RSI 59.6)",
+    "stage3_tech": "FAIL (RVOL 0.51x, RSI 59.7)",
     "stage4_risk": "PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
     "decision": "SKIP",
     "news_note": "नेगेटिव खबर (+0/-2)",
@@ -360,10 +340,10 @@
     }
   },
   {
-    "time": "14:52:23 IST",
+    "time": "14:54:07 IST",
     "symbol": "BALKRISIND",
     "strike": "BALKRISIND 2200 PE",
-    "score": 34.3,
+    "score": 34.2,
     "stage1_find": "FAIL (<75.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "FAIL (RVOL 0.49x, RSI 29.7)",
@@ -380,10 +360,30 @@
     }
   },
   {
-    "time": "14:52:19 IST",
+    "time": "14:54:04 IST",
+    "symbol": "CIPLA",
+    "strike": "CIPLA-Jan2027-1450-PE",
+    "score": 33.9,
+    "stage1_find": "FAIL (<75.0)",
+    "stage2_news": "BLOCK (BULLISH)",
+    "stage3_tech": "FAIL (RVOL 0.41x, RSI 48.7)",
+    "stage4_risk": "PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
+    "decision": "SKIP",
+    "news_note": "पॉजिटिव खबर (+5/-0)",
+    "risk_result": {
+      "approved": false,
+      "reason": "DAILY_RISK_EXHAUSTED",
+      "quantity": 0,
+      "planned_loss": 0.0,
+      "capital_risk_pct": 0.0,
+      "risk_reward": 0.0
+    }
+  },
+  {
+    "time": "14:54:03 IST",
     "symbol": "HDFCLIFE",
     "strike": "HDFCLIFE-Jan2027-555-PE",
-    "score": 34.2,
+    "score": 33.6,
     "stage1_find": "FAIL (<75.0)",
     "stage2_news": "PASS (NEUTRAL)",
     "stage3_tech": "PASS",
