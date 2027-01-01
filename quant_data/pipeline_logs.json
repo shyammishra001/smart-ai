@@ -1,9 +1,9 @@
 [
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "DELHIVERY",
     "strike": "DELHIVERY-Jan2027-440-PE",
-    "score": 89.4,
+    "score": 90.1,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -20,7 +20,7 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "CUPID",
     "strike": "CUPID-Jan2027-300-CE",
     "score": 77.2,
@@ -40,10 +40,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "PATANJALI",
     "strike": "PATANJALI-Jan2027-290-CE",
-    "score": 71.8,
+    "score": 69.6,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -60,50 +60,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
-    "symbol": "EICHERMOT",
-    "strike": "EICHERMOT-Jan2027-8800-CE",
-    "score": 56.8,
-    "stage1_find": "LOCKED",
-    "stage2_news": "LOCKED",
-    "stage3_tech": "LOCKED",
-    "stage4_risk": "DAILY_KILL_SWITCH_LOCKED",
-    "decision": "SKIP",
-    "news_note": "🛑 DAILY KILL-SWITCH HIT: आज का नेट नुकसान ₹1355.00 (Limit ₹1250.00) — सभी पोजीशन बंद और आज के लिए नए ट्रेड लॉक!",
-    "risk_result": {
-      "approved": false,
-      "reason": "DAILY_KILL_SWITCH_LOCKED",
-      "quantity": 0,
-      "planned_loss": 0,
-      "capital_risk_pct": 0,
-      "risk_reward": 0
-    }
-  },
-  {
-    "time": "10:30:35 IST",
-    "symbol": "INDIGO",
-    "strike": "INDIGO-Jan2027-5150-PE",
-    "score": 53.7,
-    "stage1_find": "LOCKED",
-    "stage2_news": "LOCKED",
-    "stage3_tech": "LOCKED",
-    "stage4_risk": "DAILY_KILL_SWITCH_LOCKED",
-    "decision": "SKIP",
-    "news_note": "🛑 DAILY KILL-SWITCH HIT: आज का नेट नुकसान ₹1355.00 (Limit ₹1250.00) — सभी पोजीशन बंद और आज के लिए नए ट्रेड लॉक!",
-    "risk_result": {
-      "approved": false,
-      "reason": "DAILY_KILL_SWITCH_LOCKED",
-      "quantity": 0,
-      "planned_loss": 0,
-      "capital_risk_pct": 0,
-      "risk_reward": 0
-    }
-  },
-  {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "SBILIFE",
     "strike": "SBILIFE-Jan2027-1660-PE",
-    "score": 53.6,
+    "score": 53.8,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -120,10 +80,30 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
+    "symbol": "INDIGO",
+    "strike": "INDIGO-Jan2027-5150-PE",
+    "score": 53.8,
+    "stage1_find": "LOCKED",
+    "stage2_news": "LOCKED",
+    "stage3_tech": "LOCKED",
+    "stage4_risk": "DAILY_KILL_SWITCH_LOCKED",
+    "decision": "SKIP",
+    "news_note": "🛑 DAILY KILL-SWITCH HIT: आज का नेट नुकसान ₹1355.00 (Limit ₹1250.00) — सभी पोजीशन बंद और आज के लिए नए ट्रेड लॉक!",
+    "risk_result": {
+      "approved": false,
+      "reason": "DAILY_KILL_SWITCH_LOCKED",
+      "quantity": 0,
+      "planned_loss": 0,
+      "capital_risk_pct": 0,
+      "risk_reward": 0
+    }
+  },
+  {
+    "time": "10:32:20 IST",
     "symbol": "MRF",
-    "strike": "MRF 135350 CE",
-    "score": 49.7,
+    "strike": "MRF 135400 CE",
+    "score": 50.0,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -140,10 +120,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "ACC",
     "strike": "ACC 1050 CE",
-    "score": 48.9,
+    "score": 48.4,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -160,10 +140,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "GAIL",
     "strike": "GAIL-Jan2027-175-PE",
-    "score": 47.1,
+    "score": 46.9,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -180,7 +160,7 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "SAIL",
     "strike": "SAIL-Jan2027-140-PE",
     "score": 46.4,
@@ -200,10 +180,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "VEDL",
     "strike": "VEDL-Jan2027-217.5-PE",
-    "score": 44.2,
+    "score": 44.6,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -220,10 +200,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
-    "symbol": "BHEL",
-    "strike": "BHEL-Jan2027-420-PE",
-    "score": 40.9,
+    "time": "10:32:20 IST",
+    "symbol": "LODHA",
+    "strike": "LODHA-Jan2027-1260-CE",
+    "score": 42.2,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -240,7 +220,47 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
+    "symbol": "SWIGGY",
+    "strike": "SWIGGY-Jan2027-190-PE",
+    "score": 41.6,
+    "stage1_find": "LOCKED",
+    "stage2_news": "LOCKED",
+    "stage3_tech": "LOCKED",
+    "stage4_risk": "DAILY_KILL_SWITCH_LOCKED",
+    "decision": "SKIP",
+    "news_note": "🛑 DAILY KILL-SWITCH HIT: आज का नेट नुकसान ₹1355.00 (Limit ₹1250.00) — सभी पोजीशन बंद और आज के लिए नए ट्रेड लॉक!",
+    "risk_result": {
+      "approved": false,
+      "reason": "DAILY_KILL_SWITCH_LOCKED",
+      "quantity": 0,
+      "planned_loss": 0,
+      "capital_risk_pct": 0,
+      "risk_reward": 0
+    }
+  },
+  {
+    "time": "10:32:20 IST",
+    "symbol": "EICHERMOT",
+    "strike": "EICHERMOT-Jan2027-8800-CE",
+    "score": 41.2,
+    "stage1_find": "LOCKED",
+    "stage2_news": "LOCKED",
+    "stage3_tech": "LOCKED",
+    "stage4_risk": "DAILY_KILL_SWITCH_LOCKED",
+    "decision": "SKIP",
+    "news_note": "🛑 DAILY KILL-SWITCH HIT: आज का नेट नुकसान ₹1355.00 (Limit ₹1250.00) — सभी पोजीशन बंद और आज के लिए नए ट्रेड लॉक!",
+    "risk_result": {
+      "approved": false,
+      "reason": "DAILY_KILL_SWITCH_LOCKED",
+      "quantity": 0,
+      "planned_loss": 0,
+      "capital_risk_pct": 0,
+      "risk_reward": 0
+    }
+  },
+  {
+    "time": "10:32:20 IST",
     "symbol": "VBL",
     "strike": "VBL-Jan2027-400-PE",
     "score": 40.8,
@@ -260,10 +280,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
-    "symbol": "SWIGGY",
-    "strike": "SWIGGY-Jan2027-190-PE",
-    "score": 40.4,
+    "time": "10:32:20 IST",
+    "symbol": "BHEL",
+    "strike": "BHEL-Jan2027-420-PE",
+    "score": 40.2,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -280,30 +300,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
-    "symbol": "LODHA",
-    "strike": "LODHA-Jan2027-1260-CE",
-    "score": 39.3,
-    "stage1_find": "LOCKED",
-    "stage2_news": "LOCKED",
-    "stage3_tech": "LOCKED",
-    "stage4_risk": "DAILY_KILL_SWITCH_LOCKED",
-    "decision": "SKIP",
-    "news_note": "🛑 DAILY KILL-SWITCH HIT: आज का नेट नुकसान ₹1355.00 (Limit ₹1250.00) — सभी पोजीशन बंद और आज के लिए नए ट्रेड लॉक!",
-    "risk_result": {
-      "approved": false,
-      "reason": "DAILY_KILL_SWITCH_LOCKED",
-      "quantity": 0,
-      "planned_loss": 0,
-      "capital_risk_pct": 0,
-      "risk_reward": 0
-    }
-  },
-  {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "PERSISTENT",
     "strike": "PERSISTENT-Jan2027-6500-CE",
-    "score": 38.7,
+    "score": 38.4,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -320,10 +320,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "M&M",
     "strike": "M&M-Jan2027-3600-CE",
-    "score": 36.5,
+    "score": 35.0,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -340,10 +340,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "TVSMOTOR",
     "strike": "TVSMOTOR-Jan2027-4550-CE",
-    "score": 35.3,
+    "score": 34.1,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -360,10 +360,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "CIPLA",
     "strike": "CIPLA-Jan2027-1460-PE",
-    "score": 32.9,
+    "score": 33.1,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
@@ -380,10 +380,10 @@
     }
   },
   {
-    "time": "10:30:35 IST",
+    "time": "10:32:20 IST",
     "symbol": "AXISBANK",
     "strike": "AXISBANK-Jan2027-1470-CE",
-    "score": 31.7,
+    "score": 30.7,
     "stage1_find": "LOCKED",
     "stage2_news": "LOCKED",
     "stage3_tech": "LOCKED",
