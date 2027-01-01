@@ -26,7 +26,7 @@
     "current_spot": 1676.6,
     "planned_entry": 20.15,
     "entry": 20.15,
-    "current_price": 21.4,
+    "current_price": 21.65,
     "planned_sl": 18.5,
     "broker_sl": 18.5,
     "sl": 20.15,
@@ -44,10 +44,10 @@
     "qty": 375,
     "planned_loss": 618.75,
     "invested_amount": 7556.25,
-    "current_value": 8025.0,
+    "current_value": 8118.75,
     "free_cash_after": 24383.67,
-    "pnl": 468.75,
-    "pnl_pct": 6.2,
+    "pnl": 562.5,
+    "pnl_pct": 7.44,
     "status": "PAPER_EXECUTED",
     "closed_by": "OPEN",
     "mode": "PAPER",
@@ -56,7 +56,7 @@
     "pipeline_note": "News:PASS (NEUTRAL) | Tech:PASS | Risk:PASS (Qty 0, Risk ₹0.0/0.0%, Net RR 1:0.00)",
     "est_charges": 41.61,
     "net_pnl": 427.14,
-    "peak_price": 21.4,
+    "peak_price": 21.65,
     "trailed_to_cost": true
   }
 }
